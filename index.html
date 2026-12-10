@@ -583,6 +583,16 @@ button:disabled{filter:saturate(.5)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Luxury dashboard refinements and new help/announcement surfaces */
+.welcome-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;margin:0 0 18px;border:1px solid #59482a;border-radius:18px;background:linear-gradient(120deg,#211b10,#12110e 68%,#2a2112);box-shadow:0 12px 28px #0005}
+.welcome-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#d9b45b}.welcome-strip h2{margin:7px 0 4px;color:#f3dfad;font-size:23px}.welcome-strip p{margin:0;color:#b8ad96;font-size:13px}.welcome-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #806332;border-radius:15px;color:#f3d98e;font-size:25px;background:#d9b45b12}
+.announcement-stack{display:grid;gap:10px;margin:0 0 18px}.announcement-card{padding:14px 16px;border:1px solid #5b4b2c;border-radius:14px;background:linear-gradient(120deg,#211d14,#14120e);box-shadow:0 8px 22px #0004}.announcement-card.severity-warning{border-color:#a66d36;background:linear-gradient(120deg,#2b2014,#17120d)}.announcement-card.severity-success{border-color:#397b58;background:linear-gradient(120deg,#14251b,#101712)}.announcement-card strong{display:block;color:#f2d995;font-size:14px}.announcement-card p{margin:7px 0 0;color:#c9c0ad;font-size:13px;line-height:1.55}.announcement-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;color:#aa9b7d;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.faq-list details{padding:15px 2px;border-bottom:1px solid #332b1c}.faq-list details:last-child{border-bottom:0}.faq-list summary{cursor:pointer;color:#f0d997;font-weight:700;line-height:1.5}.faq-list details p{margin:10px 0 2px;color:#c0b7a6;font-size:13px;line-height:1.65}
+#tab-admin textarea,#tab-admin select{width:100%;padding:13px;margin:8px 0;background:#171717;border:1px solid #51452f;border-radius:10px;color:#fff;font:inherit;resize:vertical}#tab-admin textarea:focus,#tab-admin select:focus{outline:none;border-color:#e7c46b;box-shadow:0 0 0 3px #d9b45b22}
+.announcement-admin-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #332b1c}.announcement-admin-row:last-child{border-bottom:0}.announcement-admin-copy{min-width:0;flex:1}.announcement-admin-copy strong{display:block;color:#f0d997}.announcement-admin-copy p{margin:5px 0;color:#b9b09e;font-size:12px;line-height:1.5}.announcement-admin-copy small{color:#8f846e}.announcement-admin-row button{width:auto;min-width:86px;padding:9px 12px;margin:0;font-size:12px}
+@media(max-width:600px){.welcome-strip{padding:18px}.welcome-strip h2{font-size:20px}.welcome-mark{width:40px;height:40px}.announcement-admin-row{align-items:center}}
+
 </style>
 </head>
 <body>
@@ -689,6 +699,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
     <button class="menu-item" type="button" onclick="openSupport()">Customer support</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('notifications')">🔔 Notifications & updates</button>
+    <button class="menu-item" type="button" onclick="menuOpenTab('faq')">❔ Help & FAQ</button>
     <button class="menu-item" id="adminMenuItem" type="button" style="display:none" onclick="menuOpenTab('admin')">Admin Dashboard</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('profile')">Profile</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('login')">Login history</button>
@@ -699,6 +710,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <div class="dash-layout">
   <main class="dash-main">
    <section id="tab-overview">
+    <div class="welcome-strip"><div><span class="welcome-kicker">UK PAYMENTS GLOBAL</span><h2>Welcome back</h2><p>Your account overview and latest updates.</p></div><div class="welcome-mark">✦</div></div>
+    <div id="announcementBanner" class="announcement-stack" aria-live="polite"></div>
     <div class="balance-card">
      <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
      <div class="balance-label" id="balanceLabel">Account Balance</div>
@@ -878,6 +891,19 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
     <div class="panel"><h3>Your support tickets</h3><div id="mySupportCases" class="admin-list">Loading...</div></div>
    </section>
+   <section id="tab-faq" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+    <div class="dash-heading"><div><h2>Help & FAQ</h2><p class="welcome">Quick answers about your account and this demo portal.</p></div></div>
+    <div class="panel faq-list">
+     <details><summary>Is the promotional balance withdrawable?</summary><p>No. Promotional credits are display-only and cannot be withdrawn or transferred.</p></details>
+     <details><summary>Can I deposit or withdraw money here?</summary><p>No. Deposit and withdrawal processing is not available in this portal. Any transaction examples are clearly marked as demo records.</p></details>
+     <details><summary>How do I contact support?</summary><p>Open Customer Support, choose a category, describe the issue and optionally attach a screenshot up to 5 MB. Never include passwords, OTPs, UPI PINs or card details.</p></details>
+     <details><summary>How can I protect my account?</summary><p>Use a unique password, keep your email secure, and never share login codes or app PINs with anyone.</p></details>
+     <details><summary>Where can I see account updates?</summary><p>Open Notifications & updates to review support-ticket status, account notices and published service announcements.</p></details>
+     <details><summary>Does the selling preference process orders?</summary><p>No. The selling switch stores a display preference only; it does not execute, accept or block real orders.</p></details>
+    </div>
+    <button type="button" class="customer-support-card" onclick="openTab('support',null)"><span class="support-card-icon">🎧</span><span class="support-card-copy"><strong>Still need help?</strong><small>Submit a support ticket to the team</small></span><span class="support-card-arrow">›</span></button>
+   </section>
    <section id="tab-notifications" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><h2>Notifications & updates</h2><p class="welcome">Recent support and account updates.</p></div><button class="compact-details" type="button" onclick="loadNotifications()">Refresh</button></div>
@@ -896,6 +922,13 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="panel"><h3>Find customer</h3><label class="admin-label" for="adminUidSearch">Customer UID</label>
      <div class="admin-search-row"><input id="adminUidSearch" maxlength="40" placeholder="Enter customer UID"><button class="compact-details" type="button" onclick="searchAdminCustomer()">Search</button></div>
      <div id="adminCustomerResult" class="admin-list"><p class="status-note">Search a UID to view customer details.</p></div>
+    </div>
+    <div class="panel"><h3>Global announcement</h3><p class="welcome">Publish a service update visible to signed-in customers. Avoid including personal or sensitive customer information.</p>
+     <label class="admin-label" for="announcementTitle">Title</label><input id="announcementTitle" maxlength="100" placeholder="e.g. Scheduled service update">
+     <label class="admin-label" for="announcementMessage">Message</label><textarea id="announcementMessage" maxlength="1000" rows="3" placeholder="Write a clear announcement (10–1000 characters)"></textarea>
+     <label class="admin-label" for="announcementSeverity">Style</label><select id="announcementSeverity"><option value="info">Information</option><option value="success">Positive update</option><option value="warning">Important notice</option></select>
+     <button type="button" onclick="publishAnnouncement()">Publish announcement</button>
+     <div class="admin-subhead">Published announcements</div><div id="adminAnnouncementList" class="admin-list"><p class="status-note">Loading announcements...</p></div>
     </div>
     <div class="panel"><h3>Customer Support</h3><p class="welcome">Support requests and uploaded screenshots are available in a separate inbox.</p><button type="button" onclick="openTab('support-admin',null)">Open Support Inbox</button></div>
    </section>
@@ -1380,6 +1413,7 @@ function showDashboard(user){
  loadProfile();
  checkAdminAccess();
  checkTimedAccountNotice(user);
+ loadAnnouncements();
 }
 
 function detectLoginDevice(){
@@ -1666,7 +1700,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications"].forEach(tab=>{
+ ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
@@ -1683,24 +1717,28 @@ function openTab(name,button){
  if(name === "support-admin") loadAdminCases();
  if(name === "admin") { loadAdminDashboard(); loadAdminCases(); }
  if(name === "notifications") loadNotifications();
+ if(name === "faq") closeAccountMenu();
+ if(name === "admin") loadAdminAnnouncements();
 }
 async function loadNotifications(){
  const feed=document.getElementById("notificationFeed");
  if(!feed || !activeUser) return;
  feed.replaceChildren();
  addTicketText(feed,"p","status-note","Loading your latest updates...");
- const [tickets,notices]=await Promise.all([
+ const [tickets,notices,announcements]=await Promise.all([
   client.from("support_cases").select("id,subject,status,created_at,admin_note").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(20),
-  client.from("account_suspension_notices").select("suspended_until,reason,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(10)
+  client.from("account_suspension_notices").select("suspended_until,reason,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(10),
+  client.from("site_announcements").select("id,title,message,severity,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(15)
  ]);
  feed.replaceChildren();
- if(tickets.error || notices.error){
+ if(tickets.error || notices.error || announcements.error){
   addTicketText(feed,"p","status-note","Updates could not be loaded right now. Please refresh.");
   return;
  }
  const items=[
   ...(tickets.data||[]).map(x=>({kind:"Support update",title:x.subject,detail:"Ticket status: "+String(x.status||"open").replace(/_/g," "),date:x.created_at,note:x.admin_note})),
-  ...(notices.data||[]).map(x=>({kind:"Account notice",title:x.reason||"Account notice",detail:new Date(x.suspended_until).getTime()>Date.now()?"Notice active until "+new Date(x.suspended_until).toLocaleString():"Notice expired",date:x.created_at}))
+  ...(notices.data||[]).map(x=>({kind:"Account notice",title:x.reason||"Account notice",detail:new Date(x.suspended_until).getTime()>Date.now()?"Notice active until "+new Date(x.suspended_until).toLocaleString():"Notice expired",date:x.created_at})),
+  ...(announcements.data||[]).map(x=>({kind:"Service announcement",title:x.title,detail:x.message,date:x.created_at}))
  ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
  if(!items.length){addTicketText(feed,"p","status-note","You're all caught up. No account updates yet.");return;}
  items.forEach(item=>{
@@ -1713,6 +1751,66 @@ async function loadNotifications(){
   if(item.note) addTicketText(card,"p","notification-note","Support reply: "+item.note);
  });
 }
+
+async function loadAnnouncements(){
+ const host=document.getElementById("announcementBanner");
+ if(!host || !activeUser) return;
+ host.replaceChildren();
+ const {data,error}=await client.from("site_announcements").select("id,title,message,severity,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(4);
+ if(error){console.warn("Announcements unavailable:",error.message);return;}
+ for(const item of (data||[])){
+  const card=addTicketText(host,"article","announcement-card severity-"+item.severity,"");
+  const meta=addTicketText(card,"div","announcement-meta","");
+  addTicketText(meta,"span","",item.severity==="warning"?"Important notice":item.severity==="success"?"Service update":"Announcement");
+  addTicketText(meta,"time","",new Date(item.created_at).toLocaleDateString());
+  addTicketText(card,"strong","",item.title);
+  addTicketText(card,"p","",item.message);
+ }
+}
+async function loadAdminAnnouncements(){
+ if(!isSupportAdmin)return;
+ const list=document.getElementById("adminAnnouncementList");if(!list)return;
+ list.textContent="Loading announcements...";
+ const {data,error}=await client.from("site_announcements").select("id,title,message,severity,is_active,created_at").order("created_at",{ascending:false}).limit(30);
+ if(error){list.textContent="Announcements could not be loaded.";return;}
+ list.replaceChildren();
+ if(!data?.length){addTicketText(list,"p","status-note","No announcements published yet.");return;}
+ for(const item of data){
+  const row=addTicketText(list,"div","announcement-admin-row","");
+  const copy=addTicketText(row,"div","announcement-admin-copy","");
+  addTicketText(copy,"strong","",item.title);
+  addTicketText(copy,"p","",item.message);
+  addTicketText(copy,"small","",(item.is_active?"Published":"Archived")+" · "+new Date(item.created_at).toLocaleString());
+  if(item.is_active){const b=addTicketText(row,"button","secondary","Archive");b.type="button";b.addEventListener("click",()=>archiveAnnouncement(item.id));}
+ }
+}
+async function publishAnnouncement(){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const title=document.getElementById("announcementTitle").value.trim();
+ const body=document.getElementById("announcementMessage").value.trim();
+ const severity=document.getElementById("announcementSeverity").value;
+ if(title.length<4||title.length>100)return message("Title must be 4–100 characters.","error");
+ if(body.length<10||body.length>1000)return message("Message must be 10–1000 characters.","error");
+ const btn=document.querySelector("#tab-admin button[onclick='publishAnnouncement()']");
+ if(btn)btn.disabled=true;
+ try{
+  const {error}=await client.from("site_announcements").insert({title,message:body,severity,created_by:activeUser.id});
+  if(error)throw error;
+  document.getElementById("announcementTitle").value="";
+  document.getElementById("announcementMessage").value="";
+  message("Announcement published for signed-in users.","success");
+  await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);
+ }catch(error){message("Could not publish announcement: "+error.message,"error");}
+ finally{if(btn)btn.disabled=false;}
+}
+async function archiveAnnouncement(id){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const {error}=await client.from("site_announcements").update({is_active:false}).eq("id",id);
+ if(error)return message("Could not archive announcement: "+error.message,"error");
+ message("Announcement archived.","success");
+ await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);
+}
+
 function openBalanceDetails(){
  openTab("balance-details",null);
 }
