@@ -688,7 +688,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <div class="account-menu" id="accountMenu">
     <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
     <button class="menu-item" type="button" onclick="openSupport()">Customer support</button>
-    <button class="menu-item" type="button" onclick="menuOpenTab(\'notifications\')">🔔 Notifications & updates</button>
+    <button class="menu-item" type="button" onclick="menuOpenTab('notifications')">🔔 Notifications & updates</button>
     <button class="menu-item" id="adminMenuItem" type="button" style="display:none" onclick="menuOpenTab('admin')">Admin Dashboard</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('profile')">Profile</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('login')">Login history</button>
@@ -879,7 +879,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="panel"><h3>Your support tickets</h3><div id="mySupportCases" class="admin-list">Loading...</div></div>
    </section>
    <section id="tab-notifications" style="display:none">
-    <button type="button" class="page-back-btn" onclick="openTab(\'overview\',null)">← Back</button>
+    <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><h2>Notifications & updates</h2><p class="welcome">Recent support and account updates.</p></div><button class="compact-details" type="button" onclick="loadNotifications()">Refresh</button></div>
     <div class="panel"><div id="notificationFeed" class="notification-feed"><p class="status-note">Loading updates...</p></div></div>
     <p class="profile-hint">This feed shows account notices and support-ticket updates available to your account.</p>
