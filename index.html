@@ -304,7 +304,6 @@ textarea{resize:vertical;line-height:1.5}
 
 <div id="registerFields" style="display:none">
 <input id="name" placeholder="Full name" autocomplete="name">
-<input id="adminInviteCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Admin Registration Code" autocomplete="off" aria-label="Admin Registration Code">
 </div>
 
 <input id="email" type="email" placeholder="Email address" autocomplete="email">
@@ -789,17 +788,6 @@ async function submitAuth(){
     message("Password needs 10+ characters, uppercase, lowercase, number and symbol.");
     return;
    }
-
-   const inviteCode = document.getElementById("adminInviteCode").value.trim();
-   if(!/^\\d{6}$/.test(inviteCode)){
-    message("Enter the 6-digit Admin Registration Code.");
-    return;
-   }
-   const inviteCheck = await client.functions.invoke("check-registration-invite",{
-    body:{code:inviteCode}
-   });
-   if(inviteCheck.error) throw new Error(inviteCheck.data?.message || "Registration code verification failed.");
-   if(inviteCheck.data?.valid !== true) throw new Error(inviteCheck.data?.message || "Registration code does not match.");
 
    result = await client.auth.signUp({
     email,
