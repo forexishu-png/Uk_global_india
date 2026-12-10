@@ -138,6 +138,14 @@ body::after{
 }
 
 
+/* Full-width customer support shortcut */
+.customer-support-card{width:100%;min-height:78px;margin:0 0 26px;padding:13px 17px;display:flex;align-items:center;gap:14px;text-align:left;border:1px solid #806638;border-radius:18px;background:linear-gradient(110deg,#302719,#171512 72%);color:#f4dfb4;box-shadow:0 8px 22px #0006}
+.support-card-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#6c542d,#352714);border:1px solid #a17d43;font-size:25px}
+.support-card-copy{display:flex;flex:1;flex-direction:column;gap:5px}
+.support-card-copy strong{font-size:15px;letter-spacing:.2px}
+.support-card-copy small{font-size:11px;color:#bdb19a}
+.support-card-arrow{font-size:29px;color:#e6c77f;line-height:1}
+.customer-support-card:active{transform:scale(.99)}
 /* Profile application shortcuts */
 .profile-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 28px}
 .profile-app{min-height:94px;padding:13px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid #66512d;border-radius:17px;background:linear-gradient(145deg,#242019,#141311);color:#f2dfb3;font-size:12px;font-weight:700;box-shadow:0 6px 18px #0005}
@@ -335,6 +343,16 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button type="button" class="profile-app" onclick="openTab('wallet',null)"><span class="profile-app-icon">▤</span><span>Wallet</span></button>
      <button type="button" class="profile-app" onclick="openTab('usdt',null)"><span class="profile-app-icon">₮</span><span>USDT</span></button>
     </div>
+    <button type="button" class="customer-support-card" onclick="openTab('support',null)">
+     <span class="support-card-icon">🎧</span>
+     <span class="support-card-copy"><strong>Customer Support</strong><small>Need help? Contact our support team</small></span>
+     <span class="support-card-arrow">›</span>
+    </button>
+   </section>
+   <section id="tab-support" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
+    <div class="dash-heading"><div><h2>Customer Support</h2><p class="welcome">We're here to help with account-related questions.</p></div></div>
+    <div class="panel"><p class="status-note">Support contact details have not been added yet.</p></div>
    </section>
    <section id="tab-login" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -748,7 +766,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial"].forEach(tab=>{
+ ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
