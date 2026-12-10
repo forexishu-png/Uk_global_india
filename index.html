@@ -904,6 +904,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="panel">
      <label class="admin-label" for="supportSubject">Subject</label><input id="supportSubject" maxlength="120" placeholder="Briefly describe the issue">
      <label class="admin-label" for="supportCategory">Category</label><select id="supportCategory"><option>General</option><option>Technical issue</option><option>Buy order</option><option>Sell order</option><option>Bank binding</option><option>UPI binding</option><option>Account access</option><option>Profile</option></select>
+     <label class="admin-label" for="supportPriority">Priority</label><select id="supportPriority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select>
      <label class="admin-label" for="supportDetails">Details</label><textarea id="supportDetails" maxlength="2000" rows="5" placeholder="Explain what happened (10–2000 characters)"></textarea>
      <label class="admin-label" for="supportImage">Attach screenshot (optional · JPG, PNG, WEBP or GIF · max 5 MB)</label><input id="supportImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
      <p class="status-note">Do not upload passwords, OTPs, UPI PINs, card details or other sensitive information.</p>
@@ -1776,7 +1777,7 @@ async function loadNotifications(){
  const [tickets,notices,announcements]=await Promise.all([
   client.from("support_cases").select("id,subject,status,created_at,admin_note").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(20),
   client.from("account_suspension_notices").select("suspended_until,reason,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(10),
-  client.from("site_announcements").select("id,title,message,severity,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(15)
+  client.from("site_announcements").select("id,title,message,severity,created_at,scheduled_at").eq("is_active",true).or("scheduled_at.is.null,scheduled_at.lte."+new Date().toISOString()).order("created_at",{ascending:false}).limit(15)
  ]);
  feed.replaceChildren();
  if(tickets.error || notices.error || announcements.error){
@@ -1804,7 +1805,7 @@ async function loadAnnouncements(){
  const host=document.getElementById("announcementBanner");
  if(!host || !activeUser) return;
  host.replaceChildren();
- const {data,error}=await client.from("site_announcements").select("id,title,message,severity,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(4);
+ const {data,error}=await client.from("site_announcements").select("id,title,message,severity,created_at,scheduled_at").eq("is_active",true).or("scheduled_at.is.null,scheduled_at.lte."+new Date().toISOString()).order("created_at",{ascending:false}).limit(4);
  if(error){console.warn("Announcements unavailable:",error.message);return;}
  for(const item of (data||[])){
   const card=addTicketText(host,"article","announcement-card severity-"+item.severity,"");
@@ -1819,7 +1820,7 @@ async function loadAdminAnnouncements(){
  if(!isSupportAdmin)return;
  const list=document.getElementById("adminAnnouncementList");if(!list)return;
  list.textContent="Loading announcements...";
- const {data,error}=await client.from("site_announcements").select("id,title,message,severity,is_active,created_at").order("created_at",{ascending:false}).limit(30);
+ const {data,error}=await client.from("site_announcements").select("id,title,message,severity,is_active,created_at,scheduled_at").order("created_at",{ascending:false}).limit(30);
  if(error){list.textContent="Announcements could not be loaded.";return;}
  list.replaceChildren();
  if(!data?.length){addTicketText(list,"p","status-note","No announcements published yet.");return;}
@@ -1828,7 +1829,7 @@ async function loadAdminAnnouncements(){
   const copy=addTicketText(row,"div","announcement-admin-copy","");
   addTicketText(copy,"strong","",item.title);
   addTicketText(copy,"p","",item.message);
-  addTicketText(copy,"small","",(item.is_active?"Published":"Archived")+" · "+new Date(item.created_at).toLocaleString());
+  addTicketText(copy,"small","",(!item.is_active?"Archived":item.scheduled_at && new Date(item.scheduled_at)>new Date()?"Scheduled for "+new Date(item.scheduled_at).toLocaleString():"Published")+" · "+new Date(item.created_at).toLocaleString());
   if(item.is_active){const b=addTicketText(row,"button","secondary","Archive");b.type="button";b.addEventListener("click",()=>archiveAnnouncement(item.id));}
  }
 }
@@ -1837,16 +1838,20 @@ async function publishAnnouncement(){
  const title=document.getElementById("announcementTitle").value.trim();
  const body=document.getElementById("announcementMessage").value.trim();
  const severity=document.getElementById("announcementSeverity").value;
+ const scheduleValue=document.getElementById("announcementSchedule")?.value;
+ const scheduledAt=scheduleValue?new Date(scheduleValue).toISOString():null;
+ if(scheduledAt && new Date(scheduledAt)<=new Date())return message("Choose a future publish time or leave blank for immediate publishing.","error");
  if(title.length<4||title.length>100)return message("Title must be 4–100 characters.","error");
  if(body.length<10||body.length>1000)return message("Message must be 10–1000 characters.","error");
  const btn=document.querySelector("#tab-admin button[onclick='publishAnnouncement()']");
  if(btn)btn.disabled=true;
  try{
-  const {error}=await client.from("site_announcements").insert({title,message:body,severity,created_by:activeUser.id});
+  const {error}=await client.from("site_announcements").insert({title,message:body,severity,created_by:activeUser.id,scheduled_at:scheduledAt});
   if(error)throw error;
   document.getElementById("announcementTitle").value="";
   document.getElementById("announcementMessage").value="";
-  message("Announcement published for signed-in users.","success");
+  document.getElementById("announcementSchedule").value="";
+  message(scheduledAt?"Announcement scheduled.":"Announcement published for signed-in users.","success");
   await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);
  }catch(error){message("Could not publish announcement: "+error.message,"error");}
  finally{if(btn)btn.disabled=false;}
@@ -1972,6 +1977,7 @@ async function submitSupportCase(){
  const subject=document.getElementById("supportSubject").value.trim();
  const category=document.getElementById("supportCategory").value;
  const details=document.getElementById("supportDetails").value.trim();
+ const priority=document.getElementById("supportPriority")?.value||"normal";
  const file=document.getElementById("supportImage")?.files?.[0]||null;
  if(subject.length<4) return message("Subject must be at least 4 characters.","error");
  if(details.length<10) return message("Please add at least 10 characters of detail.","error");
@@ -1988,7 +1994,7 @@ async function submitSupportCase(){
    const {error:uploadError}=await client.storage.from("support-attachments").upload(imagePath,file,{contentType:file.type,upsert:false});
    if(uploadError) throw uploadError;
   }
-  const {error}=await client.from("support_cases").insert({id:ticketId,user_id:activeUser.id,subject,category,details,image_path:imagePath});
+  const {error}=await client.from("support_cases").insert({id:ticketId,user_id:activeUser.id,subject,category,details,priority,image_path:imagePath});
   if(error){
    if(imagePath) await client.storage.from("support-attachments").remove([imagePath]);
    throw error;
@@ -2019,7 +2025,7 @@ async function addSupportImage(parent,path){
 async function loadMySupportCases(){
  const list=document.getElementById("mySupportCases"); if(!list || !activeUser) return;
  list.textContent="Loading...";
- const {data,error}=await client.from("support_cases").select("id,subject,category,details,status,created_at,admin_note,image_path").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(30);
+ const {data,error}=await client.from("support_cases").select("id,subject,category,details,status,priority,created_at,admin_note,image_path").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(30);
  if(error){list.textContent="Tickets could not be loaded.";return;}
  list.replaceChildren();
  if(!data?.length){addTicketText(list,"p","status-note","No support tickets yet.");return;}
@@ -2028,6 +2034,7 @@ async function loadMySupportCases(){
   const head=addTicketText(card,"div","admin-ticket-head","");
   addTicketText(head,"div","admin-ticket-title",t.subject);
   addSupportStatus(head,t.status);
+  addTicketText(card,"div","admin-ticket-meta","Priority: "+String(t.priority||"normal").toUpperCase());
   addTicketText(card,"div","admin-ticket-meta",t.category+" · "+new Date(t.created_at).toLocaleString());
   addTicketText(card,"div","admin-ticket-body",t.details);
   if(t.image_path) await addSupportImage(card,t.image_path);
@@ -2151,7 +2158,7 @@ async function loadAdminCases(){
  if(!isSupportAdmin) return message("Admin access is not enabled for this account.","error");
  const list=document.getElementById("adminCases"); if(!list) return;
  list.textContent="Loading support queue...";
- const {data,error}=await client.from("support_cases").select("id,user_id,subject,category,details,status,created_at,admin_note,image_path").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await client.from("support_cases").select("id,user_id,subject,category,details,status,priority,created_at,admin_note,image_path").order("created_at",{ascending:false}).limit(100);
  if(error){list.textContent="Queue could not be loaded. Check admin access and database policies.";return;}
  document.getElementById("supportInboxTotal").textContent=data.length;
  document.getElementById("supportInboxOpen").textContent=data.filter(x=>["open","in_review"].includes(x.status)).length;
@@ -2163,6 +2170,7 @@ async function loadAdminCases(){
   const head=addTicketText(card,"div","admin-ticket-head","");
   addTicketText(head,"div","admin-ticket-title",t.subject);
   addTicketText(head,"span","admin-status",t.status.replace("_"," "));
+  addTicketText(card,"div","admin-ticket-meta","Priority: "+String(t.priority||"normal").toUpperCase());
   addTicketText(card,"div","admin-ticket-meta",t.category+" · "+new Date(t.created_at).toLocaleString()+" · Customer ID: "+t.user_id);
   addTicketText(card,"div","admin-ticket-body",t.details);
   if(t.image_path) await addSupportImage(card,t.image_path);
@@ -2171,15 +2179,17 @@ async function loadAdminCases(){
   [["in_review","Mark in review"],["resolved","Resolve"],["closed","Close"]].forEach(([status,label])=>{
    const b=addTicketText(actions,"button","secondary",label); b.type="button"; b.addEventListener("click",()=>updateSupportCase(t.id,status));
   });
+  const priority=document.createElement("select");["low","normal","high","urgent"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent="Priority: "+v.toUpperCase();priority.appendChild(o);});priority.value=t.priority||"normal";card.appendChild(priority);
   const note=document.createElement("input");note.placeholder="Internal support note (optional)";note.maxLength=500;note.value=t.admin_note||"";card.appendChild(note);
-  const save=addTicketText(actions,"button","","Save note");save.type="button";save.addEventListener("click",()=>updateSupportCase(t.id,t.status,note.value));
+  const save=addTicketText(actions,"button","","Save note");save.type="button";save.addEventListener("click",()=>updateSupportCase(t.id,t.status,note.value,priority.value));
  }
 
 }
-async function updateSupportCase(id,status,note){
+async function updateSupportCase(id,status,note,priority){
  if(!isSupportAdmin) return message("Admin access required.","error");
  const update={status,updated_at:new Date().toISOString()};
  if(note!==undefined) update.admin_note=note.trim();
+ if(priority!==undefined) update.priority=priority;
  const {error}=await client.from("support_cases").update(update).eq("id",id);
  if(error) return message("Could not update ticket: "+error.message,"error");
  message("Support ticket updated.","success"); await loadAdminCases();
