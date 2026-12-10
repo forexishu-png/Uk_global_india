@@ -567,9 +567,6 @@ let appPinForCurrentSession = null;
 let toastTimer;
 
 document.addEventListener("DOMContentLoaded",()=>{
- if(sessionStorage.getItem("ukpg_security_notice_seen")!=="1"){
-  document.getElementById("securityNotice").classList.add("open");
- }
  const savedEmail = localStorage.getItem("ukpg_saved_email");
  if(savedEmail){
   document.getElementById("email").value = savedEmail;
@@ -577,9 +574,12 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
 });
 
+function showSecurityNotice(){
+ document.getElementById("securityNotice").classList.add("open");
+}
+
 function dismissSecurityNotice(){
  document.getElementById("securityNotice").classList.remove("open");
- sessionStorage.setItem("ukpg_security_notice_seen","1");
 }
 
 function message(text,type,duration){
@@ -727,6 +727,7 @@ async function submitAuth(){
    result = await client.auth.signInWithPassword({email,password});
    if(result.error) throw result.error;
    showDashboard(result.data.user);
+   showSecurityNotice();
    await recordLogin(result.data.user);
    message("Login successful!","success");
   }
