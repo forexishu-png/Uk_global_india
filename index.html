@@ -120,10 +120,6 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .privacy-close{display:block;width:auto;margin:10px 0 0 auto;padding:5px 10px;font-size:11px;border-radius:7px;box-shadow:none;background:#28231a;color:#f0d58e;border:1px solid #6a5731}
 .privacy-close:hover{transform:none;box-shadow:none}
 #registerPolicy{margin-top:8px}
-.otp-card{display:none}
-.otp-card input{letter-spacing:8px;text-align:center;font-size:22px;font-weight:700}
-.otp-actions{display:flex;gap:10px}
-.otp-actions button{flex:1}
 </style>
 </head>
 <body>
@@ -184,17 +180,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 <p class="switch"><a onclick="forgotPassword()">Forgot password?</a></p>
 <p id="message"></p>
 <p class="small">Authentication powered by Supabase.</p>
-</div>
-
-<div class="card otp-card" id="otpVerification">
-<h1>Verify your email</h1>
-<p class="sub">Enter the 6-digit code sent to <strong id="otpEmail">your email</strong>.</p>
-<input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit email verification code">
-<button id="verifyOtpButton" type="button" onclick="verifySignupOtp()">Verify email</button>
-<div class="otp-actions">
- <button type="button" onclick="resendSignupOtp(event)">Resend code</button>
- <button type="button" onclick="backToRegistration()">Back</button>
-</div>
 </div>
 
 <div class="card" id="resetBox">
@@ -302,7 +287,6 @@ let currentAvatarPath = null;
 let currentAccountUid = null;
 let selectedAvatarFile = null;
 let avatarPreviewUrl = null;
-let pendingOtpEmail = null;
 
 let toastTimer;
 
@@ -407,12 +391,7 @@ async function submitAuth(){
 
    if(result.error) throw result.error;
 
-   pendingOtpEmail = email;
-   document.getElementById("otpEmail").textContent = email;
-   document.getElementById("signupOtp").value = "";
-   document.getElementById("auth").style.display = "none";
-   document.getElementById("otpVerification").style.display = "block";
-   message("Registration submitted. Enter the 6-digit code sent to your email.","success");
+   message("Registration submitted. Check your email to confirm your account.","success");
   }else{
    result = await client.auth.signInWithPassword({email,password});
    if(result.error) throw result.error;
@@ -424,48 +403,6 @@ async function submitAuth(){
  }finally{
   btn.disabled = false;
  }
-}
-
-async function verifySignupOtp(){
- const email = pendingOtpEmail;
- const token = document.getElementById("signupOtp").value.trim();
- const btn = document.getElementById("verifyOtpButton");
- if(!email){ message("Registration email not found. Please register again.","error"); return; }
- if(!/^\d{6}$/.test(token)){ message("Enter the 6-digit code from your email.","error"); return; }
- btn.disabled = true;
- try{
-  const {data,error} = await client.auth.verifyOtp({email,token,type:"email"});
-  if(error) throw error;
-  document.getElementById("otpVerification").style.display = "none";
-  pendingOtpEmail = null;
-  showDashboard(data.user);
-  message("Email verified. Account created successfully!","success");
- }catch(error){
-  message(error.message || "Code verification failed. Check the code and try again.","error");
- }finally{
-  btn.disabled = false;
- }
-}
-
-async function resendSignupOtp(ev){
- if(!pendingOtpEmail){ message("Registration email not found. Please register again.","error"); return; }
- const btn = ev?.currentTarget;
- if(btn) btn.disabled = true;
- try{
-  const {error} = await client.auth.resend({type:"signup",email:pendingOtpEmail});
-  if(error) throw error;
-  message("A new verification code has been sent. Check your inbox.","success");
- }catch(error){
-  message(error.message || "Could not resend the code. Please try later.","error");
- }finally{
-  if(btn) btn.disabled = false;
- }
-}
-
-function backToRegistration(){
- document.getElementById("otpVerification").style.display = "none";
- document.getElementById("auth").style.display = "block";
- pendingOtpEmail = null;
 }
 
 async function forgotPassword(){
@@ -505,7 +442,6 @@ async function saveNewPassword(){
 function showDashboard(user){
  activeUser = user;
  document.getElementById("auth").style.display = "none";
- document.getElementById("otpVerification").style.display = "none";
  document.getElementById("resetBox").style.display = "none";
  document.getElementById("dashboard").style.display = "block";
  document.getElementById("userEmail").value = user?.email || "";
