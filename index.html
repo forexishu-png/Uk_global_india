@@ -152,10 +152,9 @@ body::after{
 .referral-hero strong{font-size:17px;color:#f3d995}.referral-hero p{margin:5px 0 0;color:#c1b59f;font-size:12px;line-height:1.5}
 .referral-link-panel{padding:17px;margin:14px 0;border:1px solid #6f582f;border-radius:17px;background:#171512}
 .referral-label{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#d9b45b;margin-bottom:10px}
-.referral-link-row{display:flex;align-items:center;gap:8px}
-.referral-link-row span{flex:1;min-width:0;overflow-wrap:anywhere;color:#eee1c5;font-size:11px;line-height:1.5}
-.referral-link-row button,.referral-share-btn{border:1px solid #b18b49;border-radius:10px;background:linear-gradient(145deg,#72582c,#3b2b14);color:#fff0c7;padding:10px 13px;font-weight:800;font-size:12px}
-.referral-share-btn{width:100%;margin-top:12px;padding:12px}
+.referral-link-row{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 7px 6px 11px;border:1px solid #65502d;border-radius:11px;background:#0e0d0b}
+.referral-link-row span{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee1c5;font-size:11px;line-height:1.5}
+.referral-link-row .referral-copy-btn{flex:0 0 auto;border:1px solid #b18b49;border-radius:8px;background:linear-gradient(145deg,#72582c,#3b2b14);color:#fff0c7;padding:9px 12px;font-weight:800;font-size:11px;white-space:nowrap}
 .referral-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .referral-stat{padding:14px;border:1px solid #4b402d;border-radius:15px;background:#171614;display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center}
 .referral-stat span{grid-row:span 2;font-size:22px}.referral-stat strong{font-size:19px;color:#f1d38c}.referral-stat small{font-size:11px;color:#b9ad98}
@@ -311,8 +310,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
     <div class="referral-link-panel">
      <div class="referral-label">YOUR UNIQUE REFERRAL LINK</div>
-     <div class="referral-link-row"><span id="referralLinkText">Loading your referral link...</span><button type="button" onclick="copyReferralLink()">Copy</button></div>
-     <button type="button" class="referral-share-btn" onclick="shareReferralLink()">↗ Share invite link</button>
+     <div class="referral-link-row"><span id="referralLinkText" title="Your unique referral link">Loading your referral link...</span><button type="button" class="referral-copy-btn" onclick="copyReferralLink()">📋 Copy</button></div>
     </div>
     <div class="referral-stats-grid">
      <div class="referral-stat"><span>👥</span><strong>—</strong><small>Total team</small></div>
