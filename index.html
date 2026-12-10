@@ -777,6 +777,12 @@ async function submitAuth(){
     message("Username must be 3-20 characters with no spaces. Use letters, numbers or underscore only.");
     return;
    }
+   const {data:usernameAvailable,error:usernameCheckError} = await client.rpc("is_username_available",{p_username:username});
+   if(usernameCheckError) throw usernameCheckError;
+   if(usernameAvailable !== true){
+    message("Username already exists. Please use another username.","error");
+    return;
+   }
    if(!document.getElementById("acceptPolicy").checked){
     message("Please read and accept the Privacy Policy before registering.");
     return;
