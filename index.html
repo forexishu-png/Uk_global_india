@@ -140,7 +140,7 @@ body::after{
 
 /* Floating iPhone-inspired dashboard navigation dock */
 body:has(#dashboard[style*="block"]){padding-bottom:112px}
-.bottom-dock{position:fixed;z-index:9000;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min( min(94vw,560px), calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px;border:1px solid #6d572f;border-radius:24px;background:rgba(20,19,17,.94);box-shadow:0 12px 36px #000b,0 0 22px #d9b45b20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.bottom-dock{position:fixed;z-index:9000;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min( min(94vw,560px), calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px;border:1px solid #6d572f;border-radius:24px;background:rgba(20,19,17,.94);box-shadow:0 12px 36px #000b,0 0 22px #d9b45b20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .bottom-dock button{min-width:0;margin:0;padding:8px 3px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:17px;background:transparent;color:#a9a08e;box-shadow:none;font-size:10px;font-weight:700;line-height:1.1;white-space:nowrap}
 .bottom-dock button .dock-icon{font-size:18px;line-height:1.1}
 .bottom-dock button.active{color:#f5d98e;background:linear-gradient(145deg,#3a2e19,#211b11);border-color:#715a2f;box-shadow:inset 0 1px 0 #fff2,0 0 14px #d9b45b18}
@@ -259,6 +259,9 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-payment" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
    </section>
+   <section id="tab-wallet" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+   </section>
    <section id="tab-team" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
    </section>
@@ -328,7 +331,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 
  <nav class="bottom-dock" id="bottomDock" aria-label="Main navigation">
   <button type="button" data-dock="overview" class="active" onclick="openTab('overview',null)"><span class="dock-icon">⌂</span><span>Home</span></button>
-  <button type="button" data-dock="payment" onclick="openTab('payment',null)"><span class="dock-icon">▣</span><span>Payment</span><span>(UPI)</span></button>
+  <button type="button" data-dock="payment" onclick="openTab('payment',null)"><span class="dock-icon">▣</span><span>Payment</span></button>
+  <button type="button" data-dock="wallet" onclick="openTab('wallet',null)"><span class="dock-icon">▤</span><span>Wallet</span></button>
   <button type="button" data-dock="team" onclick="openTab('team',null)"><span class="dock-icon">♧</span><span>Team</span></button>
   <button type="button" data-dock="profile" onclick="openTab('profile',null)"><span class="dock-icon">◉</span><span>Profile</span></button>
  </nav>
@@ -726,7 +730,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","payment","team"].forEach(tab=>{
+ ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
