@@ -139,6 +139,21 @@ body::after{
 }
 
 
+/* Floating, draggable customer support button */
+#floatingSupport{
+ position:fixed;right:18px;bottom:38px;z-index:9998;
+ width:62px;height:62px;min-width:62px;margin:0;padding:0;
+ display:grid;place-items:center;border-radius:50%;
+ border:2px solid #f2d58d;
+ background:radial-gradient(circle at 30% 25%,#806331,#3b2b13 72%);
+ color:#fff0c5;box-shadow:0 7px 22px #000a,0 0 18px #d9b45b66;
+ cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+#floatingSupport:active{cursor:grabbing;transform:scale(.96)}
+#floatingSupport svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#floatingSupport .support-bubble-dot{position:absolute;right:1px;top:1px;width:13px;height:13px;border-radius:50%;background:#42d889;border:2px solid #17130d}
+@media(max-width:520px){#floatingSupport{width:58px;height:58px;min-width:58px;right:14px;bottom:32px}}
+
 /* Full-width customer support shortcut */
 .customer-support-card{width:100%;min-height:78px;margin:0 0 26px;padding:13px 17px;display:flex;align-items:center;gap:14px;text-align:left;border:1px solid #806638;border-radius:18px;background:linear-gradient(110deg,#302719,#171512 72%);color:#f4dfb4;box-shadow:0 8px 22px #0006}
 .support-card-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#6c542d,#352714);border:1px solid #a17d43;font-size:25px}
@@ -498,6 +513,12 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  </nav>
  <footer class="dash-foot">This portal currently displays account information only. Transaction processing is not available.</footer>
 </div>
+
+
+<button id="floatingSupport" type="button" aria-label="Open customer support" title="Customer Support" onclick="openSupport()">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Z"/><path d="M20 12h-2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v-7Z"/><path d="M16 20c-1 .7-2.3 1-4 1"/></svg>
+ <span class="support-bubble-dot" aria-hidden="true"></span>
+</button>
 
 <script>
 const SUPABASE_URL = "https://unmtuehziyldsbsqtqpg.supabase.co";
@@ -1074,8 +1095,45 @@ function menuOpenTab(name){
 }
 function openSupport(){
  closeAccountMenu();
- message("Customer support contact is not set up yet. Send the support email or Telegram username you want displayed.","info");
+ if(activeUser){
+  openTab("support",null);
+ }else{
+  message("Please sign in to contact customer support.","info");
+  document.getElementById("auth").scrollIntoView({behavior:"smooth",block:"center"});
+ }
 }
+(function enableFloatingSupportDrag(){
+ const bubble=document.getElementById("floatingSupport");
+ if(!bubble) return;
+ let startX=0,startY=0,startLeft=0,startTop=0,moved=false;
+ bubble.addEventListener("pointerdown",event=>{
+  startX=event.clientX;startY=event.clientY;
+  const rect=bubble.getBoundingClientRect();
+  startLeft=rect.left;startTop=rect.top;moved=false;
+  bubble.setPointerCapture(event.pointerId);
+ });
+ bubble.addEventListener("pointermove",event=>{
+  if(!bubble.hasPointerCapture(event.pointerId)) return;
+  const dx=event.clientX-startX,dy=event.clientY-startY;
+  if(Math.abs(dx)>4 || Math.abs(dy)>4) moved=true;
+  if(!moved) return;
+  const maxLeft=window.innerWidth-bubble.offsetWidth-6;
+  const maxTop=window.innerHeight-bubble.offsetHeight-6;
+  bubble.style.left=Math.max(6,Math.min(maxLeft,startLeft+dx))+"px";
+  bubble.style.top=Math.max(6,Math.min(maxTop,startTop+dy))+"px";
+  bubble.style.right="auto";bubble.style.bottom="auto";
+ });
+ bubble.addEventListener("pointerup",event=>{
+  if(bubble.hasPointerCapture(event.pointerId)) bubble.releasePointerCapture(event.pointerId);
+  if(moved){
+   bubble.dataset.dragged="1";
+   setTimeout(()=>{bubble.dataset.dragged="0";},250);
+  }
+ });
+ bubble.addEventListener("click",event=>{
+  if(bubble.dataset.dragged==="1"){event.preventDefault();event.stopImmediatePropagation();}
+ });
+})();
 document.addEventListener("click",event=>{
  const wrap = document.querySelector(".account-menu-wrap");
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
