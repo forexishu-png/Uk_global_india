@@ -146,6 +146,28 @@ body::after{
 .support-card-copy small{font-size:11px;color:#bdb19a}
 .support-card-arrow{font-size:29px;color:#e6c77f;line-height:1}
 .customer-support-card:active{transform:scale(.99)}
+/* Referral program */
+.referral-hero{display:flex;align-items:center;gap:15px;padding:18px;margin:14px 0;border:1px solid #70582e;border-radius:18px;background:linear-gradient(115deg,#392d1b,#171512)}
+.referral-hero-icon{width:54px;height:54px;flex:0 0 54px;border-radius:17px;display:grid;place-items:center;background:#5a4524;font-size:29px}
+.referral-hero strong{font-size:17px;color:#f3d995}.referral-hero p{margin:5px 0 0;color:#c1b59f;font-size:12px;line-height:1.5}
+.referral-link-panel{padding:17px;margin:14px 0;border:1px solid #6f582f;border-radius:17px;background:#171512}
+.referral-label{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#d9b45b;margin-bottom:10px}
+.referral-link-row{display:flex;align-items:center;gap:8px}
+.referral-link-row span{flex:1;min-width:0;overflow-wrap:anywhere;color:#eee1c5;font-size:11px;line-height:1.5}
+.referral-link-row button,.referral-share-btn{border:1px solid #b18b49;border-radius:10px;background:linear-gradient(145deg,#72582c,#3b2b14);color:#fff0c7;padding:10px 13px;font-weight:800;font-size:12px}
+.referral-share-btn{width:100%;margin-top:12px;padding:12px}
+.referral-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.referral-stat{padding:14px;border:1px solid #4b402d;border-radius:15px;background:#171614;display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center}
+.referral-stat span{grid-row:span 2;font-size:22px}.referral-stat strong{font-size:19px;color:#f1d38c}.referral-stat small{font-size:11px;color:#b9ad98}
+.referral-level-panel h3,.referral-info-panel h3{margin-top:0}
+.referral-level{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid #383126}
+.referral-level:last-of-type{border-bottom:0}
+.level-icon{font-size:23px}.referral-level>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
+.referral-level strong{font-size:13px;color:#f3dfb4}.referral-level small{font-size:10px;color:#b8ad99}
+.referral-level b{font-size:16px;color:#e9c77e}
+.referral-disclaimer{font-size:10px;line-height:1.6;color:#b7aa91;margin:12px 0 0}
+.referral-step{display:flex;align-items:center;gap:10px;padding:9px 0;color:#d8cbb1;font-size:12px}
+.referral-step span{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#4a3920;color:#f5d88e;font-weight:800;flex:0 0 25px}
 /* Profile application shortcuts */
 .profile-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 28px}
 .profile-app{min-height:94px;padding:13px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid #66512d;border-radius:17px;background:linear-gradient(145deg,#242019,#141311);color:#f2dfb3;font-size:12px;font-weight:700;box-shadow:0 6px 18px #0005}
@@ -282,6 +304,36 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-team" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+    <div class="dash-heading"><div><h2>Referral Program</h2><p class="welcome">Invite people to join and view your referral information.</p></div></div>
+    <div class="referral-hero">
+     <div class="referral-hero-icon">🤝</div>
+     <div><strong>Build Your Team</strong><p>Share your personal invite link with people you know.</p></div>
+    </div>
+    <div class="referral-link-panel">
+     <div class="referral-label">YOUR UNIQUE REFERRAL LINK</div>
+     <div class="referral-link-row"><span id="referralLinkText">Loading your referral link...</span><button type="button" onclick="copyReferralLink()">Copy</button></div>
+     <button type="button" class="referral-share-btn" onclick="shareReferralLink()">↗ Share invite link</button>
+    </div>
+    <div class="referral-stats-grid">
+     <div class="referral-stat"><span>👥</span><strong>—</strong><small>Total team</small></div>
+     <div class="referral-stat"><span>🌱</span><strong>—</strong><small>Level 1</small></div>
+     <div class="referral-stat"><span>🌿</span><strong>—</strong><small>Level 2</small></div>
+     <div class="referral-stat"><span>🌳</span><strong>—</strong><small>Level 3</small></div>
+    </div>
+    <div class="panel referral-level-panel">
+     <h3>Referral levels</h3>
+     <div class="referral-level"><span class="level-icon">🥇</span><span><strong>Level 1</strong><small>People who join using your link</small></span><b>1.2%</b></div>
+     <div class="referral-level"><span class="level-icon">🥈</span><span><strong>Level 2</strong><small>Second-level network</small></span><b>0.5%</b></div>
+     <div class="referral-level"><span class="level-icon">🥉</span><span><strong>Level 3</strong><small>Third-level network</small></span><b>0.2%</b></div>
+     <p class="referral-disclaimer">These are proposed display rates only. No commission is calculated, credited, or paid. Referral counts and member lists are not connected yet.</p>
+    </div>
+    <div class="panel referral-info-panel">
+     <h3>📋 How it works</h3>
+     <div class="referral-step"><span>1</span> Copy your unique referral link.</div>
+     <div class="referral-step"><span>2</span> Share it with someone you know.</div>
+     <div class="referral-step"><span>3</span> They can open the link and create an account.</div>
+     <div class="referral-step"><span>4</span> Team tracking will appear here when securely enabled.</div>
+    </div>
    </section>
    <section id="tab-usdt" style="display:none">
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -483,7 +535,7 @@ async function submitAuth(){
     email,
     password,
     options:{
-     data:{full_name:name},
+     data:{full_name:name,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\\d{6}$/)?.[0] || null},
      emailRedirectTo:window.location.origin
     }
    });
@@ -627,6 +679,7 @@ async function ensureAccountUid(existingUid){
   if(current?.uid){
    currentAccountUid = current.uid;
    document.getElementById("headerUid").textContent = current.uid;
+   updateReferralLink();
    return;
   }
 
@@ -645,10 +698,37 @@ async function ensureAccountUid(existingUid){
   if(result.data?.uid){
    currentAccountUid = result.data.uid;
    document.getElementById("headerUid").textContent = result.data.uid;
+   updateReferralLink();
    return;
   }
  }
  throw new Error("Could not assign a unique UID. Please reload and try again.");
+}
+function getReferralLink(){
+ if(!currentAccountUid) return "";
+ const url=new URL(window.location.href);
+ url.search="";
+ url.hash="";
+ url.searchParams.set("ref",currentAccountUid);
+ return url.toString();
+}
+function updateReferralLink(){
+ const el=document.getElementById("referralLinkText");
+ if(el) el.textContent=getReferralLink() || "Your unique link is being prepared...";
+}
+async function copyReferralLink(){
+ const link=getReferralLink();
+ if(!link){message("Your referral link is still loading.","info");return;}
+ try{await navigator.clipboard.writeText(link);message("Referral link copied.","success");}
+ catch(error){
+  const temp=document.createElement("textarea");temp.value=link;temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();const copied=document.execCommand("copy");temp.remove();message(copied?"Referral link copied.":"Could not copy the link.","info");
+ }
+}
+async function shareReferralLink(){
+ const link=getReferralLink();
+ if(!link){message("Your referral link is still loading.","info");return;}
+ if(navigator.share){try{await navigator.share({title:"Join me on UK Payments Global",text:"Use my invite link to create your account:",url:link});}catch(error){if(error.name!=="AbortError") message("Sharing is not available on this device.","info");}}
+ else await copyReferralLink();
 }
 async function copyAccountUid(){
  if(!currentAccountUid){ message("UID is still loading. Please wait.","info"); return; }
@@ -776,6 +856,7 @@ function openTab(name,button){
   dock.querySelectorAll("[data-dock]").forEach(item=>item.classList.toggle("active",item.dataset.dock===name));
  }
  if(name === "login") loadLoginHistory();
+ if(name === "team") updateReferralLink();
 }
 function openBalanceDetails(){
  openTab("balance-details",null);
