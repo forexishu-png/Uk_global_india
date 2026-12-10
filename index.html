@@ -871,7 +871,13 @@ async function submitAuth(){
 }
 
 async function forgotPassword(){
- if(!isRegister && !loginWithEmail){ loginWithEmail = true; updateLoginIdentifierUI(); }
+ if(!isRegister && !loginWithEmail){
+  loginWithEmail = true;
+  updateLoginIdentifierUI();
+  document.getElementById("email").value = "";
+  message("Enter your registered email address, then select Forgot password again.","info");
+  return;
+ }
  const email = document.getElementById("email").value.trim();
  if(!email){
   message("Enter your email address first.");
