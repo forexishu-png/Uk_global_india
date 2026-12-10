@@ -199,7 +199,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
     <button class="menu-item" type="button" onclick="openSupport()">Customer support</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('profile')">Profile</button>
-    <button class="menu-item" type="button" onclick="menuOpenTab('signup')">Signup history</button>
+    <button class="menu-item" type="button" onclick="menuOpenTab('login')">Login history</button>
     <button class="menu-item menu-logout" type="button" onclick="logout()">↪ &nbsp; Logout</button>
    </div>
   </div>
@@ -262,13 +262,11 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      </div>
     </div>
    </section>
-   <section id="tab-signup" style="display:none">
-    <div class="dash-heading"><div><h2>Signup history</h2><p class="welcome">Your account registration information.</p></div></div>
+   <section id="tab-login" style="display:none">
+    <div class="dash-heading"><div><h2>Login history</h2><p class="welcome">See when this account was signed in.</p></div></div>
     <div class="panel">
-     <h3>Account registration</h3>
-     <div class="activity-row"><span>Registered email</span><span id="signupEmail">—</span></div>
-     <div class="activity-row"><span>Registration date</span><span id="signupDate">—</span></div>
-     <div class="activity-row"><span>Account status</span><span>Active</span></div>
+     <h3>Recent logins</h3>
+     <div id="loginHistoryList"><p class="status-note">Loading login history...</p></div>
     </div>
    </section>
   </main>
@@ -396,6 +394,7 @@ async function submitAuth(){
    result = await client.auth.signInWithPassword({email,password});
    if(result.error) throw result.error;
    showDashboard(result.data.user);
+   await recordLogin(result.data.user);
    message("Login successful!","success");
   }
  }catch(error){
@@ -446,12 +445,50 @@ function showDashboard(user){
  document.getElementById("dashboard").style.display = "block";
  document.getElementById("userEmail").value = user?.email || "";
  document.getElementById("menuUserEmail").textContent = user?.email || "—";
- document.getElementById("signupEmail").textContent = user?.email || "—";
- const createdAt = user?.created_at ? new Date(user.created_at) : null;
- document.getElementById("signupDate").textContent = createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt.toLocaleString() : "Not available";
  closeAccountMenu();
  openTab("overview",document.querySelector('[data-tab="overview"]'));
  loadProfile();
+}
+
+async function recordLogin(user){
+ if(!user?.id) return;
+ const {error} = await client.from("login_history").insert({user_id:user.id,login_method:"email_password"});
+ if(error){
+  console.error("Login history could not be saved:",error.message);
+  message("Login successful, but this login could not be added to history.","info");
+  return;
+ }
+ await loadLoginHistory();
+}
+
+async function loadLoginHistory(){
+ const list=document.getElementById("loginHistoryList");
+ if(!activeUser || !list) return;
+ list.textContent="Loading login history...";
+ const {data,error}=await client.from("login_history").select("id,logged_in_at,login_method").eq("user_id",activeUser.id).order("logged_in_at",{ascending:false}).limit(30);
+ if(error){
+  list.textContent="Login history could not be loaded. Please refresh and try again.";
+  console.error("Login history load failed:",error.message);
+  return;
+ }
+ list.replaceChildren();
+ if(!data?.length){
+  const empty=document.createElement("p");
+  empty.className="status-note";
+  empty.textContent="No login records yet. Your next successful login will appear here.";
+  list.appendChild(empty);
+  return;
+ }
+ data.forEach((entry,index)=>{
+  const row=document.createElement("div");
+  row.className="activity-row";
+  const when=document.createElement("span");
+  when.textContent=new Date(entry.logged_in_at).toLocaleString();
+  const detail=document.createElement("span");
+  detail.textContent=index===0 ? "Latest login · Email & password" : "Email & password";
+  row.append(when,detail);
+  list.appendChild(row);
+ });
 }
 
 function generateSixDigitUid(){
@@ -611,11 +648,12 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","activity","profile","signup"].forEach(tab=>{
+ ["overview","activity","profile","login"].forEach(tab=>{
   document.getElementById("tab-"+tab).style.display = tab === name ? "block" : "none";
  });
  document.querySelectorAll(".dash-nav button").forEach(item=>item.classList.remove("active"));
  if(button) button.classList.add("active");
+ if(name === "login") loadLoginHistory();
 }
 
 async function logout(){
