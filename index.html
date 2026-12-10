@@ -518,7 +518,7 @@ function toggleMode(){
 
 function resetPinEntries(){pinOldValue="";pinNewValue="";activePinField=pinHasSaved?"old":"new";renderPinSlots();}
 function renderPinSlots(){
- const render=(value,field)=>Array.from({length:6},(_,i)=>'<button type="button" class="pin-slot '+(activePinField===field && i===value.length?'active':'')+'" aria-label="Select '+field+' PIN digit '+(i+1)+'" onclick="selectPinField(\\''+field+'\\')">'+(value[i]?'●':'○')+'</button>').join('');
+ const render=(value,field)=>Array.from({length:6},(_,i)=>'<button type="button" class="pin-slot '+(activePinField===field && i===value.length?'active':'')+'" aria-label="Select '+field+' PIN digit '+(i+1)+'" onclick="selectPinField(\''+field+'\')">'+(value[i]?'●':'○')+'</button>').join('');
  const oldSlots=document.getElementById("pinOldSlots"),newSlots=document.getElementById("pinNewSlots");
  if(oldSlots) oldSlots.innerHTML=render(pinOldValue,"old");
  if(newSlots) newSlots.innerHTML=render(pinNewValue,"new");
