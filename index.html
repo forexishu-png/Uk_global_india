@@ -710,14 +710,8 @@ async function saveNewPassword(){
 
 
 function applyDemoBalance(){
- const overviewAmount = document.getElementById("availableBalance");
- const detailsAmount = document.getElementById("balanceDetailsAmount");
- const label = document.getElementById("balanceLabel");
- const status = document.getElementById("balanceStatus");
- if(overviewAmount) overviewAmount.textContent = "₹0.00";
- if(detailsAmount) detailsAmount.textContent = "₹0.00";
- if(label) label.textContent = "Account Balance";
- if(status) status.textContent = "Promotional · Display only";
+ // Refresh the database-backed promotional balance; never overwrite it with zero.
+ loadPromotionalCredit();
 }
 
 async function loadPromotionalCredit(){
