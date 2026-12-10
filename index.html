@@ -253,6 +253,18 @@ textarea{resize:vertical;line-height:1.5}
 .timed-notice-card p{margin:0 0 22px;color:#c9bea7;font-size:13px;line-height:1.65}
 .timed-countdown{padding:16px 8px;border:1px solid #80652f;border-radius:12px;background:#17130c;color:#ffe3a0;font-size:clamp(21px,6vw,29px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
 .timed-notice-caption{margin-top:10px;color:#b9ad91;font-size:10px;font-weight:700;letter-spacing:2px}
+.admin-search-row{display:flex;gap:8px;align-items:center}.admin-search-row input{flex:1;min-width:0}.admin-search-row button{flex:0 0 auto}
+.admin-customer-card{padding:14px;border:1px solid #66512d;border-radius:12px;background:#151411}
+.admin-customer-title{font-weight:800;color:#f1d58e;font-size:16px;margin-bottom:10px}
+.admin-customer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.admin-customer-field{padding:10px;border:1px solid #393123;border-radius:9px;background:#111}
+.admin-customer-field small{display:block;color:#9c927f;font-size:10px;margin-bottom:5px}
+.admin-customer-field strong{display:block;color:#f0dfb8;font-size:12px;overflow-wrap:anywhere}
+.admin-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.admin-action-grid input{margin:4px 0 8px}.admin-action-grid button{margin:4px 0;padding:10px;font-size:12px}
+.admin-activity-row{padding:10px 0;border-top:1px solid #302b21;color:#c9c0ad;font-size:12px;line-height:1.5}
+.admin-activity-row strong{color:#f0d58d}.admin-subhead{color:#e9d39c;font-weight:800;margin:18px 0 8px}
+@media(max-width:520px){.admin-customer-grid,.admin-action-grid{grid-template-columns:1fr}.admin-search-row{align-items:stretch}.admin-search-row button{width:auto}}
 </style>
 </head>
 <body>
@@ -358,7 +370,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <div class="account-menu" id="accountMenu">
     <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
     <button class="menu-item" type="button" onclick="openSupport()">Customer support</button>
-    <button class="menu-item" id="adminMenuItem" type="button" style="display:none" onclick="menuOpenTab('admin')">Support admin</button>
+    <button class="menu-item" id="adminMenuItem" type="button" style="display:none" onclick="menuOpenTab('admin')">Admin Dashboard</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('profile')">Profile</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('login')">Login history</button>
     <button class="menu-item menu-logout" type="button" onclick="logout()">↪ &nbsp; Logout</button>
@@ -534,12 +546,16 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-admin" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div class="dash-heading"><div><h2>Support Admin</h2><p class="welcome">Read-only customer support operations. No payment or balance controls.</p></div><span class="account-pill">ADMIN ACCESS</span></div>
-    <div class="admin-warning">Support desk only · Customer funds, deposits, withdrawals and trading are not managed here.</div>
+    <div class="dash-heading"><div><h2>Admin Dashboard</h2><p class="welcome">Customer lookup, promotional ledger and account notices.</p></div><span class="account-pill">ADMIN ACCESS</span></div>
+    <div class="admin-warning">Promotional credits are display-only and non-withdrawable. This panel does not receive, hold or transfer customer funds. Temporary notices do not block login.</div>
     <div class="stats-grid">
+     <div class="stat-card"><div class="stat-label">Registered customers</div><div class="stat-value" id="adminCustomerCount">—</div></div>
      <div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="adminTotal">—</div></div>
      <div class="stat-card"><div class="stat-label">Open / review</div><div class="stat-value" id="adminOpen">—</div></div>
-     <div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-value" id="adminResolved">—</div></div>
+    </div>
+    <div class="panel"><h3>Find customer</h3><label class="admin-label" for="adminUidSearch">Customer UID</label>
+     <div class="admin-search-row"><input id="adminUidSearch" maxlength="40" placeholder="Enter customer UID"><button class="compact-details" type="button" onclick="searchAdminCustomer()">Search</button></div>
+     <div id="adminCustomerResult" class="admin-list"><p class="status-note">Search a UID to view customer details.</p></div>
     </div>
     <div class="panel"><div class="admin-toolbar"><h3>Support queue</h3><button class="compact-details" type="button" onclick="loadAdminCases()">Refresh</button></div><div id="adminCases" class="admin-list">Loading...</div></div>
    </section>
@@ -1312,6 +1328,93 @@ async function loadMySupportCases(){
   if(t.admin_note) addTicketText(card,"div","admin-ticket-meta","Support note: "+t.admin_note);
  });
 }
+
+let adminCurrentCustomerId=null;
+function adminField(parent,label,value){
+ const box=addTicketText(parent,"div","admin-customer-field","");
+ addTicketText(box,"small","",label);addTicketText(box,"strong","",value==null||value===""?"—":String(value));
+}
+function adminButton(parent,label,fn){const b=addTicketText(parent,"button","",label);b.type="button";b.addEventListener("click",fn);}
+async function loadAdminDashboard(){
+ if(!isSupportAdmin)return;
+ const [{count,error},{data:tickets,error:te}]=await Promise.all([
+  client.from("profiles").select("id",{count:"exact",head:true}),
+  client.from("support_cases").select("id,status")
+ ]);
+ if(!error)document.getElementById("adminCustomerCount").textContent=count??"—";
+ if(!te){document.getElementById("adminTotal").textContent=tickets.length;document.getElementById("adminOpen").textContent=tickets.filter(x=>["open","in_review"].includes(x.status)).length;}
+}
+async function searchAdminCustomer(){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const uid=document.getElementById("adminUidSearch").value.trim(),panel=document.getElementById("adminCustomerResult");
+ if(!uid)return message("Enter a customer UID.","error");
+ panel.textContent="Searching...";
+ const {data:p,error}=await client.from("profiles").select("id,uid,full_name,mobile,telegram_id,created_at").eq("uid",uid).maybeSingle();
+ if(error){panel.textContent="Lookup failed: "+error.message;return;}
+ if(!p){adminCurrentCustomerId=null;panel.textContent="No customer found.";return;}
+ adminCurrentCustomerId=p.id;
+ const [b,a,l,h,n]=await Promise.all([
+  client.from("promotional_credits").select("amount_inr,transaction_id,description,created_at").eq("user_id",p.id).maybeSingle(),
+  client.from("promotional_credit_adjustments").select("amount_inr,transaction_id,description,created_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(30),
+  client.from("login_history").select("logged_in_at,device_label,browser_name,platform_name").eq("user_id",p.id).order("logged_in_at",{ascending:false}).limit(10),
+  client.from("transaction_history_demo").select("record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",p.id).order("created_at",{ascending:false}).limit(20),
+  client.from("account_suspension_notices").select("suspended_until,reason,created_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
+ ]);
+ const bad=[b,a,l,h,n].find(x=>x.error);if(bad){panel.textContent="Details load failed: "+bad.error.message;return;}
+ const base=b.data,adjust=a.data||[],total=Number(base?.amount_inr||0)+adjust.reduce((s,x)=>s+Number(x.amount_inr||0),0),notice=n.data;
+ panel.replaceChildren();const card=addTicketText(panel,"div","admin-customer-card","");
+ addTicketText(card,"div","admin-customer-title",p.full_name||"Customer");
+ const grid=addTicketText(card,"div","admin-customer-grid","");
+ adminField(grid,"UID",p.uid);adminField(grid,"Registered",new Date(p.created_at).toLocaleString());adminField(grid,"Mobile",p.mobile);adminField(grid,"Telegram ID",p.telegram_id);
+ adminField(grid,"Promotional balance (display-only)","₹"+total.toFixed(2));adminField(grid,"Base promotional credit","₹"+Number(base?.amount_inr||0).toFixed(2));
+ const until=notice?.suspended_until?new Date(notice.suspended_until):null;
+ adminField(grid,"Timed notice",until&&until>Date.now()?"Active until "+until.toLocaleString():"Not active");adminField(grid,"Notice reason",notice?.reason);
+ addTicketText(card,"div","admin-subhead","Promotional credit adjustment");
+ const promo=addTicketText(card,"div","admin-action-grid","");
+ let w=addTicketText(promo,"div","","");addTicketText(w,"label","admin-label","Amount (₹)");
+ let amount=document.createElement("input");amount.id="adminPromoAmount";amount.type="number";amount.min=".01";amount.max="100000";amount.step=".01";amount.placeholder="Enter amount";w.appendChild(amount);
+ w=addTicketText(promo,"div","","");addTicketText(w,"label","admin-label","Reason");
+ let reason=document.createElement("input");reason.id="adminPromoReason";reason.maxLength=120;reason.placeholder="Reason";w.appendChild(reason);
+ w=addTicketText(promo,"div","","");adminButton(w,"Add promotional credit",()=>applyAdminPromo(1));
+ w=addTicketText(promo,"div","","");adminButton(w,"Deduct promotional credit",()=>applyAdminPromo(-1));
+ addTicketText(card,"div","admin-subhead","Temporary account notice");
+ const noticeForm=addTicketText(card,"div","admin-action-grid","");
+ w=addTicketText(noticeForm,"div","","");addTicketText(w,"label","admin-label","Duration (minutes)");
+ let mins=document.createElement("input");mins.id="adminNoticeMinutes";mins.type="number";mins.min="1";mins.max="525600";mins.placeholder="e.g. 60";w.appendChild(mins);
+ w=addTicketText(noticeForm,"div","","");addTicketText(w,"label","admin-label","Reason");
+ let nr=document.createElement("input");nr.id="adminNoticeReason";nr.maxLength=200;nr.placeholder="Notice reason";w.appendChild(nr);
+ w=addTicketText(noticeForm,"div","","");adminButton(w,"Apply timed notice",createAdminSuspension);
+ w=addTicketText(noticeForm,"div","","");adminButton(w,"Remove timed notice",removeAdminSuspension);
+ function activity(title,items){addTicketText(panel,"div","admin-subhead",title);if(!items.length){addTicketText(panel,"p","status-note","No records.");return;}items.forEach(x=>{const row=addTicketText(panel,"div","admin-activity-row","");addTicketText(row,"strong","",x.label);addTicketText(row,"div","",new Date(x.date).toLocaleString());});}
+ activity("Promotional credit history",[...(base?[{label:"₹"+Number(base.amount_inr).toFixed(2)+" · "+base.description+" · "+base.transaction_id,date:base.created_at}]:[]),...adjust.map(x=>({label:(Number(x.amount_inr)>=0?"+":"")+"₹"+Number(x.amount_inr).toFixed(2)+" · "+x.description+" · "+x.transaction_id,date:x.created_at}))]);
+ activity("Recent login history",(l.data||[]).map(x=>({label:[x.device_label,x.browser_name,x.platform_name].filter(Boolean).join(" · ")||"Login",date:x.logged_in_at})));
+ activity("Transaction activity (demo records only)",(h.data||[]).map(x=>({label:[x.record_type,x.description,"₹"+Number(x.amount_inr||0).toFixed(2),x.status,"Demo only"].join(" · "),date:x.created_at})));
+}
+async function applyAdminPromo(direction){
+ if(!isSupportAdmin||!adminCurrentCustomerId)return message("Select a customer first.","error");
+ const amount=Number(document.getElementById("adminPromoAmount")?.value),reason=document.getElementById("adminPromoReason")?.value.trim();
+ if(!Number.isFinite(amount)||amount<=0||amount>100000)return message("Enter an amount between ₹0.01 and ₹100,000.","error");
+ if(!reason||reason.length<3)return message("Enter an adjustment reason.","error");
+ const {error}=await client.from("promotional_credit_adjustments").insert({user_id:adminCurrentCustomerId,amount_inr:Number((amount*direction).toFixed(2)),transaction_id:"UKPG-ADMIN-"+crypto.randomUUID().replace(/-/g,"").slice(0,18).toUpperCase(),description:(direction>0?"Admin promotional credit: ":"Admin promotional debit: ")+reason,reference_code:"ADMIN-ADJUSTMENT",status:"Promotional · Display Only",withdrawable:false});
+ if(error)return message("Adjustment failed: "+error.message,"error");
+ message("Promotional ledger updated; this is not cash.","success");await searchAdminCustomer();
+}
+async function createAdminSuspension(){
+ if(!isSupportAdmin||!adminCurrentCustomerId)return message("Select a customer first.","error");
+ const minutes=Number(document.getElementById("adminNoticeMinutes")?.value),reason=document.getElementById("adminNoticeReason")?.value.trim()||"Temporary account notice";
+ if(!Number.isInteger(minutes)||minutes<1||minutes>525600)return message("Enter 1–525600 minutes.","error");
+ const {error}=await client.from("account_suspension_notices").insert({user_id:adminCurrentCustomerId,suspended_until:new Date(Date.now()+minutes*60000).toISOString(),reason});
+ if(error)return message("Could not apply notice: "+error.message,"error");
+ message("Timed notice applied. Login remains enabled.","success");await searchAdminCustomer();
+}
+async function removeAdminSuspension(){
+ if(!isSupportAdmin||!adminCurrentCustomerId)return message("Select a customer first.","error");
+ if(!confirm("Remove all timed notices for this customer?"))return;
+ const {error}=await client.from("account_suspension_notices").delete().eq("user_id",adminCurrentCustomerId);
+ if(error)return message("Could not remove notice: "+error.message,"error");
+ message("Timed notice removed.","success");await searchAdminCustomer();
+}
+
 async function loadAdminCases(){
  if(!isSupportAdmin) return message("Admin access is not enabled for this account.","error");
  const list=document.getElementById("adminCases"); if(!list) return;
