@@ -175,7 +175,10 @@ body::after{
 .pin-setup-panel{max-width:460px;margin:18px auto;padding:22px;border:1px solid #66512d;border-radius:16px;background:linear-gradient(145deg,#1b1a17,#111)}
 .pin-field-label{display:block;margin:18px 0 10px;color:#e9d39c;font-size:14px;font-weight:700}
 .pin-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.pin-slot{height:48px;display:grid;place-items:center;border:1px solid #66512d;border-radius:10px;background:#0d0d0c;color:#f5d98e;font-size:22px;font-weight:800}
+.pin-slot{width:100%;height:48px;display:grid;place-items:center;border:1px solid #66512d;border-radius:10px;background:#0d0d0c;color:#f5d98e;font-size:22px;font-weight:800;padding:0;cursor:pointer}
+.pin-help-links{display:flex;align-items:center;justify-content:center;gap:9px;margin:13px 0 2px;color:#95866b;font-size:11px}
+.pin-help-links button{width:auto;margin:0;padding:3px 2px;background:transparent;border:0;box-shadow:none;color:#e4c47b;font-size:11px;font-weight:700}
+.pin-help-links button:hover{transform:none;box-shadow:none;text-decoration:underline}
 .pin-slot.active{border-color:#e6c46e;box-shadow:0 0 0 2px #d9b45b22}
 .pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px auto 16px;max-width:300px}
 .pin-key{height:52px;margin:0;border:1px solid #66512d;border-radius:12px;background:linear-gradient(145deg,#292319,#171511);color:#f5e5bf;font-size:20px;font-weight:700;box-shadow:none}
@@ -426,7 +429,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <button class="pin-key" type="button" onclick="pinClear()">Clear</button><button class="pin-key" type="button" onclick="pinDigit('0')">0</button><button class="pin-key" type="button" onclick="pinBackspace()">⌫</button>
      </div>
      <button class="pin-save" type="button" onclick="saveAppPin()">Save</button>
-     <p class="pin-warning">This is currently a screen prototype only. The PIN is kept in temporary page memory and is not securely saved or used to authorize bank-account changes or payments.</p>
+     <div class="pin-help-links"><button type="button" onclick="forgotAppPin()">Forgot PIN?</button><span>·</span><button type="button" onclick="openTab('support',null)">Customer Support</button></div>
+     <p class="pin-warning">PIN saving is not connected yet. This screen only keeps the entry temporarily; do not use a bank, ATM, UPI or payment PIN.</p>
     </div>
    </section>
    <section id="tab-support" style="display:none">
@@ -514,9 +518,13 @@ function toggleMode(){
 
 
 function renderPinSlots(){
- const render=(value,active)=>Array.from({length:6},(_,i)=>'<span class="pin-slot '+(active?'active':'')+'">'+(value[i]?'●':'()')+'</span>').join('');
- document.getElementById("pinPassSlots").innerHTML=render(pinPassValue,activePinField==="pass");
- document.getElementById("pinConfirmSlots").innerHTML=render(pinConfirmValue,activePinField==="confirm");
+ const render=(value,field)=>Array.from({length:6},(_,i)=>'<button type="button" class="pin-slot '+(activePinField===field && i===value.length?'active':'')+'" aria-label="Select '+field+' PIN digit '+(i+1)+'" onclick="selectPinField(\''+field+'\')">'+(value[i]?'●':'○')+'</button>').join('');
+ document.getElementById("pinPassSlots").innerHTML=render(pinPassValue,"pass");
+ document.getElementById("pinConfirmSlots").innerHTML=render(pinConfirmValue,"confirm");
+}
+function selectPinField(field){
+ activePinField=field;
+ renderPinSlots();
 }
 function pinDigit(digit){
  if(activePinField==="pass"){
@@ -545,6 +553,14 @@ function saveAppPin(){
  appPinForCurrentSession=pinPassValue;
  pinPassValue="";pinConfirmValue="";renderPinSlots();
  message("PIN accepted for this session only. Secure saving is not connected yet.","info",4000);
+}
+function forgotAppPin(){
+ pinPassValue="";
+ pinConfirmValue="";
+ appPinForCurrentSession=null;
+ activePinField="pass";
+ renderPinSlots();
+ message("PIN entry cleared. Secure PIN recovery is not connected yet. Contact support for help.","info",5000);
 }
 
 function closePrivacyPolicy(event){
