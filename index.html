@@ -116,6 +116,10 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .policy-copy h4{color:#e5c36c;margin:14px 0 5px}
 .policy-copy p{margin:7px 0}
 .policy-note{color:#e6c46e;font-style:italic}
+.privacy-policy{position:relative;padding-right:12px}
+.privacy-close{display:block;width:auto;margin:10px 0 0 auto;padding:5px 10px;font-size:11px;border-radius:7px;box-shadow:none;background:#28231a;color:#f0d58e;border:1px solid #6a5731}
+.privacy-close:hover{transform:none;box-shadow:none}
+#registerPolicy{margin-top:8px}
 </style>
 </head>
 <body>
@@ -128,11 +132,24 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 
 <div id="registerFields" style="display:none">
 <input id="name" placeholder="Full name" autocomplete="name">
+
+</div>
+
+<input id="email" type="email" placeholder="Email address" autocomplete="email">
+<div class="password-wrap">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<button class="eye-button" type="button" onclick="togglePassword()" aria-label="Show password" title="Show / hide password">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</button>
+</div>
+<div class="auth-option" id="rememberOption"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember email on this device</span></label></div>
+<div id="registerPolicy" style="display:none">
 <div class="auth-option policy-option">
  <label><input id="acceptPolicy" type="checkbox"> <span>I have read and agree to the <a href="#privacyPolicy" onclick="document.getElementById('privacyPolicy').open=true">Privacy Policy</a>.</span></label>
 </div>
 <details id="privacyPolicy" class="privacy-policy">
  <summary>Read Privacy Policy</summary>
+ <button class="privacy-close" type="button" onclick="closePrivacyPolicy(event)" aria-label="Close Privacy Policy">× Close</button>
  <div class="policy-copy">
   <p>This application respects and protects the personal privacy of users. It uses personal information to provide services and will handle it with care. Information will not be disclosed to unrelated third parties without permission, except as described below or required by law. This policy may be updated from time to time.</p>
   <p>By agreeing to this policy, you acknowledge its contents. This policy forms part of the application service agreement.</p>
@@ -155,15 +172,6 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
  </div>
 </details>
 </div>
-
-<input id="email" type="email" placeholder="Email address" autocomplete="email">
-<div class="password-wrap">
-<input id="password" type="password" placeholder="Password" autocomplete="current-password">
-<button class="eye-button" type="button" onclick="togglePassword()" aria-label="Show password" title="Show / hide password">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-</button>
-</div>
-<div class="auth-option" id="rememberOption"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember email on this device</span></label></div>
 <button id="mainButton" type="button" onclick="submitAuth()">Login</button>
 
 <p class="switch" id="switchText">
@@ -311,6 +319,7 @@ function message(text,type){
 function toggleMode(){
  isRegister = !isRegister;
  document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
+ document.getElementById("registerPolicy").style.display = isRegister ? "block" : "none";
  document.getElementById("rememberLabel").textContent = "Remember email on this device";
  document.getElementById("password").autocomplete = isRegister ? "new-password" : "current-password";
  document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
@@ -318,6 +327,11 @@ function toggleMode(){
  ? 'Already registered? <a onclick="toggleMode()">Login</a>'
  : "Don't have an account? <a onclick=\"toggleMode()\">Register</a>";
  message("");
+}
+
+function closePrivacyPolicy(event){
+ if(event) event.preventDefault();
+ document.getElementById("privacyPolicy").open = false;
 }
 
 function togglePassword(){
