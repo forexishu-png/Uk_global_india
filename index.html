@@ -381,8 +381,13 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="promo-note">Promotional - VIP-1</div>
      <div class="balance-amount" id="balanceDetailsAmount">₹99.00</div>
      <div class="profile-line">Balance status <span class="status-note" id="balanceStatus">Display only</span></div>
-     <p class="welcome">Your balance is currently shown for display purposes only. Deposits, withdrawals and other transaction processing are not available.</p>
+     <p class="welcome">This page shows your promotional credit and its transaction history. Promotional credits are display-only, non-withdrawable, and are not cash.</p>
      <button type="button" class="back-balance-btn" onclick="openTab('overview',null)">← Back to balance</button>
+    </div>
+    <div class="panel balance-history-panel">
+     <h3>Transaction History</h3>
+     <p class="welcome">Your promotional credit records.</p>
+     <div id="balanceDetailsHistory"><p class="status-note">Loading transaction history...</p></div>
     </div>
    </section>
    <section id="tab-activity" style="display:none">
@@ -743,6 +748,34 @@ async function loadPromotionalCredit(){
  if(detailsAmount) detailsAmount.textContent=formatted;
  if(label) label.textContent="Account Balance";
  if(status) status.textContent=entries.length ? "Promotional · Display only" : "No promotional credit";
+ const detailsHistory=document.getElementById("balanceDetailsHistory");
+ if(detailsHistory){
+  detailsHistory.replaceChildren();
+  if(!entries.length){
+   addTicketText(detailsHistory,"p","status-note","No promotional transactions found.");
+  }else{
+   entries.slice().sort((a,b)=>new Date(b.created_at || 0)-new Date(a.created_at || 0)).forEach(entry=>{
+    const row=addTicketText(detailsHistory,"div","activity-row","");
+    addTicketText(row,"span","",entry.description || "Promotional Bonus");
+    addTicketText(row,"strong","","+₹"+Number(entry.amount_inr).toFixed(2));
+    const trx=addTicketText(detailsHistory,"div","activity-row","");
+    addTicketText(trx,"span","","TRX ID");
+    addTicketText(trx,"span","",entry.transaction_id);
+    const type=addTicketText(detailsHistory,"div","activity-row","");
+    addTicketText(type,"span","","Transaction Type");
+    addTicketText(type,"span","","Promotional");
+    const state=addTicketText(detailsHistory,"div","activity-row","");
+    addTicketText(state,"span","","Status");
+    addTicketText(state,"span","",entry.status || "Promotional · Display Only");
+    if(entry.reference_code){
+     const ref=addTicketText(detailsHistory,"div","activity-row","");
+     addTicketText(ref,"span","","Bonus Reference");
+     addTicketText(ref,"span","",entry.reference_code);
+    }
+   });
+   addTicketText(detailsHistory,"p","status-note","Promotional credits are non-withdrawable and are not cash.");
+  }
+ }
  const list=document.getElementById("activityRecords");
  if(list){
   list.replaceChildren();
