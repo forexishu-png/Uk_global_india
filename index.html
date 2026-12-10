@@ -535,7 +535,7 @@ async function submitAuth(){
     email,
     password,
     options:{
-     data:{full_name:name,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\\d{6}$/)?.[0] || null},
+     data:{full_name:name,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\d{6}$/)?.[0] || null},
      emailRedirectTo:window.location.origin
     }
    });
@@ -671,6 +671,7 @@ async function ensureAccountUid(existingUid){
  if(existingUid){
   currentAccountUid = existingUid;
   document.getElementById("headerUid").textContent = existingUid;
+  updateReferralLink();
   return;
  }
  for(let attempt=0;attempt<20;attempt++){
