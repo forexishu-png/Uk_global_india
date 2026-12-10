@@ -305,7 +305,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-overview">
     <div class="balance-card">
      <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
-     <div class="balance-label" id="balanceLabel">Available Balance</div>
+     <div class="balance-label" id="balanceLabel">Account Balance</div>
      <div class="promo-note">Promotional</div>
      <div class="balance-amount" id="availableBalance">₹99.00</div>
      <button class="balance-details" type="button" onclick="openBalanceDetails()">Details</button>
@@ -716,7 +716,7 @@ function applyDemoBalance(){
  const status = document.getElementById("balanceStatus");
  if(overviewAmount) overviewAmount.textContent = "₹0.00";
  if(detailsAmount) detailsAmount.textContent = "₹0.00";
- if(label) label.textContent = "Promotional Balance";
+ if(label) label.textContent = "Account Balance";
  if(status) status.textContent = "Promotional · Display only";
 }
 
@@ -738,7 +738,7 @@ async function loadPromotionalCredit(){
  const status=document.getElementById("balanceStatus");
  if(overviewAmount) overviewAmount.textContent=formatted;
  if(detailsAmount) detailsAmount.textContent=formatted;
- if(label) label.textContent="Promotional Balance";
+ if(label) label.textContent="Account Balance";
  if(status) status.textContent=data ? "Promotional · Display only" : "No promotional credit";
  const list=document.getElementById("activityRecords");
  if(list){
@@ -749,6 +749,9 @@ async function loadPromotionalCredit(){
    const row=addTicketText(list,"div","activity-row","");
    addTicketText(row,"span","",data.description);
    addTicketText(row,"strong","", "+"+formatted);
+   const type=addTicketText(list,"div","activity-row","");
+   addTicketText(type,"span","","Transaction Type");
+   addTicketText(type,"span","","Promotional");
    const trx=addTicketText(list,"div","activity-row","");
    addTicketText(trx,"span","","TRX ID");
    addTicketText(trx,"span","",data.transaction_id);
