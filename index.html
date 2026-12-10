@@ -18,6 +18,13 @@ button{width:100%;padding:14px;margin-top:12px;background:linear-gradient(145deg
 button:hover{filter:brightness(1.08);box-shadow:0 6px 0 #68491a,0 12px 26px #d9b45b55,inset 0 1px 0 #fff8;transform:translateY(-1px)}
 button:active{transform:translateY(3px);box-shadow:0 2px 0 #68491a,0 4px 12px #d9b45b30}
 button:disabled{opacity:.6;cursor:not-allowed;transform:none}
+#toast{position:fixed;top:18px;left:50%;z-index:9999;width:min( calc(100% - 32px),420px );padding:14px 18px;border-radius:12px;display:flex;align-items:center;gap:10px;opacity:0;visibility:hidden;transform:translate(-50%,-22px) scale(.97);transition:opacity .25s,transform .25s,visibility .25s;box-shadow:0 12px 32px #0009,0 0 22px #d9b45b22;font-size:14px;font-weight:600;backdrop-filter:blur(12px);pointer-events:none}
+#toast.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
+#toast.success{background:linear-gradient(135deg,#173d2b,#10271e);border:1px solid #4cbd80;color:#d9ffe8}
+#toast.error{background:linear-gradient(135deg,#4a1d20,#291214);border:1px solid #e46a70;color:#ffe2e3}
+#toast.info{background:linear-gradient(135deg,#3b3019,#211b10);border:1px solid #d9b45b;color:#ffedbd}
+#toastIcon{font-size:18px;line-height:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .password-wrap{position:relative;display:flex;align-items:center}
 .password-wrap input{padding-right:54px}
 .password-wrap .eye-button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:38px;margin:0;padding:8px;background:linear-gradient(145deg,#34302a,#171513);color:#f1d58e;border:1px solid #6a5731;border-radius:8px;box-shadow:0 3px 0 #090807,0 0 12px #d9b45b25;display:grid;place-items:center}
@@ -32,6 +39,8 @@ a{color:#e5c36c;cursor:pointer}
 </style>
 </head>
 <body>
+
+<div id="toast" class="info" role="status" aria-live="polite"><span id="toastIcon">ℹ️</span><span id="toastText"></span></div>
 
 <div class="card" id="auth">
 <h1>UK PAYMENTS GLOBAL</h1>
@@ -81,8 +90,24 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isRegister = false;
 
-function message(text){
- document.getElementById("message").textContent = text;
+let toastTimer;
+
+function message(text,type){
+ const toast = document.getElementById("toast");
+ const toastText = document.getElementById("toastText");
+ const toastIcon = document.getElementById("toastIcon");
+ if(!text){
+  toast.classList.remove("show");
+  document.getElementById("message").textContent = "";
+  return;
+ }
+ const kind = type || (/enter|needs|invalid|error|wrong|failed|already registered|not confirmed|at least|must|required/i.test(text) ? "error" : (/successful|submitted|sent|updated|logged out/i.test(text) ? "success" : "info"));
+ toast.className = kind + " show";
+ toastIcon.textContent = kind === "success" ? "✓" : kind === "error" ? "!" : "ℹ️";
+ toastText.textContent = text;
+ document.getElementById("message").textContent = "";
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(()=>toast.classList.remove("show"),4000);
 }
 
 function toggleMode(){
@@ -141,14 +166,15 @@ async function submitAuth(){
 
    if(result.error) throw result.error;
 
-   message("Registration submitted. Check your email to confirm your account.");
+   message("Registration submitted. Check your email to confirm your account.","success");
   }else{
    result = await client.auth.signInWithPassword({email,password});
    if(result.error) throw result.error;
    showDashboard(result.data.user);
+   message("Login successful!","success");
   }
  }catch(error){
-  message(error.message || "Something went wrong. Please try again.");
+  message(error.message || "Something went wrong. Please try again.","error");
  }finally{
   btn.disabled = false;
  }
@@ -166,7 +192,7 @@ async function forgotPassword(){
   redirectTo:window.location.origin
  });
 
- message(error ? error.message : "If the account exists, a reset email has been sent. Check your inbox.");
+ message(error ? error.message : "If the account exists, a reset email has been sent. Check your inbox.",error ? "error" : "success");
 }
 
 async function saveNewPassword(){
@@ -188,10 +214,18 @@ async function saveNewPassword(){
 }
 
 
+function showDashboard(user){
+ document.getElementById("auth").style.display = "none";
+ document.getElementById("resetBox").style.display = "none";
+ document.getElementById("dashboard").style.display = "block";
+ document.getElementById("userEmail").textContent = user?.email || "";
+}
+
 async function logout(){
  await client.auth.signOut();
  document.getElementById("dashboard").style.display = "none";
  document.getElementById("auth").style.display = "block";
+ message("Logged out successfully.","success");
 }
 
 client.auth.onAuthStateChange((event,session)=>{
