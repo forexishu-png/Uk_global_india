@@ -69,7 +69,7 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .profile-line{padding:14px 0;border-bottom:1px solid #302b21;color:#c9c0ad;overflow-wrap:anywhere}
 .logout-btn{width:100%;margin:10px 0 0;padding:12px 14px}
 .account-menu-wrap{position:relative;display:flex;align-items:center;gap:10px}
-.account-email-small{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9a08e;font-size:11px}
+.account-uid{display:flex;align-items:center;gap:7px;color:#d9c58f;font-size:12px;white-space:nowrap}.account-uid strong{color:#f3d98e;letter-spacing:1px}.uid-copy{width:30px;height:30px;margin:0;padding:0;border-radius:8px;background:#211c12;color:#f3d98e;border:1px solid #705a30;box-shadow:none;font-size:14px}.uid-copy:hover{transform:none;box-shadow:0 0 12px #d9b45b33}
 .menu-trigger{width:42px;height:42px;margin:0;padding:0;border-radius:12px;background:#211c12;color:#f3d98e;border:1px solid #705a30;box-shadow:none;font-size:23px;line-height:1}
 .menu-trigger:hover{transform:none;box-shadow:0 0 16px #d9b45b33}
 .account-menu{display:none;position:absolute;right:0;top:52px;z-index:1000;width:235px;padding:10px;background:#171511;border:1px solid #705a30;border-radius:14px;box-shadow:0 16px 40px #000b}
@@ -148,7 +148,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <header class="dash-top">
   <div><div class="brand-mini">UK PAYMENTS GLOBAL</div><p class="sub">Customer workspace</p></div>
   <div class="account-menu-wrap">
-   <span class="account-email-small" id="headerUserEmail"></span>
+   <div class="account-uid"><span>UID:</span><strong id="headerUid">------</strong><button class="uid-copy" id="copyUidBtn" type="button" onclick="copyAccountUid()" aria-label="Copy UID" title="Copy UID">⧉</button></div>
    <button class="menu-trigger" id="accountMenuTrigger" type="button" aria-label="Open account menu" aria-expanded="false" onclick="toggleAccountMenu()">⋮</button>
    <div class="account-menu" id="accountMenu">
     <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
@@ -238,7 +238,7 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isRegister = false;
 let activeUser = null;
-let currentAvatarPath = null;
+let currentAvatarPath = null;\nlet currentAccountUid = null;
 let selectedAvatarFile = null;
 let avatarPreviewUrl = null;
 
@@ -382,11 +382,60 @@ function showDashboard(user){
  loadProfile();
 }
 
+function generateSixDigitUid(){
+ const values = new Uint32Array(1);
+ crypto.getRandomValues(values);
+ return String(100000 + (values[0] % 900000));
+}
+
+async function ensureAccountUid(existingUid){
+ if(existingUid){
+  currentAccountUid = existingUid;
+  document.getElementById("headerUid").textContent = existingUid;
+  return;
+ }
+ for(let attempt=0;attempt<10;attempt++){
+  const candidate = generateSixDigitUid();
+  let result;
+  if(currentAccountUid === null){
+   result = await client.from("profiles").upsert({id:activeUser.id,uid:candidate},{onConflict:"id",ignoreDuplicates:true}).select("uid").maybeSingle();
+  }
+  if(result?.error && result.error.code !== "23505") throw result.error;
+  const {data,error} = await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
+  if(error) throw error;
+  if(data?.uid){
+   currentAccountUid = data.uid;
+   document.getElementById("headerUid").textContent = data.uid;
+   return;
+  }
+  if(result?.error?.code === "23505") continue;
+ }
+ throw new Error("Could not assign a unique UID. Please reload and try again.");
+}
+
+async function copyAccountUid(){
+ if(!currentAccountUid){ message("UID is still loading. Please wait.","info"); return; }
+ try{
+  await navigator.clipboard.writeText(currentAccountUid);
+  message("UID copied successfully.","success");
+ }catch(error){
+  const temp = document.createElement("textarea");
+  temp.value = currentAccountUid;
+  temp.style.position = "fixed";
+  temp.style.opacity = "0";
+  document.body.appendChild(temp);
+  temp.select();
+  const copied = document.execCommand("copy");
+  temp.remove();
+  message(copied ? "UID copied successfully." : "Could not copy UID. Please copy it manually.","info");
+ }
+}
+
 async function loadProfile(){
  if(!activeUser) return;
- const {data,error} = await client.from("profiles").select("full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
+ const {data,error} = await client.from("profiles").select("uid,full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
  if(error){ message("Profile could not be loaded: " + error.message,"error"); return; }
- document.getElementById("profileName").value = data?.full_name || activeUser.user_metadata?.full_name || "";
+ await ensureAccountUid(data?.uid || null);\n document.getElementById("profileName").value = data?.full_name || activeUser.user_metadata?.full_name || "";
  document.getElementById("profilePhone").value = data?.mobile || "";
  document.getElementById("profileTelegram").value = data?.telegram_id || "";
  currentAvatarPath = data?.avatar_path || null;
