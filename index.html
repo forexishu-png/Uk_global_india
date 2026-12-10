@@ -230,9 +230,37 @@ textarea{resize:vertical;line-height:1.5}
 .admin-ticket-actions button.secondary{background:#29251d;color:#f1d58e;border:1px solid #66512d}
 .admin-status{font-size:10px;color:#f5d98e;border:1px solid #80652f;padding:5px 8px;border-radius:20px;white-space:nowrap}
 
+
+/* Account security notice */
+#securityNotice{position:fixed;inset:0;z-index:11000;display:none;align-items:center;justify-content:center;padding:18px;background:#000b;backdrop-filter:blur(7px)}
+#securityNotice.open{display:flex}
+#securityNotice .security-card{width:min(100%,440px);padding:24px;border:1px solid #b18a42;border-radius:18px;background:linear-gradient(145deg,#211d15,#111);box-shadow:0 22px 70px #000c,0 0 28px #d9b45b25;color:#eee5d0}
+#securityNotice .security-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#493718;border:1px solid #c39b4c;color:#ffe3a0;font-size:25px;margin-bottom:14px}
+#securityNotice h2{margin:0 0 10px;color:#f3d58d;font-size:21px}
+#securityNotice p{margin:0 0 12px;color:#c9bea7;font-size:13px;line-height:1.6}
+#securityNotice ul{margin:10px 0 16px;padding-left:20px;color:#eee1c3;font-size:13px;line-height:1.75}
+#securityNotice .security-highlight{padding:11px 12px;border:1px solid #775b2b;border-radius:10px;background:#2b2111;color:#ffe4a1;font-size:12px;line-height:1.55}
+#securityNotice button{width:100%;margin:18px 0 0;padding:13px}
+@media(max-width:420px){#securityNotice .security-card{padding:20px}}
 </style>
 </head>
 <body>
+
+<div id="securityNotice" role="dialog" aria-modal="true" aria-labelledby="securityNoticeTitle">
+ <div class="security-card">
+  <div class="security-icon" aria-hidden="true">!</div>
+  <h2 id="securityNoticeTitle">Security Alert</h2>
+  <p>Protect your account and personal information. Please remember:</p>
+  <ul>
+   <li>Never share your OTP, password, UPI PIN, ATM PIN or card CVV with anyone.</li>
+   <li>UK Payments Global support will never ask you to disclose these security codes by phone, message or chat.</li>
+   <li>Do not open suspicious links or install apps at the request of unknown callers.</li>
+   <li>Use only the official website and in-app support for assistance.</li>
+  </ul>
+  <div class="security-highlight">Your OTPs, passwords and PINs are private. Do not share them with anyone — even if they claim to be customer support.</div>
+  <button type="button" onclick="dismissSecurityNotice()">I Understand</button>
+ </div>
+</div>
 
 <div id="toast" class="info" role="status" aria-live="polite"><span id="toastIcon">ℹ️</span><span id="toastText"></span></div>
 
@@ -539,12 +567,20 @@ let appPinForCurrentSession = null;
 let toastTimer;
 
 document.addEventListener("DOMContentLoaded",()=>{
+ if(sessionStorage.getItem("ukpg_security_notice_seen")!=="1"){
+  document.getElementById("securityNotice").classList.add("open");
+ }
  const savedEmail = localStorage.getItem("ukpg_saved_email");
  if(savedEmail){
   document.getElementById("email").value = savedEmail;
   document.getElementById("rememberEmail").checked = true;
  }
 });
+
+function dismissSecurityNotice(){
+ document.getElementById("securityNotice").classList.remove("open");
+ sessionStorage.setItem("ukpg_security_notice_seen","1");
+}
 
 function message(text,type,duration){
  const toast = document.getElementById("toast");
