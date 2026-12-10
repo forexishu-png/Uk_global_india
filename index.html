@@ -519,14 +519,19 @@ function renderPinSlots(){
  document.getElementById("pinConfirmSlots").innerHTML=render(pinConfirmValue,activePinField==="confirm");
 }
 function pinDigit(digit){
- const key=activePinField==="pass"?"pinPassValue":"pinConfirmValue";
- if(window[key].length>=6) return;
- window[key]+=digit;
+ if(activePinField==="pass"){
+  if(pinPassValue.length>=6) return;
+  pinPassValue+=digit;
+  if(pinPassValue.length===6) activePinField="confirm";
+ }else{
+  if(pinConfirmValue.length>=6) return;
+  pinConfirmValue+=digit;
+ }
  renderPinSlots();
 }
 function pinBackspace(){
- const key=activePinField==="pass"?"pinPassValue":"pinConfirmValue";
- window[key]=window[key].slice(0,-1);
+ if(activePinField==="pass") pinPassValue=pinPassValue.slice(0,-1);
+ else pinConfirmValue=pinConfirmValue.slice(0,-1);
  renderPinSlots();
 }
 function pinClear(){
