@@ -354,7 +354,7 @@ body{background:#090909!important;background-image:radial-gradient(ellipse at 50
 .balance-label{color:#e9d6ad!important;font-size:12px!important;letter-spacing:1px!important;text-transform:uppercase!important}
 .balance-amount{color:#ffe3a0!important;font-size:clamp(30px,7vw,42px)!important;font-weight:900!important;letter-spacing:-1px!important;text-shadow:0 3px 22px #f5d68b25!important;font-variant-numeric:tabular-nums!important}
 .balance-details{color:#d2c09b!important}
-.quick-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:18px 0!important;padding:13px!important;border:1px solid #59472a!important;border-radius:17px!important;background:linear-gradient(120deg,#211b11,#13120f)!important}
+.quick-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:18px 0!important;padding:13px!important;border:1px solid #59472a!important;border-radius:17px!important;background:linear-gradient(120deg,#211b11,#13120f)!important}.quick-links>.quick-link-btn,.quick-links>.vip-level-display{grid-column:auto!important;grid-row:1!important;min-width:0!important;width:100%!important;box-sizing:border-box!important}.quick-links>.quick-link-divider{display:none!important}.quick-links>.quick-link-btn{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:8px 4px!important}.vip-level-display{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:8px 3px!important;min-width:0!important;box-sizing:border-box!important}.vip-level-icon{width:27px!important;height:27px!important;flex:0 0 27px!important;font-size:15px!important}.vip-level-copy strong{font-size:clamp(9px,2.5vw,13px)!important;white-space:nowrap!important;letter-spacing:.2px!important}.vip-level-copy small{font-size:9px!important;white-space:nowrap!important}
 .quick-link-btn{min-height:76px!important;border:1px solid #4d3d24!important;border-radius:13px!important;background:linear-gradient(145deg,#302516,#17140f)!important;color:#f3dfb4!important;transition:transform .18s,border-color .18s,filter .18s!important}
 .quick-link-btn:active{transform:scale(.97)!important}
 .quick-link-icon{color:#f2d18a!important}
@@ -910,11 +910,9 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button class="quick-link-btn" type="button" onclick="openTab('usdt',null)">
       <span class="quick-link-icon usdt-icon">₮</span><span class="quick-link-copy"><strong>USDT</strong><small>111₹</small></span>
      </button>
-     <span class="quick-link-divider"></span>
      <div class="vip-level-display" aria-label="VIP Level 1">
       <span class="vip-level-icon" aria-hidden="true">♛</span><span class="vip-level-copy"><strong>VIP LEVEL</strong><small>LEVEL 1</small></span>
      </div>
-     <span class="quick-link-divider"></span>
      <button class="quick-link-btn" type="button" onclick="openTab('task',null)">
       <span class="quick-link-icon task-icon">💰</span><span class="quick-link-copy"><strong>TASK</strong><small>Rewards</small></span>
      </button>
