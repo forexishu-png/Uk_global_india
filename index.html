@@ -659,16 +659,14 @@ async function saveNewPassword(){
 
 
 function applyDemoBalance(){
- const isDemoAccount = String(currentAccountUid || "") === "848249";
- const amount = isDemoAccount ? "₹100.00" : "₹0.00";
  const overviewAmount = document.getElementById("availableBalance");
  const detailsAmount = document.getElementById("balanceDetailsAmount");
  const label = document.getElementById("balanceLabel");
  const status = document.getElementById("balanceStatus");
- if(overviewAmount) overviewAmount.textContent = amount;
- if(detailsAmount) detailsAmount.textContent = amount;
- if(label) label.textContent = isDemoAccount ? "Available Balance · DEMO" : "Available Balance";
- if(status) status.textContent = isDemoAccount ? "Demo only — not withdrawable" : "Display only";
+ if(overviewAmount) overviewAmount.textContent = "₹0.00";
+ if(detailsAmount) detailsAmount.textContent = "₹0.00";
+ if(label) label.textContent = "Available Balance";
+ if(status) status.textContent = "Display only";
 }
 
 function showDashboard(user){
