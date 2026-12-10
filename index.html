@@ -196,6 +196,24 @@ body:has(#dashboard[style*="block"]){padding-bottom:112px}
 .bottom-dock button.active:hover{box-shadow:inset 0 1px 0 #fff2,0 0 14px #d9b45b18}
 @media(max-width:390px){.bottom-dock{gap:1px;padding:6px}.bottom-dock button{font-size:9px}.bottom-dock button .dock-icon{font-size:17px}}
 
+
+/* Support desk */
+.admin-label{display:block;color:#e9d39c;font-size:12px;margin:12px 0 5px}
+select,textarea{width:100%;padding:13px;margin:8px 0;background:#171717;border:1px solid #51452f;border-radius:10px;color:#fff;font:inherit}
+textarea{resize:vertical;line-height:1.5}
+.admin-warning{padding:12px 14px;margin:14px 0;border:1px solid #80652f;border-radius:10px;background:#211b11;color:#e9d39c;font-size:12px;line-height:1.5}
+.admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-toolbar h3{margin:0}
+.admin-list{display:grid;gap:12px}
+.admin-ticket{padding:14px;border:1px solid #403725;border-radius:12px;background:#151411}
+.admin-ticket-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.admin-ticket-title{color:#f1d58e;font-weight:800;overflow-wrap:anywhere}
+.admin-ticket-meta,.admin-ticket-body{color:#b9ad91;font-size:12px;line-height:1.55;margin-top:7px;overflow-wrap:anywhere;white-space:pre-wrap}
+.admin-ticket-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.admin-ticket-actions button{width:auto;margin:0;padding:8px 11px;font-size:11px;box-shadow:none}
+.admin-ticket-actions button.secondary{background:#29251d;color:#f1d58e;border:1px solid #66512d}
+.admin-status{font-size:10px;color:#f5d98e;border:1px solid #80652f;padding:5px 8px;border-radius:20px;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -274,6 +292,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <div class="account-menu" id="accountMenu">
     <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
     <button class="menu-item" type="button" onclick="openSupport()">Customer support</button>
+    <button class="menu-item" id="adminMenuItem" type="button" style="display:none" onclick="menuOpenTab('admin')">Support admin</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('profile')">Profile</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('login')">Login history</button>
     <button class="menu-item menu-logout" type="button" onclick="logout()">↪ &nbsp; Logout</button>
@@ -434,8 +453,25 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-support" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
-    <div class="dash-heading"><div><h2>Customer Support</h2><p class="welcome">We're here to help with account-related questions.</p></div></div>
-    <div class="panel"><p class="status-note">Support contact details have not been added yet.</p></div>
+    <div class="dash-heading"><div><h2>Customer Support</h2><p class="welcome">Create a support ticket for account or technical help.</p></div></div>
+    <div class="panel">
+     <label class="admin-label" for="supportSubject">Subject</label><input id="supportSubject" maxlength="120" placeholder="Briefly describe the issue">
+     <label class="admin-label" for="supportCategory">Category</label><select id="supportCategory"><option>General</option><option>Account access</option><option>Profile</option><option>Technical issue</option></select>
+     <label class="admin-label" for="supportDetails">Details</label><textarea id="supportDetails" maxlength="2000" rows="5" placeholder="Explain what happened (10–2000 characters)"></textarea>
+     <button type="button" onclick="submitSupportCase()">Submit support ticket</button>
+    </div>
+    <div class="panel"><h3>Your support tickets</h3><div id="mySupportCases" class="admin-list">Loading...</div></div>
+   </section>
+   <section id="tab-admin" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+    <div class="dash-heading"><div><h2>Support Admin</h2><p class="welcome">Read-only customer support operations. No payment or balance controls.</p></div><span class="account-pill">ADMIN ACCESS</span></div>
+    <div class="admin-warning">Support desk only · Customer funds, deposits, withdrawals and trading are not managed here.</div>
+    <div class="stats-grid">
+     <div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="adminTotal">—</div></div>
+     <div class="stat-card"><div class="stat-label">Open / review</div><div class="stat-value" id="adminOpen">—</div></div>
+     <div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-value" id="adminResolved">—</div></div>
+    </div>
+    <div class="panel"><div class="admin-toolbar"><h3>Support queue</h3><button class="compact-details" type="button" onclick="loadAdminCases()">Refresh</button></div><div id="adminCases" class="admin-list">Loading...</div></div>
    </section>
    <section id="tab-login" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -694,6 +730,7 @@ function showDashboard(user){
  closeAccountMenu();
  openTab("overview",document.querySelector('[data-tab="overview"]'));
  loadProfile();
+ checkAdminAccess();
 }
 
 function detectLoginDevice(){
@@ -941,7 +978,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support","pin"].forEach(tab=>{
+ ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support","pin","admin"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
@@ -953,9 +990,100 @@ function openTab(name,button){
  if(name === "login") loadLoginHistory();
  if(name === "pin") loadAppPinStatus();
  if(name === "team") updateReferralLink();
+ if(name === "support") loadMySupportCases();
+ if(name === "admin") loadAdminCases();
 }
 function openBalanceDetails(){
  openTab("balance-details",null);
+}
+
+
+let isSupportAdmin = false;
+async function checkAdminAccess(){
+ isSupportAdmin = false;
+ const item = document.getElementById("adminMenuItem");
+ if(item) item.style.display = "none";
+ if(!activeUser) return;
+ try{
+  const {data,error} = await client.from("admin_access").select("user_id").eq("user_id",activeUser.id).maybeSingle();
+  if(error) throw error;
+  isSupportAdmin = !!data;
+  if(item) item.style.display = isSupportAdmin ? "block" : "none";
+ }catch(error){ console.warn("Admin access check unavailable:",error.message); }
+}
+async function submitSupportCase(){
+ if(!activeUser) return message("Please sign in again.","error");
+ const subject=document.getElementById("supportSubject").value.trim();
+ const category=document.getElementById("supportCategory").value;
+ const details=document.getElementById("supportDetails").value.trim();
+ if(subject.length<4) return message("Subject must be at least 4 characters.","error");
+ if(details.length<10) return message("Please add at least 10 characters of detail.","error");
+ const btn=document.querySelector("#tab-support button[onclick='submitSupportCase()']");
+ if(btn) btn.disabled=true;
+ try{
+  const {error}=await client.from("support_cases").insert({user_id:activeUser.id,subject,category,details});
+  if(error) throw error;
+  document.getElementById("supportSubject").value="";
+  document.getElementById("supportDetails").value="";
+  message("Support ticket submitted.","success");
+  await loadMySupportCases();
+ }catch(error){message(error.message || "Could not submit ticket.","error");}
+ finally{if(btn) btn.disabled=false;}
+}
+function addTicketText(parent,tag,className,value){
+ const el=document.createElement(tag); if(className) el.className=className; el.textContent=value ?? ""; parent.appendChild(el); return el;
+}
+async function loadMySupportCases(){
+ const list=document.getElementById("mySupportCases"); if(!list || !activeUser) return;
+ list.textContent="Loading...";
+ const {data,error}=await client.from("support_cases").select("id,subject,category,details,status,created_at,admin_note").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(30);
+ if(error){list.textContent="Tickets could not be loaded.";return;}
+ list.replaceChildren();
+ if(!data?.length){addTicketText(list,"p","status-note","No support tickets yet.");return;}
+ data.forEach(t=>{
+  const card=addTicketText(list,"div","admin-ticket","");
+  const head=addTicketText(card,"div","admin-ticket-head","");
+  addTicketText(head,"div","admin-ticket-title",t.subject);
+  addTicketText(head,"span","admin-status",t.status.replace("_"," "));
+  addTicketText(card,"div","admin-ticket-meta",t.category+" · "+new Date(t.created_at).toLocaleString());
+  addTicketText(card,"div","admin-ticket-body",t.details);
+  if(t.admin_note) addTicketText(card,"div","admin-ticket-meta","Support note: "+t.admin_note);
+ });
+}
+async function loadAdminCases(){
+ if(!isSupportAdmin) return message("Admin access is not enabled for this account.","error");
+ const list=document.getElementById("adminCases"); if(!list) return;
+ list.textContent="Loading support queue...";
+ const {data,error}=await client.from("support_cases").select("id,user_id,subject,category,details,status,created_at,admin_note").order("created_at",{ascending:false}).limit(100);
+ if(error){list.textContent="Queue could not be loaded. Check admin access and database policies.";return;}
+ document.getElementById("adminTotal").textContent=data.length;
+ document.getElementById("adminOpen").textContent=data.filter(x=>["open","in_review"].includes(x.status)).length;
+ document.getElementById("adminResolved").textContent=data.filter(x=>x.status==="resolved").length;
+ list.replaceChildren();
+ if(!data.length){addTicketText(list,"p","status-note","No support tickets have been submitted.");return;}
+ data.forEach(t=>{
+  const card=addTicketText(list,"article","admin-ticket","");
+  const head=addTicketText(card,"div","admin-ticket-head","");
+  addTicketText(head,"div","admin-ticket-title",t.subject);
+  addTicketText(head,"span","admin-status",t.status.replace("_"," "));
+  addTicketText(card,"div","admin-ticket-meta",t.category+" · "+new Date(t.created_at).toLocaleString()+" · Customer ID: "+t.user_id);
+  addTicketText(card,"div","admin-ticket-body",t.details);
+  if(t.admin_note) addTicketText(card,"div","admin-ticket-meta","Previous note: "+t.admin_note);
+  const actions=addTicketText(card,"div","admin-ticket-actions","");
+  [["in_review","Mark in review"],["resolved","Resolve"],["closed","Close"]].forEach(([status,label])=>{
+   const b=addTicketText(actions,"button","secondary",label); b.type="button"; b.addEventListener("click",()=>updateSupportCase(t.id,status));
+  });
+  const note=document.createElement("input");note.placeholder="Internal support note (optional)";note.maxLength=500;note.value=t.admin_note||"";card.appendChild(note);
+  const save=addTicketText(actions,"button","","Save note");save.type="button";save.addEventListener("click",()=>updateSupportCase(t.id,t.status,note.value));
+ });
+}
+async function updateSupportCase(id,status,note){
+ if(!isSupportAdmin) return message("Admin access required.","error");
+ const update={status,updated_at:new Date().toISOString()};
+ if(note!==undefined) update.admin_note=note.trim();
+ const {error}=await client.from("support_cases").update(update).eq("id",id);
+ if(error) return message("Could not update ticket: "+error.message,"error");
+ message("Support ticket updated.","success"); await loadAdminCases();
 }
 
 async function logout(){
