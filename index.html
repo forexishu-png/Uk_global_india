@@ -36,6 +36,53 @@ a{color:#e5c36c;cursor:pointer}
 #message{color:#e5c36c;text-align:center;font-size:14px;overflow-wrap:anywhere}
 #dashboard,#resetBox{display:none}
 .small{color:#999;font-size:12px;text-align:center;margin-top:18px}
+
+/* Dashboard */
+body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radial-gradient(ellipse at top,#282113 0%,#090909 55%)}
+#dashboard.card{width:100%;max-width:1120px;margin:20px auto;padding:0;overflow:hidden;background:#101010;border:1px solid #443820}
+.dash-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;border-bottom:1px solid #332b1c}
+.brand-mini{color:#e6c46e;font-weight:800;letter-spacing:1px}
+.dash-top .sub{margin:6px 0 0;text-align:left}
+.dash-layout{display:grid;grid-template-columns:210px 1fr;min-height:560px}
+.dash-nav{padding:20px 14px;border-right:1px solid #332b1c;background:#12110f}
+.dash-nav button{margin:5px 0;text-align:left;background:transparent;color:#c9c0ad;border:1px solid transparent;box-shadow:none;padding:12px}
+.dash-nav button.active,.dash-nav button:hover{background:#2a2316;color:#f5d98e;border-color:#6c572e;box-shadow:0 0 18px #d9b45b18;transform:none}
+.dash-main{padding:28px}
+.dash-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.dash-heading h2{margin:0;color:#f4dfaa;font-size:24px}
+.demo-pill{font-size:11px;letter-spacing:1px;color:#f5d98e;border:1px solid #80652f;border-radius:30px;padding:7px 11px;background:#2b2212}
+.welcome{color:#a9a08e;margin:7px 0 0}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat-card,.panel{background:linear-gradient(145deg,#1b1a17,#111);border:1px solid #393123;border-radius:14px;padding:18px}
+.stat-label{color:#a9a08e;font-size:12px}
+.stat-value{font-size:25px;font-weight:800;color:#f3d98e;margin-top:10px}
+.stat-note{font-size:11px;color:#817968;margin-top:7px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.quick-card{padding:18px;border-radius:14px;border:1px solid #4b3d24;background:linear-gradient(145deg,#211c12,#12110e)}
+.quick-card strong{display:block;color:#f0d58d;margin-bottom:7px}
+.quick-card p{color:#a9a08e;font-size:12px;line-height:1.5;margin:0}
+.panel{margin-top:18px}
+.panel h3{margin:0 0 14px;color:#e9d39c}
+.activity-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #302b21;font-size:13px}
+.activity-row span:last-child{color:#b9ad91;text-align:right}
+.status-demo{color:#e6c46e;font-size:11px}
+.profile-line{padding:14px 0;border-bottom:1px solid #302b21;color:#c9c0ad;overflow-wrap:anywhere}
+.logout-btn{width:auto;min-width:110px;margin:0;padding:10px 16px}
+.dash-foot{padding:15px 24px;color:#8e8778;border-top:1px solid #332b1c;font-size:11px;text-align:center}
+@media(max-width:720px){
+ body:has(#dashboard[style*="block"]){padding:8px}
+ #dashboard.card{margin:8px auto}
+ .dash-top{padding:17px}
+ .dash-layout{grid-template-columns:1fr}
+ .dash-nav{display:flex;gap:6px;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid #332b1c}
+ .dash-nav button{min-width:max-content;width:auto;margin:0;padding:10px 12px;font-size:12px}
+ .dash-main{padding:17px}
+ .stats-grid{grid-template-columns:1fr 1fr}
+ .quick-grid{grid-template-columns:1fr}
+ .stat-value{font-size:21px}
+}
+@media(max-width:390px){.stats-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -75,12 +122,54 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 </div>
 
 <div class="card" id="dashboard">
-<h1>UK PAYMENTS GLOBAL</h1>
-<p class="sub">Customer Dashboard</p>
-<h3>Welcome!</h3>
-<p id="userEmail"></p>
-<p class="small">Demo portal only. No real deposits, withdrawals, payments or trades are processed.</p>
-<button onclick="logout()">Logout</button>
+ <header class="dash-top">
+  <div><div class="brand-mini">UK PAYMENTS GLOBAL</div><p class="sub">Customer workspace</p></div>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+ </header>
+ <div class="dash-layout">
+  <nav class="dash-nav" aria-label="Dashboard navigation">
+   <button class="active" data-tab="overview" onclick="openTab('overview',this)">⌂ &nbsp; Overview</button>
+   <button data-tab="activity" onclick="openTab('activity',this)">▤ &nbsp; Activity</button>
+   <button data-tab="profile" onclick="openTab('profile',this)">◎ &nbsp; Profile</button>
+  </nav>
+  <main class="dash-main">
+   <section id="tab-overview">
+    <div class="dash-heading"><div><h2>Welcome back!</h2><p class="welcome">Here is your account overview.</p></div><span class="demo-pill">DEMO MODE</span></div>
+    <div class="stats-grid">
+     <div class="stat-card"><div class="stat-label">Demo wallet balance</div><div class="stat-value">₹0.00</div><div class="stat-note">Sample display only</div></div>
+     <div class="stat-card"><div class="stat-label">Demo activity</div><div class="stat-value">02</div><div class="stat-note">Illustrative records</div></div>
+     <div class="stat-card"><div class="stat-label">Account status</div><div class="stat-value" style="font-size:20px">Active</div><div class="stat-note">Signed in successfully</div></div>
+    </div>
+    <div class="quick-grid">
+     <div class="quick-card"><strong>Deposit records</strong><p>Review sample deposit entries in the activity section.</p></div>
+     <div class="quick-card"><strong>Withdrawal records</strong><p>View illustrative withdrawal history. No payout is available.</p></div>
+     <div class="quick-card"><strong>Order history</strong><p>Demo-only order examples; no buy or sell orders can be placed.</p></div>
+    </div>
+    <div class="panel"><h3>Recent activity</h3>
+     <div class="activity-row"><span>Account created</span><span class="status-demo">Demo record</span></div>
+     <div class="activity-row"><span>Welcome to UK Payments Global</span><span class="status-demo">Information</span></div>
+    </div>
+   </section>
+   <section id="tab-activity" style="display:none">
+    <div class="dash-heading"><div><h2>Activity history</h2><p class="welcome">Illustrative entries for layout preview.</p></div><span class="demo-pill">SAMPLE DATA</span></div>
+    <div class="panel"><h3>Recent records</h3>
+     <div class="activity-row"><span>Account registration</span><span>Completed · Demo</span></div>
+     <div class="activity-row"><span>Deposit record</span><span>₹0.00 · Sample</span></div>
+     <div class="activity-row"><span>Withdrawal record</span><span>₹0.00 · Sample</span></div>
+     <div class="activity-row"><span>Buy / Sell order</span><span>Not placed · Demo</span></div>
+    </div>
+   </section>
+   <section id="tab-profile" style="display:none">
+    <div class="dash-heading"><div><h2>My profile</h2><p class="welcome">Your signed-in account details.</p></div><span class="demo-pill">ACCOUNT</span></div>
+    <div class="panel"><h3>Account information</h3>
+     <div class="profile-line"><span class="stat-label">Email address</span><br><strong id="userEmail">—</strong></div>
+     <div class="profile-line"><span class="stat-label">Account type</span><br><strong>Demo customer</strong></div>
+     <div class="profile-line"><span class="stat-label">Portal status</span><br><strong>Signed in</strong></div>
+    </div>
+   </section>
+  </main>
+ </div>
+ <footer class="dash-foot">Demo portal only. No real deposits, withdrawals, payments, currency exchange or trades are processed.</footer>
 </div>
 
 <script>
@@ -219,6 +308,14 @@ function showDashboard(user){
  document.getElementById("resetBox").style.display = "none";
  document.getElementById("dashboard").style.display = "block";
  document.getElementById("userEmail").textContent = user?.email || "";
+ openTab("overview",document.querySelector('[data-tab="overview"]'));
+}
+function openTab(name,button){
+ ["overview","activity","profile"].forEach(tab=>{
+  document.getElementById("tab-"+tab).style.display = tab === name ? "block" : "none";
+ });
+ document.querySelectorAll(".dash-nav button").forEach(item=>item.classList.remove("active"));
+ if(button) button.classList.add("active");
 }
 
 async function logout(){
