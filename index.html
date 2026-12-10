@@ -435,7 +435,8 @@ async function loadProfile(){
  if(!activeUser) return;
  const {data,error} = await client.from("profiles").select("uid,full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
  if(error){ message("Profile could not be loaded: " + error.message,"error"); return; }
- await ensureAccountUid(data?.uid || null);\n document.getElementById("profileName").value = data?.full_name || activeUser.user_metadata?.full_name || "";
+ await ensureAccountUid(data?.uid || null);
+ document.getElementById("profileName").value = data?.full_name || activeUser.user_metadata?.full_name || "";
  document.getElementById("profilePhone").value = data?.mobile || "";
  document.getElementById("profileTelegram").value = data?.telegram_id || "";
  currentAvatarPath = data?.avatar_path || null;
