@@ -174,7 +174,7 @@ async function saveNewPassword(){
  }
 }
 
-function toggleMode(){
+ function toggleMode(){
  isRegister = !isRegister;
  document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
  document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
@@ -182,7 +182,7 @@ function toggleMode(){
  ? 'Already registered? <a onclick="toggleMode()">Login</a>'
  : "Don't have an account? <a onclick=\"toggleMode()\">Register</a>";
  message("");
-}
+ }
  
 async function logout(){
  await client.auth.signOut();
