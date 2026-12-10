@@ -154,6 +154,7 @@ body::after{
 #floatingSupport .support-bubble-dot{position:absolute;right:1px;top:1px;width:13px;height:13px;border-radius:50%;background:#42d889;border:2px solid #17130d}
 @media(max-width:520px){#floatingSupport{width:58px;height:58px;min-width:58px;right:14px;bottom:32px}}
 
+.support-attachment-preview{margin-top:12px;padding:10px;border:1px solid #51452f;border-radius:10px;background:#0e0d0b}.support-attachment-preview img{display:block;max-width:100%;max-height:320px;object-fit:contain;border-radius:8px}.support-attachment-link{display:inline-block;margin-top:8px;font-size:12px}
 /* Full-width customer support shortcut */
 .customer-support-card{width:100%;min-height:78px;margin:0 0 26px;padding:13px 17px;display:flex;align-items:center;gap:14px;text-align:left;border:1px solid #806638;border-radius:18px;background:linear-gradient(110deg,#302719,#171512 72%);color:#f4dfb4;box-shadow:0 8px 22px #0006}
 .support-card-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#6c542d,#352714);border:1px solid #a17d43;font-size:25px}
@@ -540,8 +541,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="dash-heading"><div><h2>Customer Support</h2><p class="welcome">Create a support ticket for account or technical help.</p></div></div>
     <div class="panel">
      <label class="admin-label" for="supportSubject">Subject</label><input id="supportSubject" maxlength="120" placeholder="Briefly describe the issue">
-     <label class="admin-label" for="supportCategory">Category</label><select id="supportCategory"><option>General</option><option>Account access</option><option>Profile</option><option>Technical issue</option></select>
+     <label class="admin-label" for="supportCategory">Category</label><select id="supportCategory"><option>General</option><option>Technical issue</option><option>Buy order</option><option>Sell order</option><option>Bank binding</option><option>UPI binding</option><option>Account access</option><option>Profile</option></select>
      <label class="admin-label" for="supportDetails">Details</label><textarea id="supportDetails" maxlength="2000" rows="5" placeholder="Explain what happened (10–2000 characters)"></textarea>
+     <label class="admin-label" for="supportImage">Attach screenshot (optional · JPG, PNG, WEBP or GIF · max 5 MB)</label><input id="supportImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+     <p class="status-note">Do not upload passwords, OTPs, UPI PINs, card details or other sensitive information.</p>
      <button type="button" onclick="submitSupportCase()">Submit support ticket</button>
     </div>
     <div class="panel"><h3>Your support tickets</h3><div id="mySupportCases" class="admin-list">Loading...</div></div>
@@ -559,7 +562,13 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="admin-search-row"><input id="adminUidSearch" maxlength="40" placeholder="Enter customer UID"><button class="compact-details" type="button" onclick="searchAdminCustomer()">Search</button></div>
      <div id="adminCustomerResult" class="admin-list"><p class="status-note">Search a UID to view customer details.</p></div>
     </div>
-    <div class="panel"><div class="admin-toolbar"><h3>Support queue</h3><button class="compact-details" type="button" onclick="loadAdminCases()">Refresh</button></div><div id="adminCases" class="admin-list">Loading...</div></div>
+    <div class="panel"><h3>Customer Support</h3><p class="welcome">Support requests and uploaded screenshots are available in a separate inbox.</p><button type="button" onclick="openTab('support-admin',null)">Open Support Inbox</button></div>
+   </section>
+   <section id="tab-support-admin" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('admin',null)">← Back to Admin Dashboard</button>
+    <div class="dash-heading"><div><h2>Support Inbox</h2><p class="welcome">All customer support tickets, screenshots and status updates.</p></div><button class="compact-details" type="button" onclick="loadAdminCases()">Refresh</button></div>
+    <div class="stats-grid"><div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="supportInboxTotal">—</div></div><div class="stat-card"><div class="stat-label">Open / review</div><div class="stat-value" id="supportInboxOpen">—</div></div><div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-value" id="supportInboxResolved">—</div></div></div>
+    <div id="adminCases" class="admin-list panel">Loading support inbox...</div>
    </section>
    <section id="tab-login" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -1318,7 +1327,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support","pin","admin"].forEach(tab=>{
+ ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support","support-admin","pin","admin"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
@@ -1332,6 +1341,7 @@ function openTab(name,button){
  if(name === "pin") loadAppPinStatus();
  if(name === "team") updateReferralLink();
  if(name === "support") loadMySupportCases();
+ if(name === "support-admin") loadAdminCases();
  if(name === "admin") loadAdminCases();
 }
 function openBalanceDetails(){
@@ -1357,15 +1367,30 @@ async function submitSupportCase(){
  const subject=document.getElementById("supportSubject").value.trim();
  const category=document.getElementById("supportCategory").value;
  const details=document.getElementById("supportDetails").value.trim();
+ const file=document.getElementById("supportImage")?.files?.[0]||null;
  if(subject.length<4) return message("Subject must be at least 4 characters.","error");
  if(details.length<10) return message("Please add at least 10 characters of detail.","error");
+ if(file && !["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)) return message("Choose a JPG, PNG, WEBP or GIF image.","error");
+ if(file && file.size>5*1024*1024) return message("Image must be 5 MB or smaller.","error");
  const btn=document.querySelector("#tab-support button[onclick='submitSupportCase()']");
  if(btn) btn.disabled=true;
  try{
-  const {error}=await client.from("support_cases").insert({user_id:activeUser.id,subject,category,details});
-  if(error) throw error;
+  const ticketId=crypto.randomUUID();
+  let imagePath=null;
+  if(file){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"attachment";
+   imagePath=activeUser.id+"/"+ticketId+"/"+safeName;
+   const {error:uploadError}=await client.storage.from("support-attachments").upload(imagePath,file,{contentType:file.type,upsert:false});
+   if(uploadError) throw uploadError;
+  }
+  const {error}=await client.from("support_cases").insert({id:ticketId,user_id:activeUser.id,subject,category,details,image_path:imagePath});
+  if(error){
+   if(imagePath) await client.storage.from("support-attachments").remove([imagePath]);
+   throw error;
+  }
   document.getElementById("supportSubject").value="";
   document.getElementById("supportDetails").value="";
+  document.getElementById("supportImage").value="";
   message("Support ticket submitted.","success");
   await loadMySupportCases();
  }catch(error){message(error.message || "Could not submit ticket.","error");}
@@ -1374,10 +1399,17 @@ async function submitSupportCase(){
 function addTicketText(parent,tag,className,value){
  const el=document.createElement(tag); if(className) el.className=className; el.textContent=value ?? ""; parent.appendChild(el); return el;
 }
+async function addSupportImage(parent,path){
+ const {data,error}=await client.storage.from("support-attachments").createSignedUrl(path,3600);
+ if(error || !data?.signedUrl){addTicketText(parent,"div","admin-ticket-meta","Attachment could not be opened.");return;}
+ const wrap=addTicketText(parent,"div","support-attachment-preview","");
+ const img=document.createElement("img");img.src=data.signedUrl;img.alt="Customer support attachment";img.loading="lazy";wrap.appendChild(img);
+ const link=addTicketText(wrap,"a","support-attachment-link","Open full image");link.href=data.signedUrl;link.target="_blank";link.rel="noopener noreferrer";
+}
 async function loadMySupportCases(){
  const list=document.getElementById("mySupportCases"); if(!list || !activeUser) return;
  list.textContent="Loading...";
- const {data,error}=await client.from("support_cases").select("id,subject,category,details,status,created_at,admin_note").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(30);
+ const {data,error}=await client.from("support_cases").select("id,subject,category,details,status,created_at,admin_note,image_path").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(30);
  if(error){list.textContent="Tickets could not be loaded.";return;}
  list.replaceChildren();
  if(!data?.length){addTicketText(list,"p","status-note","No support tickets yet.");return;}
@@ -1388,6 +1420,7 @@ async function loadMySupportCases(){
   addTicketText(head,"span","admin-status",t.status.replace("_"," "));
   addTicketText(card,"div","admin-ticket-meta",t.category+" · "+new Date(t.created_at).toLocaleString());
   addTicketText(card,"div","admin-ticket-body",t.details);
+  if(t.image_path) await addSupportImage(card,t.image_path);
   if(t.admin_note) addTicketText(card,"div","admin-ticket-meta","Support note: "+t.admin_note);
  });
 }
@@ -1500,11 +1533,11 @@ async function loadAdminCases(){
  if(!isSupportAdmin) return message("Admin access is not enabled for this account.","error");
  const list=document.getElementById("adminCases"); if(!list) return;
  list.textContent="Loading support queue...";
- const {data,error}=await client.from("support_cases").select("id,user_id,subject,category,details,status,created_at,admin_note").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await client.from("support_cases").select("id,user_id,subject,category,details,status,created_at,admin_note,image_path").order("created_at",{ascending:false}).limit(100);
  if(error){list.textContent="Queue could not be loaded. Check admin access and database policies.";return;}
- document.getElementById("adminTotal").textContent=data.length;
- document.getElementById("adminOpen").textContent=data.filter(x=>["open","in_review"].includes(x.status)).length;
- document.getElementById("adminResolved").textContent=data.filter(x=>x.status==="resolved").length;
+ document.getElementById("supportInboxTotal").textContent=data.length;
+ document.getElementById("supportInboxOpen").textContent=data.filter(x=>["open","in_review"].includes(x.status)).length;
+ document.getElementById("supportInboxResolved").textContent=data.filter(x=>x.status==="resolved").length;
  list.replaceChildren();
  if(!data.length){addTicketText(list,"p","status-note","No support tickets have been submitted.");return;}
  data.forEach(t=>{
@@ -1514,6 +1547,7 @@ async function loadAdminCases(){
   addTicketText(head,"span","admin-status",t.status.replace("_"," "));
   addTicketText(card,"div","admin-ticket-meta",t.category+" · "+new Date(t.created_at).toLocaleString()+" · Customer ID: "+t.user_id);
   addTicketText(card,"div","admin-ticket-body",t.details);
+  if(t.image_path) await addSupportImage(card,t.image_path);
   if(t.admin_note) addTicketText(card,"div","admin-ticket-meta","Previous note: "+t.admin_note);
   const actions=addTicketText(card,"div","admin-ticket-actions","");
   [["in_review","Mark in review"],["resolved","Resolve"],["closed","Close"]].forEach(([status,label])=>{
