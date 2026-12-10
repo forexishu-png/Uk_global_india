@@ -263,7 +263,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
    </section>
    <section id="tab-login" style="display:none">
-    <div class="dash-heading"><div><h2>Login history</h2><p class="welcome">See when this account was signed in.</p></div></div>
+    <div class="dash-heading"><div><h2>Login history</h2><p class="welcome">See when this account was signed in, including the detected device and browser. Only basic browser details are stored; no GPS location or IP address is collected.</p></div></div>
     <div class="panel">
      <h3>Recent logins</h3>
      <div id="loginHistoryList"><p class="status-note">Loading login history...</p></div>
@@ -450,9 +450,26 @@ function showDashboard(user){
  loadProfile();
 }
 
+function detectLoginDevice(){
+ const ua=navigator.userAgent || "";
+ let device="Unknown device", platform="Unknown platform", browser="Unknown browser";
+ if(/Android/i.test(ua)){device="Android device";platform="Android";}
+ else if(/iPhone/i.test(ua)){device="iPhone";platform="iOS";}
+ else if(/iPad/i.test(ua)){device="iPad";platform="iPadOS";}
+ else if(/Windows/i.test(ua)){device="Windows PC";platform="Windows";}
+ else if(/Macintosh|Mac OS X/i.test(ua)){device="Mac";platform="macOS";}
+ else if(/Linux/i.test(ua)){device="Linux device";platform="Linux";}
+ if(/Edg\//i.test(ua)) browser="Microsoft Edge";
+ else if(/Firefox\//i.test(ua)) browser="Mozilla Firefox";
+ else if(/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser="Google Chrome";
+ else if(/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser="Safari";
+ return {device_label:device,browser_name:browser,platform_name:platform,timezone_name:Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown"};
+}
+
 async function recordLogin(user){
  if(!user?.id) return;
- const {error} = await client.from("login_history").insert({user_id:user.id,login_method:"email_password"});
+ const deviceDetails=detectLoginDevice();
+ const {error}=await client.from("login_history").insert({user_id:user.id,login_method:"email_password",...deviceDetails});
  if(error){
   console.error("Login history could not be saved:",error.message);
   message("Login successful, but this login could not be added to history.","info");
@@ -465,7 +482,7 @@ async function loadLoginHistory(){
  const list=document.getElementById("loginHistoryList");
  if(!activeUser || !list) return;
  list.textContent="Loading login history...";
- const {data,error}=await client.from("login_history").select("id,logged_in_at,login_method").eq("user_id",activeUser.id).order("logged_in_at",{ascending:false}).limit(30);
+ const {data,error}=await client.from("login_history").select("id,logged_in_at,login_method,device_label,browser_name,platform_name,timezone_name").eq("user_id",activeUser.id).order("logged_in_at",{ascending:false}).limit(30);
  if(error){
   list.textContent="Login history could not be loaded. Please refresh and try again.";
   console.error("Login history load failed:",error.message);
@@ -485,7 +502,7 @@ async function loadLoginHistory(){
   const when=document.createElement("span");
   when.textContent=new Date(entry.logged_in_at).toLocaleString();
   const detail=document.createElement("span");
-  detail.textContent=index===0 ? "Latest login · Email & password" : "Email & password";
+  detail.textContent=[index===0 ? "Latest login" : "Login",entry.device_label || "Device unknown",entry.platform_name || "",entry.browser_name || "Browser unknown",entry.timezone_name ? "Time zone: "+entry.timezone_name : ""].filter(Boolean).join(" · ");
   row.append(when,detail);
   list.appendChild(row);
  });
