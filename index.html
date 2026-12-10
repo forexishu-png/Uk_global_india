@@ -174,13 +174,16 @@ async function saveNewPassword(){
  }
 }
 
-function showDashboard(user){
- document.getElementById("auth").style.display = "none";
- document.getElementById("resetBox").style.display = "none";
- document.getElementById("dashboard").style.display = "block";
- document.getElementById("userEmail").textContent = user.email || "";
+function toggleMode(){
+ isRegister = !isRegister;
+ document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
+ document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
+ document.getElementById("switchText").innerHTML = isRegister
+ ? 'Already registered? <a onclick="toggleMode()">Login</a>'
+ : "Don't have an account? <a onclick=\"toggleMode()\">Register</a>";
+ message("");
 }
-
+ 
 async function logout(){
  await client.auth.signOut();
  document.getElementById("dashboard").style.display = "none";
