@@ -192,7 +192,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 <input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit email verification code">
 <button id="verifyOtpButton" type="button" onclick="verifySignupOtp()">Verify email</button>
 <div class="otp-actions">
- <button type="button" onclick="resendSignupOtp()">Resend code</button>
+ <button type="button" onclick="resendSignupOtp(event)">Resend code</button>
  <button type="button" onclick="backToRegistration()">Back</button>
 </div>
 </div>
@@ -447,9 +447,9 @@ async function verifySignupOtp(){
  }
 }
 
-async function resendSignupOtp(){
+async function resendSignupOtp(ev){
  if(!pendingOtpEmail){ message("Registration email not found. Please register again.","error"); return; }
- const btn = event?.currentTarget;
+ const btn = ev?.currentTarget;
  if(btn) btn.disabled = true;
  try{
   const {error} = await client.auth.resend({type:"signup",email:pendingOtpEmail});
