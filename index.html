@@ -71,7 +71,7 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .profile-line{padding:14px 0;border-bottom:1px solid #302b21;color:#c9c0ad;overflow-wrap:anywhere}
 .logout-btn{width:100%;margin:10px 0 0;padding:12px 14px}
 .account-menu-wrap{position:relative;display:flex;align-items:center;gap:10px}
-.account-uid{display:flex;align-items:center;gap:7px;color:#d9c58f;font-size:12px;white-space:nowrap}.account-uid strong{color:#f3d98e;letter-spacing:1px}.uid-copy{width:30px;height:30px;margin:0;padding:0;border-radius:8px;background:#211c12;color:#f3d98e;border:1px solid #705a30;box-shadow:none;font-size:14px}.uid-copy:hover{transform:none;box-shadow:0 0 12px #d9b45b33}
+.account-identity{display:flex;flex-direction:column;gap:5px;padding:7px 9px;border:1px solid #705a30;border-radius:10px;background:#17140f;min-width:128px}.account-username,.account-uid{display:flex;align-items:center;gap:6px;color:#d9c58f;font-size:11px;white-space:nowrap}.account-username strong,.account-uid strong{color:#f3d98e;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;max-width:120px}.account-uid{padding-top:5px;border-top:1px solid #463921}.account-uid .uid-copy{margin-left:auto}.account-uid strong{color:#f3d98e;letter-spacing:1px}.uid-copy{width:30px;height:30px;margin:0;padding:0;border-radius:8px;background:#211c12;color:#f3d98e;border:1px solid #705a30;box-shadow:none;font-size:14px}.uid-copy:hover{transform:none;box-shadow:0 0 12px #d9b45b33}
 .menu-trigger{width:42px;height:42px;margin:0;padding:0;border-radius:12px;background:#211c12;color:#f3d98e;border:1px solid #705a30;box-shadow:none;font-size:23px;line-height:1}
 .menu-trigger:hover{transform:none;box-shadow:0 0 16px #d9b45b33}
 .account-menu{display:none;position:absolute;right:0;top:52px;z-index:1000;width:235px;padding:10px;background:#171511;border:1px solid #705a30;border-radius:14px;box-shadow:0 16px 40px #000b}
@@ -306,13 +306,14 @@ textarea{resize:vertical;line-height:1.5}
 <input id="name" type="text" placeholder="Username (3-20 characters, no spaces)" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}">
 </div>
 
-<input id="email" type="email" placeholder="Email address" autocomplete="email">
+<input id="email" type="text" placeholder="Username" autocomplete="username">
 <div class="password-wrap">
 <input id="password" type="password" placeholder="Password" autocomplete="current-password">
 <button class="eye-button" type="button" onclick="togglePassword()" aria-label="Show password" title="Show / hide password">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
 </button>
 </div>
+<p class="switch" id="loginMethodToggle"><a onclick="toggleLoginMethod()">Login using email and password</a></p>
 <div class="auth-option" id="rememberOption"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember email on this device</span></label></div>
 <div id="registerPolicy" style="display:none">
 <div class="auth-option policy-option">
@@ -364,7 +365,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <header class="dash-top">
   <div class="dash-brand"><img src="/uk-logo.svg" alt="UK logo"><div><div class="brand-mini">UK PAYMENTS GLOBAL</div><p class="sub">Customer workspace</p></div></div>
   <div class="account-menu-wrap">
-   <div class="account-uid"><span>UID:</span><strong id="headerUid">------</strong><button class="uid-copy" id="copyUidBtn" type="button" onclick="copyAccountUid()" aria-label="Copy UID" title="Copy UID">⧉</button></div>
+   <div class="account-identity"><div class="account-username"><span>Username:</span><strong id="headerUsername">—</strong></div><div class="account-uid"><span>UID:</span><strong id="headerUid">------</strong><button class="uid-copy" id="copyUidBtn" type="button" onclick="copyAccountUid()" aria-label="Copy UID" title="Copy UID">⧉</button></div></div>
    <button class="menu-trigger" id="accountMenuTrigger" type="button" aria-label="Open account menu" aria-expanded="false" onclick="toggleAccountMenu()">⋮</button>
    <div class="account-menu" id="accountMenu">
     <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
@@ -485,8 +486,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div class="profile-hint">JPG, PNG or WEBP. Maximum 2 MB.</div>
       </div>
       <div class="profile-fields">
-       <label for="profileName">Full name</label>
-       <input id="profileName" type="text" maxlength="80" placeholder="Enter your full name" autocomplete="name">
+       <label for="profileUsername">Username</label>
+       <input id="profileUsername" type="text" readonly aria-readonly="true">
+       <label for="profileName">Display name (optional)</label>
+       <input id="profileName" type="text" maxlength="80" placeholder="Enter a display name" autocomplete="name">
        <label for="profilePhone">Phone number</label>
        <input id="profilePhone" type="tel" maxlength="10" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel">
        <label for="profileTelegram">Telegram ID</label>
@@ -591,6 +594,7 @@ const SUPABASE_KEY = "sb_publishable_OvUt0OiHsjqj2skDmRUvqw_EG_fl_8p";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isRegister = false;
+let loginWithEmail = false;
 let activeUser = null;
 let currentAvatarPath = null;
 let currentAccountUid = null;
@@ -604,10 +608,12 @@ let appPinForCurrentSession = null;
 let toastTimer;
 
 document.addEventListener("DOMContentLoaded",()=>{
- const savedEmail = localStorage.getItem("ukpg_saved_email");
- if(savedEmail){
-  document.getElementById("email").value = savedEmail;
+ const savedLogin = localStorage.getItem("ukpg_saved_login") || localStorage.getItem("ukpg_saved_email");
+ if(savedLogin){
+  document.getElementById("email").value = savedLogin;
   document.getElementById("rememberEmail").checked = true;
+  if(savedLogin.includes("@")) loginWithEmail = true;
+  updateLoginIdentifierUI();
  }
 });
 
@@ -678,11 +684,34 @@ function message(text,type,duration){
  toastTimer = setTimeout(()=>toast.classList.remove("show"),duration || 4000);
 }
 
+function updateLoginIdentifierUI(){
+ const field=document.getElementById("email");
+ if(!field || isRegister) return;
+ field.type=loginWithEmail?"email":"text";
+ field.placeholder=loginWithEmail?"Email address":"Username";
+ field.autocomplete=loginWithEmail?"email":"username";
+ document.getElementById("rememberLabel").textContent=loginWithEmail?"Remember email on this device":"Remember username on this device";
+ document.getElementById("loginMethodToggle").innerHTML=loginWithEmail
+  ? 'Login using username <a onclick="toggleLoginMethod()">Switch</a>'
+  : '<a onclick="toggleLoginMethod()">Login using email and password</a>';
+}
+function toggleLoginMethod(){
+ if(isRegister) return;
+ loginWithEmail=!loginWithEmail;
+ updateLoginIdentifierUI();
+ document.getElementById("email").value="";
+ message("");
+}
+
 function toggleMode(){
  isRegister = !isRegister;
  document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
  document.getElementById("registerPolicy").style.display = isRegister ? "block" : "none";
- document.getElementById("rememberLabel").textContent = "Remember email on this device";
+ document.getElementById("loginMethodToggle").style.display = isRegister ? "none" : "block";
+ document.getElementById("email").type = isRegister || loginWithEmail ? "email" : "text";
+ document.getElementById("email").placeholder = isRegister || loginWithEmail ? "Email address" : "Username";
+ document.getElementById("email").autocomplete = isRegister || loginWithEmail ? "email" : "username";
+ document.getElementById("rememberLabel").textContent = isRegister || loginWithEmail ? "Remember email on this device" : "Remember username on this device";
  document.getElementById("password").autocomplete = isRegister ? "new-password" : "current-password";
  document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
  document.getElementById("switchText").innerHTML = isRegister
@@ -749,19 +778,21 @@ function togglePassword(){
 }
 
 async function submitAuth(){
- const email = document.getElementById("email").value.trim();
+ const identifier = document.getElementById("email").value.trim();
+ const email = isRegister || loginWithEmail ? identifier : "";
  const password = document.getElementById("password").value;
  const rememberEmail = document.getElementById("rememberEmail").checked;
  const btn = document.getElementById("mainButton");
 
- if(rememberEmail && email){
-  localStorage.setItem("ukpg_saved_email",email);
+ if(rememberEmail && identifier){
+  localStorage.setItem("ukpg_saved_login",identifier);
  }else{
+  localStorage.removeItem("ukpg_saved_login");
   localStorage.removeItem("ukpg_saved_email");
  }
 
- if(!email || !password){
-  message("Enter your email and password.");
+ if(!identifier || !password){
+  message(isRegister || loginWithEmail ? "Enter your email and password." : "Enter your username and password.");
   return;
  }
 
@@ -814,7 +845,19 @@ async function submitAuth(){
 
    message("Registration submitted. Check your email to confirm your account.","success");
   }else{
-   result = await client.auth.signInWithPassword({email,password});
+   if(loginWithEmail){
+    result = await client.auth.signInWithPassword({email,password});
+   }else{
+    if(!/^[A-Za-z0-9_]{3,20}$/.test(identifier)){
+     message("Enter a valid username (3-20 characters, no spaces).","error");
+     return;
+    }
+    const {data:loginData,error:loginError} = await client.functions.invoke("username-login",{body:{username:identifier,password}});
+    if(loginError || !loginData?.access_token || !loginData?.refresh_token){
+     throw new Error(loginData?.error || loginError?.message || "Invalid username or password.");
+    }
+    result = await client.auth.setSession({access_token:loginData.access_token,refresh_token:loginData.refresh_token});
+   }
    if(result.error) throw result.error;
    showDashboard(result.data.user);
    await recordLogin(result.data.user);
@@ -828,6 +871,7 @@ async function submitAuth(){
 }
 
 async function forgotPassword(){
+ if(!isRegister && !loginWithEmail){ loginWithEmail = true; updateLoginIdentifierUI(); }
  const email = document.getElementById("email").value.trim();
  if(!email){
   message("Enter your email address first.");
@@ -1133,9 +1177,11 @@ async function copyAccountUid(){
 
 async function loadProfile(){
  if(!activeUser) return;
- const {data,error} = await client.from("profiles").select("uid,full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
+ const {data,error} = await client.from("profiles").select("uid,username,full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
  if(error){ message("Profile could not be loaded: " + error.message,"error"); return; }
  await ensureAccountUid(data?.uid || null);
+ document.getElementById("profileUsername").value = data?.username || activeUser.user_metadata?.username || "Not set";
+ document.getElementById("headerUsername").textContent = data?.username || activeUser.user_metadata?.username || "—";
  document.getElementById("profileName").value = data?.full_name || activeUser.user_metadata?.full_name || "";
  document.getElementById("profilePhone").value = data?.mobile || "";
  document.getElementById("profileTelegram").value = data?.telegram_id || "";
@@ -1360,7 +1406,7 @@ async function searchAdminCustomer(){
  const uid=document.getElementById("adminUidSearch").value.trim(),panel=document.getElementById("adminCustomerResult");
  if(!uid)return message("Enter a customer UID.","error");
  panel.textContent="Searching...";
- const {data:p,error}=await client.from("profiles").select("id,uid,full_name,mobile,telegram_id,created_at").eq("uid",uid).maybeSingle();
+ const {data:p,error}=await client.from("profiles").select("id,uid,username,full_name,mobile,telegram_id,created_at").eq("uid",uid).maybeSingle();
  if(error){panel.textContent="Lookup failed: "+error.message;return;}
  if(!p){adminCurrentCustomerId=null;panel.textContent="No customer found.";return;}
  adminCurrentCustomerId=p.id;
@@ -1374,9 +1420,9 @@ async function searchAdminCustomer(){
  const bad=[b,a,l,h,n].find(x=>x.error);if(bad){panel.textContent="Details load failed: "+bad.error.message;return;}
  const base=b.data,adjust=a.data||[],total=Number(base?.amount_inr||0)+adjust.reduce((s,x)=>s+Number(x.amount_inr||0),0),notice=n.data;
  panel.replaceChildren();const card=addTicketText(panel,"div","admin-customer-card","");
- addTicketText(card,"div","admin-customer-title",p.full_name||"Customer");
+ addTicketText(card,"div","admin-customer-title",p.username ? "@"+p.username : (p.full_name||"Customer"));
  const grid=addTicketText(card,"div","admin-customer-grid","");
- adminField(grid,"UID",p.uid);adminField(grid,"Registered",new Date(p.created_at).toLocaleString());adminField(grid,"Mobile",p.mobile);adminField(grid,"Telegram ID",p.telegram_id);
+ adminField(grid,"Username",p.username);adminField(grid,"UID",p.uid);adminField(grid,"Registered",new Date(p.created_at).toLocaleString());adminField(grid,"Mobile",p.mobile);adminField(grid,"Telegram ID",p.telegram_id);
  adminField(grid,"Promotional balance (display-only)","₹"+total.toFixed(2));adminField(grid,"Base promotional credit","₹"+Number(base?.amount_inr||0).toFixed(2));
  const until=notice?.suspended_until?new Date(notice.suspended_until):null;
  adminField(grid,"Timed notice",until&&until>Date.now()?"Active until "+until.toLocaleString():"Not active");adminField(grid,"Notice reason",notice?.reason);
