@@ -918,6 +918,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="stat-card"><div class="stat-label">Registered customers</div><div class="stat-value" id="adminCustomerCount">—</div></div>
      <div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="adminTotal">—</div></div>
      <div class="stat-card"><div class="stat-label">Open / review</div><div class="stat-value" id="adminOpen">—</div></div>
+     <div class="stat-card"><div class="stat-label">Resolved tickets</div><div class="stat-value" id="adminResolved">—</div></div>
+     <div class="stat-card"><div class="stat-label">Active announcements</div><div class="stat-value" id="adminAnnouncementCount">—</div></div>
     </div>
     <div class="panel"><h3>Find customer</h3><label class="admin-label" for="adminUidSearch">Customer UID</label>
      <div class="admin-search-row"><input id="adminUidSearch" maxlength="40" placeholder="Enter customer UID"><button class="compact-details" type="button" onclick="searchAdminCustomer()">Search</button></div>
@@ -1932,12 +1934,19 @@ function adminField(parent,label,value){
 function adminButton(parent,label,fn){const b=addTicketText(parent,"button","",label);b.type="button";b.addEventListener("click",fn);}
 async function loadAdminDashboard(){
  if(!isSupportAdmin)return;
- const [{count,error},{data:tickets,error:te}]=await Promise.all([
+ const [customers,ticketResult,announcementResult]=await Promise.all([
   client.from("profiles").select("id",{count:"exact",head:true}),
-  client.from("support_cases").select("id,status")
+  client.from("support_cases").select("id,status"),
+  client.from("site_announcements").select("id").eq("is_active",true)
  ]);
- if(!error)document.getElementById("adminCustomerCount").textContent=count??"—";
- if(!te){document.getElementById("adminTotal").textContent=tickets.length;document.getElementById("adminOpen").textContent=tickets.filter(x=>["open","in_review"].includes(x.status)).length;}
+ if(!customers.error)document.getElementById("adminCustomerCount").textContent=customers.count??"—";
+ if(!ticketResult.error){
+  const tickets=ticketResult.data||[];
+  document.getElementById("adminTotal").textContent=tickets.length;
+  document.getElementById("adminOpen").textContent=tickets.filter(x=>["open","in_review"].includes(x.status)).length;
+  document.getElementById("adminResolved").textContent=tickets.filter(x=>x.status==="resolved").length;
+ }
+ if(!announcementResult.error)document.getElementById("adminAnnouncementCount").textContent=(announcementResult.data||[]).length;
 }
 async function searchAdminCustomer(){
  if(!isSupportAdmin)return message("Admin access required.","error");
