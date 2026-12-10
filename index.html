@@ -238,7 +238,8 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isRegister = false;
 let activeUser = null;
-let currentAvatarPath = null;\nlet currentAccountUid = null;
+let currentAvatarPath = null;
+let currentAccountUid = null;
 let selectedAvatarFile = null;
 let avatarPreviewUrl = null;
 
@@ -372,7 +373,6 @@ function showDashboard(user){
  document.getElementById("resetBox").style.display = "none";
  document.getElementById("dashboard").style.display = "block";
  document.getElementById("userEmail").value = user?.email || "";
- document.getElementById("headerUserEmail").textContent = user?.email || "";
  document.getElementById("menuUserEmail").textContent = user?.email || "—";
  document.getElementById("signupEmail").textContent = user?.email || "—";
  const createdAt = user?.created_at ? new Date(user.created_at) : null;
