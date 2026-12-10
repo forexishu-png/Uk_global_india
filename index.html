@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UK Payments Global</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:420px;background:#151515;border:1px solid #35302a;border-radius:18px;padding:28px}
+h1{color:#d9b45b;text-align:center;font-size:27px}
+.sub{text-align:center;color:#aaa;margin-bottom:25px}
+input{width:100%;padding:14px;margin:8px 0;background:#222;border:1px solid #444;border-radius:9px;color:white;font-size:15px}
+button{width:100%;padding:14px;margin-top:12px;background:#d9b45b;border:0;border-radius:9px;font-weight:bold;font-size:16px;cursor:pointer}
+.switch{text-align:center;color:#ccc;margin-top:20px;font-size:14px}
+.switch a{color:#e5c36c;cursor:pointer}
+#message{color:#e5c36c;text-align:center;font-size:14px;margin-top:14px}
+#dashboard{display:none}
+.small{color:#999;font-size:12px;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="card" id="auth">
+  <h1>UK PAYMENTS GLOBAL</h1>
+  <p class="sub">Secure Customer Portal</p>
+
+  <div id="registerFields" style="display:none">
+    <input id="name" placeholder="Full name">
+  </div>
+
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+
+  <button id="mainButton" onclick="submitAuth()">Login</button>
+  <p class="switch" id="switchText">
+    Don't have an account? <a onclick="toggleMode()">Register</a>
+  </p>
+  <p id="message"></p>
+  <p class="small">Your account is protected by Supabase authentication.</p>
+</div>
+
+<div class="card" id="dashboard">
+  <h1>UK PAYMENTS GLOBAL</h1>
+  <p class="sub">Customer Dashboard</p>
+  <h3>Welcome!</h3>
+  <p id="userEmail"></p>
+  <p class="small">Demo portal — no real deposits, withdrawals or trades are processed.</p>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+const SUPABASE_URL = "https://unmtuehziyldsbsqtqpg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OvUt0OiHsjqj2skDmRUvqw_EG_fl_8p";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let isRegister = false;
+
+function toggleMode(){
+  isRegister = !isRegister;
+  document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
+  document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
+  document.getElementById("switchText").innerHTML = isRegister
+    ? 'Already registered? <a onclick="toggleMode()">Login</a>'
+    : 'Don\'t have an account? <a onclick="toggleMode()">Register</a>';
+  document.getElementById("message").textContent = "";
+}
+
+async function submitAuth(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+  message.textContent = "Please wait...";
+
+  if(!email || !password){
+    message.textContent = "Enter email and password.";
+    return;
+  }
+
+  let result;
+  if(isRegister){
+    const name = document.getElementById("name").value.trim();
+    if(!name){message.textContent = "Enter your full name.";return;}
+    result = await client.auth.signUp({
+      email,password,options:{data:{full_name:name}}
+    });
+    if(!result.error){
+      message.textContent = "Registration submitted. Check your email to confirm your account.";
+      return;
+    }
+  } else {
+    result = await client.auth.signInWithPassword({email,password});
+  }
+
+  if(result.error){
+    message.textContent = result.error.message;
+  } else {
+    showDashboard(result.data.user);
+  }
+}
+
+function showDashboard(user){
+  document.getElementById("auth").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("userEmail").textContent = user.email;
+}
+
+async function logout(){
+  await client.auth.signOut();
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("auth").style.display = "block";
+}
+
+client.auth.getSession().then(({data})=>{
+  if(data.session) showDashboard(data.session.user);
+});
+</script>
+</body>
+</html>
