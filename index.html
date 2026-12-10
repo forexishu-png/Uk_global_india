@@ -106,6 +106,16 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .profile-hint{font-size:11px;color:#8e8778;line-height:1.5;margin-top:10px}
 @media(max-width:520px){.profile-editor{grid-template-columns:1fr}.avatar-column{margin-bottom:4px}.profile-save{max-width:none}}
 
+.auth-option{display:flex;align-items:center;margin:5px 0 12px;color:#c9c1b0;font-size:12px}
+.auth-option label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.auth-option input{width:15px;height:15px;margin:0;accent-color:#d9b45b;flex:0 0 auto}
+.policy-option{margin-top:12px}
+.privacy-policy{margin:8px 0 14px;padding:10px 12px;border:1px solid #51452f;border-radius:10px;background:#111;color:#c9c1b0;font-size:12px}
+.privacy-policy summary{color:#e5c36c;cursor:pointer;font-weight:700}
+.policy-copy{max-height:240px;overflow:auto;line-height:1.55;padding:8px 2px 2px}
+.policy-copy h4{color:#e5c36c;margin:14px 0 5px}
+.policy-copy p{margin:7px 0}
+.policy-note{color:#e6c46e;font-style:italic}
 </style>
 </head>
 <body>
@@ -118,6 +128,32 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 
 <div id="registerFields" style="display:none">
 <input id="name" placeholder="Full name" autocomplete="name">
+<div class="auth-option policy-option">
+ <label><input id="acceptPolicy" type="checkbox"> <span>I have read and agree to the <a href="#privacyPolicy" onclick="document.getElementById('privacyPolicy').open=true">Privacy Policy</a>.</span></label>
+</div>
+<details id="privacyPolicy" class="privacy-policy">
+ <summary>Read Privacy Policy</summary>
+ <div class="policy-copy">
+  <p>This application respects and protects the personal privacy of users. It uses personal information to provide services and will handle it with care. Information will not be disclosed to unrelated third parties without permission, except as described below or required by law. This policy may be updated from time to time.</p>
+  <p>By agreeing to this policy, you acknowledge its contents. This policy forms part of the application service agreement.</p>
+  <h4>1. Scope of Application</h4>
+  <p>This policy covers registration information you provide; technical information automatically received when you use the service, such as IP address, browser type, language, access time and page records; and personal data received lawfully from business partners.</p>
+  <p>It does not cover search keywords, information you choose to publish on the platform (including activity, transaction or review details), or information and actions relating to violations of law or platform rules.</p>
+  <h4>2. Information Use</h4>
+  <p>Personal information is not provided, sold, rented, shared or traded with unrelated third parties without permission, except where needed to provide a requested service, subject to applicable safeguards. Third parties are not permitted to collect, edit, sell or distribute user information without authorization. Information may be used to provide service-related updates. Marketing messages or partner sharing for marketing require prior consent where applicable.</p>
+  <h4>3. Information Disclosure</h4>
+  <p>Information may be disclosed with your consent; when necessary to provide a requested service; when required by applicable law or a competent authority; to address alleged violations or disputes; or where otherwise permitted or required by applicable law.</p>
+  <h4>4. Information Storage and Exchange</h4>
+  <p>Information may be stored on service-provider servers and processed in other countries or regions, subject to applicable law and appropriate safeguards.</p>
+  <h4>5. Cookies</h4>
+  <p>Cookies or similar technologies may be used for sign-in, session management and service functionality. You can manage cookies through your browser settings; disabling them may affect some features.</p>
+  <h4>6. Information Security</h4>
+  <p>Reasonable technical and organizational measures are used to protect account information. No internet transmission or storage method can be guaranteed completely secure. Keep your sign-in credentials confidential.</p>
+  <h4>7. Changes to This Policy</h4>
+  <p>This policy may be updated. Material changes will be posted on the service or communicated through an appropriate notice. Please review it periodically.</p>
+  <p class="policy-note">This is a general policy template and should be reviewed for the laws and actual data practices that apply to this service before launch.</p>
+ </div>
+</details>
 </div>
 
 <input id="email" type="email" placeholder="Email address" autocomplete="email">
@@ -127,6 +163,7 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
 </button>
 </div>
+<div class="auth-option" id="rememberOption"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember email on this device</span></label></div>
 <button id="mainButton" type="button" onclick="submitAuth()">Login</button>
 
 <p class="switch" id="switchText">
@@ -245,6 +282,14 @@ let avatarPreviewUrl = null;
 
 let toastTimer;
 
+document.addEventListener("DOMContentLoaded",()=>{
+ const savedEmail = localStorage.getItem("ukpg_saved_email");
+ if(savedEmail){
+  document.getElementById("email").value = savedEmail;
+  document.getElementById("rememberEmail").checked = true;
+ }
+});
+
 function message(text,type){
  const toast = document.getElementById("toast");
  const toastText = document.getElementById("toastText");
@@ -266,6 +311,8 @@ function message(text,type){
 function toggleMode(){
  isRegister = !isRegister;
  document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
+ document.getElementById("rememberLabel").textContent = "Remember email on this device";
+ document.getElementById("password").autocomplete = isRegister ? "new-password" : "current-password";
  document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
  document.getElementById("switchText").innerHTML = isRegister
  ? 'Already registered? <a onclick="toggleMode()">Login</a>'
@@ -281,7 +328,14 @@ function togglePassword(){
 async function submitAuth(){
  const email = document.getElementById("email").value.trim();
  const password = document.getElementById("password").value;
+ const rememberEmail = document.getElementById("rememberEmail").checked;
  const btn = document.getElementById("mainButton");
+
+ if(rememberEmail && email){
+  localStorage.setItem("ukpg_saved_email",email);
+ }else{
+  localStorage.removeItem("ukpg_saved_email");
+ }
 
  if(!email || !password){
   message("Enter your email and password.");
@@ -298,6 +352,10 @@ async function submitAuth(){
    const name = document.getElementById("name").value.trim();
    if(!name){
     message("Enter your full name.");
+    return;
+   }
+   if(!document.getElementById("acceptPolicy").checked){
+    message("Please read and accept the Privacy Policy before registering.");
     return;
    }
 
