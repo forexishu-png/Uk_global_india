@@ -593,6 +593,26 @@ button:disabled{filter:saturate(.5)}
 .announcement-admin-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #332b1c}.announcement-admin-row:last-child{border-bottom:0}.announcement-admin-copy{min-width:0;flex:1}.announcement-admin-copy strong{display:block;color:#f0d997}.announcement-admin-copy p{margin:5px 0;color:#b9b09e;font-size:12px;line-height:1.5}.announcement-admin-copy small{color:#8f846e}.announcement-admin-row button{width:auto;min-width:86px;padding:9px 12px;margin:0;font-size:12px}
 @media(max-width:600px){.welcome-strip{padding:18px}.welcome-strip h2{font-size:20px}.welcome-mark{width:40px;height:40px}.announcement-admin-row{align-items:center}}
 
+
+#auth.card{position:relative;max-width:470px;padding:30px;border:1px solid #9c7b43;border-radius:25px;background:linear-gradient(155deg,#1c1b19f5,#0c0d10f7 72%);box-shadow:0 30px 90px #000b,0 0 45px #d9b45b20;overflow:hidden}
+#auth.card:before{content:"";position:absolute;inset:-45% -25% auto;height:260px;background:radial-gradient(ellipse,#d9b45b24,transparent 68%);pointer-events:none}
+#auth .auth-brand{justify-content:center;margin:2px 0 8px}#auth .auth-brand img{width:74px;height:62px}
+#auth .auth-brand h1{font-size:19px;letter-spacing:1.5px;color:#f4dfa9}
+#auth .sub{text-transform:uppercase;letter-spacing:1.5px;color:#a99b7c}
+#auth input{padding:15px;border-radius:12px;background:#0c0d10;border-color:#4a412f}
+#auth #mainButton{height:52px;border-radius:13px;font-size:15px}
+.auth-eyebrow{text-align:center;color:#d7b96f;font-size:10px;font-weight:800;letter-spacing:2.4px;margin:0 0 8px}
+.auth-trust-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:17px 0}
+.auth-trust-chip{border:1px solid #4c422d;border-radius:30px;padding:7px 10px;color:#bdb294;background:#171713;font-size:10px}
+.auth-controls{display:flex;justify-content:center;gap:8px;margin-top:18px}
+.auth-control{width:auto;margin:0;padding:8px 11px;border:1px solid #51452f;border-radius:9px;background:#14130f;color:#d8c28a;box-shadow:none;font-size:11px}
+.auth-control:hover{transform:none;box-shadow:0 0 12px #d9b45b22}
+body.light-mode{background:#eef1f5;color:#18202b;color-scheme:light}
+body.light-mode #dashboard.card,body.light-mode #auth.card{background:#fff;color:#18202b;border-color:#d8c89e}
+body.light-mode .panel,body.light-mode .stat-card,body.light-mode .transactions-preview{background:#f8f9fb;color:#18202b;border-color:#dfe3e9}
+body.light-mode input,body.light-mode textarea,body.light-mode select{background:#fff;color:#18202b;border-color:#cbd2dc}
+body.light-mode .dash-nav{background:#f5f6f8}body.light-mode .dash-nav button{color:#364152}
+@media(max-width:520px){#auth.card{padding:24px 19px;border-radius:21px}}
 </style>
 </head>
 <body>
@@ -628,7 +648,7 @@ button:disabled{filter:saturate(.5)}
 
 <div class="card" id="auth">
 <div class="auth-brand"><img src="/uk-logo.svg" alt="UK logo"><h1>UK PAYMENTS GLOBAL</h1></div>
-<p class="sub">Secure Customer Portal</p>
+<p class="auth-eyebrow">PRIVATE · SECURE · SIMPLE</p><p class="sub">Your account, in one place</p><div class="auth-trust-row"><span class="auth-trust-chip">✦ Secure sign-in</span><span class="auth-trust-chip">◈ Account support</span><span class="auth-trust-chip">⌁ Mobile ready</span></div>
 
 <div id="registerFields" style="display:none">
 <input id="name" type="text" placeholder="Username (3-20 characters, no spaces)" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}">
@@ -679,7 +699,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 </p>
 <p class="switch"><a onclick="forgotPassword()">Forgot password?</a></p>
 <p id="message"></p>
-<p class="small">Authentication powered by Supabase.</p>
+<div class="auth-controls"><button class="auth-control" type="button" onclick="toggleTheme()">◐ Appearance</button><button class="auth-control" type="button" onclick="toggleLanguage()">EN / हिन्दी</button></div><p class="small">Protected sign-in · Authentication powered by Supabase</p>
 </div>
 
 <div class="card" id="resetBox">
@@ -702,7 +722,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <button class="menu-item" type="button" onclick="menuOpenTab('faq')">❔ Help & FAQ</button>
     <button class="menu-item" id="adminMenuItem" type="button" style="display:none" onclick="menuOpenTab('admin')">Admin Dashboard</button>
     <button class="menu-item" type="button" onclick="menuOpenTab('profile')">Profile</button>
-    <button class="menu-item" type="button" onclick="menuOpenTab('login')">Login history</button>
+    <button class="menu-item" type="button" onclick="menuOpenTab('login')">Login history</button><button class="menu-item" type="button" onclick="menuOpenTab('security')">Security & privacy</button><button class="menu-item" type="button" onclick="toggleTheme()">Appearance: dark / light</button><button class="menu-item" type="button" onclick="toggleLanguage()">Language: English / हिन्दी</button>
     <button class="menu-item menu-logout" type="button" onclick="logout()">↪ &nbsp; Logout</button>
    </div>
   </div>
@@ -947,15 +967,22 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <label class="admin-label" for="announcementMessage">Message</label><textarea id="announcementMessage" maxlength="1000" rows="3" placeholder="Write a clear announcement (10–1000 characters)"></textarea>
      <label class="admin-label" for="announcementSeverity">Style</label><select id="announcementSeverity"><option value="info">Information</option><option value="success">Positive update</option><option value="warning">Important notice</option></select>
      <button type="button" onclick="publishAnnouncement()">Publish announcement</button>
-     <div class="admin-subhead">Published announcements</div><div id="adminAnnouncementList" class="admin-list"><p class="status-note">Loading announcements...</p></div>
+     <label class="admin-label" for="announcementSchedule">Publish time (optional)</label><input id="announcementSchedule" type="datetime-local"><p class="status-note">Leave blank to publish immediately. Scheduled announcements remain hidden until their publish time.</p><div class="admin-subhead">Published announcements</div><div id="adminAnnouncementList" class="admin-list"><p class="status-note">Loading announcements...</p></div>
     </div>
-    <div class="panel"><h3>Customer Support</h3><p class="welcome">Support requests and uploaded screenshots are available in a separate inbox.</p><button type="button" onclick="openTab('support-admin',null)">Open Support Inbox</button></div>
+    <div class="panel"><h3>Admin audit log</h3><p class="welcome">Recorded changes to promotional adjustments, support tickets, notices and announcements.</p><div id="adminAuditLog" class="admin-list">Loading...</div></div><div class="panel"><h3>Account deletion requests</h3><div id="adminDeletionRequests" class="admin-list">Loading...</div></div><div class="panel"><h3>Customer Support</h3><p class="welcome">Support requests and uploaded screenshots are available in a separate inbox.</p><button type="button" onclick="openTab('support-admin',null)">Open Support Inbox</button></div>
    </section>
    <section id="tab-support-admin" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('admin',null)">← Back to Admin Dashboard</button>
     <div class="dash-heading"><div><h2>Support Inbox</h2><p class="welcome">All customer support tickets, screenshots and status updates.</p></div><button class="compact-details" type="button" onclick="loadAdminCases()">Refresh</button></div>
     <div class="stats-grid"><div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="supportInboxTotal">—</div></div><div class="stat-card"><div class="stat-label">Open / review</div><div class="stat-value" id="supportInboxOpen">—</div></div><div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-value" id="supportInboxResolved">—</div></div></div>
     <div id="adminCases" class="admin-list panel">Loading support inbox...</div>
+   </section>
+   <section id="tab-security" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+    <div class="dash-heading"><div><h2>Security & privacy</h2><p class="welcome">Review sign-in activity and submit account-data requests.</p></div></div>
+    <div class="panel"><h3>Recent sign-in activity</h3><div id="securityLoginList" class="admin-list">Loading...</div></div>
+    <div class="panel"><h3>Account deletion request</h3><p class="welcome">Submit a request for review. This does not instantly delete your account or records.</p><label class="admin-label" for="deletionReason">Reason for request</label><textarea id="deletionReason" rows="3" maxlength="1000" placeholder="Explain your request (10–1000 characters)"></textarea><button type="button" onclick="submitDeletionRequest()">Submit deletion request</button><div id="deletionRequestStatus" class="admin-list"></div></div>
+    <div class="panel"><h3>Security tips</h3><p class="welcome">Use a unique password, never share OTPs or PINs, and sign out on shared devices.</p><button class="secondary" type="button" onclick="toggleTheme()">Switch appearance</button></div>
    </section>
    <section id="tab-login" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -1005,6 +1032,7 @@ let toastTimer;
 
 document.addEventListener("DOMContentLoaded",()=>{
  renderSellingState();
+ if(localStorage.getItem("ukpg_theme")==="light")document.body.classList.add("light-mode");
  const savedLogin = localStorage.getItem("ukpg_saved_login") || localStorage.getItem("ukpg_saved_email");
  if(savedLogin){
   document.getElementById("email").value = savedLogin;
@@ -1719,7 +1747,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
+ ["overview","balance-details","usdt","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
@@ -1729,6 +1757,7 @@ function openTab(name,button){
   dock.querySelectorAll("[data-dock]").forEach(item=>item.classList.toggle("active",item.dataset.dock===name));
  }
  if(name === "login") loadLoginHistory();
+ if(name === "security") loadSecurityCenter();
  if(name === "activity") loadPromotionalCredit();
  if(name === "pin") loadAppPinStatus();
  if(name === "team") updateReferralLink();
@@ -1737,7 +1766,7 @@ function openTab(name,button){
  if(name === "admin") { loadAdminDashboard(); loadAdminCases(); }
  if(name === "notifications") loadNotifications();
  if(name === "faq") closeAccountMenu();
- if(name === "admin") loadAdminAnnouncements();
+ if(name === "admin") { loadAdminAnnouncements(); loadAdminAudit(); }
 }
 async function loadNotifications(){
  const feed=document.getElementById("notificationFeed");
@@ -1828,6 +1857,70 @@ async function archiveAnnouncement(id){
  if(error)return message("Could not archive announcement: "+error.message,"error");
  message("Announcement archived.","success");
  await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);
+}
+
+
+function toggleTheme(){
+ document.body.classList.toggle("light-mode");
+ localStorage.setItem("ukpg_theme",document.body.classList.contains("light-mode")?"light":"dark");
+}
+function toggleLanguage(){
+ const hi=document.documentElement.lang!=="hi";
+ document.documentElement.lang=hi?"hi":"en";
+ localStorage.setItem("ukpg_language",hi?"hi":"en");
+ const sub=document.querySelector("#auth .sub"),btn=document.getElementById("mainButton");
+ if(sub)sub.textContent=hi?"आपका अकाउंट, एक ही जगह":"Your account, in one place";
+ if(btn)btn.textContent=hi?(isRegister?"खाता बनाएँ":"लॉगिन"):(isRegister?"Create Account":"Login");
+ message(hi?"भाषा बदली गई।":"Language preference updated.","success");
+}
+async function loadSecurityCenter(){
+ if(!activeUser)return;
+ const host=document.getElementById("securityLoginList");
+ if(host){
+  host.textContent="Loading...";
+  const {data,error}=await client.from("login_history").select("logged_in_at,device_label,browser_name,platform_name").eq("user_id",activeUser.id).order("logged_in_at",{ascending:false}).limit(10);
+  host.replaceChildren();
+  if(error)addTicketText(host,"p","status-note","Login activity could not be loaded.");
+  else if(!data?.length)addTicketText(host,"p","status-note","No sign-in activity recorded yet.");
+  else data.forEach(x=>addTicketText(host,"div","activity-row",new Date(x.logged_in_at).toLocaleString()+" · "+[x.device_label,x.browser_name,x.platform_name].filter(Boolean).join(" · ")));
+ }
+ const status=document.getElementById("deletionRequestStatus");
+ if(status){
+  const {data,error}=await client.from("account_deletion_requests").select("status,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(5);
+  status.replaceChildren();
+  if(error)addTicketText(status,"p","status-note","Request history unavailable.");
+  else if(!data?.length)addTicketText(status,"p","status-note","No deletion requests submitted.");
+  else data.forEach(x=>addTicketText(status,"div","activity-row",x.status.replace(/_/g," ")+" · "+new Date(x.created_at).toLocaleString()));
+ }
+}
+async function submitDeletionRequest(){
+ if(!activeUser)return message("Please sign in again.","error");
+ const reason=document.getElementById("deletionReason").value.trim();
+ if(reason.length<10||reason.length>1000)return message("Please enter 10–1000 characters.","error");
+ const {error}=await client.from("account_deletion_requests").insert({user_id:activeUser.id,reason});
+ if(error)return message("Request could not be submitted: "+error.message,"error");
+ document.getElementById("deletionReason").value="";
+ message("Request submitted for review. Your account has not been deleted.","success");
+ await loadSecurityCenter();
+}
+async function loadAdminAudit(){
+ if(!isSupportAdmin)return;
+ const host=document.getElementById("adminAuditLog");
+ if(host){
+  const {data,error}=await client.from("admin_audit_logs").select("action,entity_type,entity_id,created_at").order("created_at",{ascending:false}).limit(40);
+  host.replaceChildren();
+  if(error)addTicketText(host,"p","status-note","Audit log could not be loaded.");
+  else if(!data?.length)addTicketText(host,"p","status-note","No audit events recorded yet.");
+  else data.forEach(x=>addTicketText(host,"div","activity-row",x.action.toUpperCase()+" · "+x.entity_type+" · "+(x.entity_id||"record")+" · "+new Date(x.created_at).toLocaleString()));
+ }
+ const req=document.getElementById("adminDeletionRequests");
+ if(req){
+  const {data,error}=await client.from("account_deletion_requests").select("id,user_id,reason,status,created_at").order("created_at",{ascending:false}).limit(30);
+  req.replaceChildren();
+  if(error)addTicketText(req,"p","status-note","Deletion requests could not be loaded.");
+  else if(!data?.length)addTicketText(req,"p","status-note","No requests.");
+  else data.forEach(x=>{const card=addTicketText(req,"article","admin-ticket","");addTicketText(card,"strong","","Request · "+x.status.replace(/_/g," "));addTicketText(card,"p","",x.reason);addTicketText(card,"small","admin-ticket-meta","User "+x.user_id+" · "+new Date(x.created_at).toLocaleString());});
+ }
 }
 
 function openBalanceDetails(){
