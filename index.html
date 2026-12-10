@@ -1264,7 +1264,7 @@ function applyDemoBalance(){
 let activityFilter = "all";
 function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 
-function loadPromotionalCredit(){
+async function loadPromotionalCredit(){
  if(!activeUser) return;
  const [{data:base,error:baseError},{data:bonuses,error:bonusError}]=await Promise.all([
   client.from("promotional_credits")
