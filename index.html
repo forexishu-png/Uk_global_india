@@ -230,6 +230,10 @@ textarea{resize:vertical;line-height:1.5}
 .admin-ticket-actions button{width:auto;margin:0;padding:8px 11px;font-size:11px;box-shadow:none}
 .admin-ticket-actions button.secondary{background:#29251d;color:#f1d58e;border:1px solid #66512d}
 .admin-status{font-size:10px;color:#f5d98e;border:1px solid #80652f;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.admin-status.status-resolved{color:#65e6a0;background:#103522;border-color:#268653}
+.admin-status.status-in_review{color:#ffc36b;background:#3b2910;border-color:#b87924}
+.admin-status.status-open{color:#f5d98e;background:#302714;border-color:#80652f}
+.admin-status.status-closed{color:#c4cbd4;background:#252a31;border-color:#58616c}
 
 
 /* Account security notice */
@@ -1396,6 +1400,11 @@ async function submitSupportCase(){
  }catch(error){message(error.message || "Could not submit ticket.","error");}
  finally{if(btn) btn.disabled=false;}
 }
+function addSupportStatus(parent,status){
+ const normalized=String(status||"open").toLowerCase();
+ const label=normalized.replace(/_/g," ");
+ return addTicketText(parent,"span","admin-status status-"+normalized,label);
+}
 function addTicketText(parent,tag,className,value){
  const el=document.createElement(tag); if(className) el.className=className; el.textContent=value ?? ""; parent.appendChild(el); return el;
 }
@@ -1417,7 +1426,7 @@ async function loadMySupportCases(){
   const card=addTicketText(list,"div","admin-ticket","");
   const head=addTicketText(card,"div","admin-ticket-head","");
   addTicketText(head,"div","admin-ticket-title",t.subject);
-  addTicketText(head,"span","admin-status",t.status.replace("_"," "));
+  addSupportStatus(head,t.status);
   addTicketText(card,"div","admin-ticket-meta",t.category+" · "+new Date(t.created_at).toLocaleString());
   addTicketText(card,"div","admin-ticket-body",t.details);
   if(t.image_path) await addSupportImage(card,t.image_path);
