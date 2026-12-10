@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" role="img" aria-label="UK monogram">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ae"/><stop offset=".28" stop-color="#f4cf69"/><stop offset=".62" stop-color="#bd842b"/><stop offset="1" stop-color="#ffe59a"/></linearGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g fill="url(#gold)" stroke="#8e5d18" stroke-width="2" paint-order="stroke" filter="url(#glow)">
+ <text x="30" y="230" font-family="Georgia,Times New Roman,serif" font-size="245" font-weight="bold">U</text>
+ <text x="170" y="230" font-family="Georgia,Times New Roman,serif" font-size="245" font-weight="bold">K</text>
+</g>
+<path d="M22 228 C105 195 215 150 392 50 C330 125 225 194 42 265" fill="none" stroke="#8c5c1c" stroke-width="18" stroke-linecap="round" opacity=".75"/>
+<path d="M22 222 C105 189 215 144 392 44 C330 119 225 188 42 259" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+<path d="M25 219 C108 186 218 141 389 47" fill="none" stroke="#fff2bd" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+</svg>
