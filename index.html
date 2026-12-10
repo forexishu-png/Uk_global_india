@@ -83,6 +83,17 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 }
 @media(max-width:390px){.stats-grid{grid-template-columns:1fr}}
 
+
+.profile-editor{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:start}
+.avatar-column{text-align:center}
+.avatar-preview{width:116px;height:116px;border-radius:50%;object-fit:cover;border:2px solid #d9b45b;background:#211c12;display:grid;place-items:center;color:#f3d98e;font-size:34px;font-weight:800;margin:0 auto 12px}
+.avatar-upload{display:inline-block;width:auto;margin:0;padding:10px 13px;font-size:12px}
+.profile-fields label{display:block;color:#bdb29a;font-size:12px;margin:12px 0 5px}
+.profile-fields input{margin:0}
+.profile-save{max-width:220px}
+.profile-hint{font-size:11px;color:#8e8778;line-height:1.5;margin-top:10px}
+@media(max-width:520px){.profile-editor{grid-template-columns:1fr}.avatar-column{margin-bottom:4px}.profile-save{max-width:none}}
+
 </style>
 </head>
 <body>
@@ -160,11 +171,28 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
    </section>
    <section id="tab-profile" style="display:none">
-    <div class="dash-heading"><div><h2>My profile</h2><p class="welcome">Your signed-in account details.</p></div></div>
-    <div class="panel"><h3>Account information</h3>
-     <div class="profile-line"><span class="stat-label">Email address</span><br><strong id="userEmail">—</strong></div>
-     <div class="profile-line"><span class="stat-label">Account type</span><br><strong>Customer</strong></div>
-     <div class="profile-line"><span class="stat-label">Portal status</span><br><strong>Signed in</strong></div>
+    <div class="dash-heading"><div><h2>My profile</h2><p class="welcome">Add and update your account details.</p></div></div>
+    <div class="panel">
+     <div class="profile-editor">
+      <div class="avatar-column">
+       <img id="avatarPreview" class="avatar-preview" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23211c12'/%3E%3Ctext x='60' y='76' font-size='48' text-anchor='middle' fill='%23f3d98e'%3E+%3C/text%3E%3C/svg%3E">
+       <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="previewAvatar(event)">
+       <button type="button" class="avatar-upload" onclick="document.getElementById('avatarFile').click()">Upload photo</button>
+       <div class="profile-hint">JPG, PNG or WEBP. Maximum 2 MB.</div>
+      </div>
+      <div class="profile-fields">
+       <label for="profileName">Full name</label>
+       <input id="profileName" type="text" maxlength="80" placeholder="Enter your full name" autocomplete="name">
+       <label for="profilePhone">Phone number</label>
+       <input id="profilePhone" type="tel" maxlength="10" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel">
+       <label for="profileTelegram">Telegram ID</label>
+       <input id="profileTelegram" type="text" maxlength="64" placeholder="@username (optional)">
+       <label>Email address</label>
+       <input id="userEmail" type="email" readonly>
+       <button id="saveProfileBtn" class="profile-save" type="button" onclick="saveProfile()">Save profile</button>
+       <div class="profile-hint">Only add contact details you are comfortable sharing. Your profile photo is stored in a private account folder.</div>
+      </div>
+     </div>
     </div>
    </section>
   </main>
@@ -178,6 +206,10 @@ const SUPABASE_KEY = "sb_publishable_OvUt0OiHsjqj2skDmRUvqw_EG_fl_8p";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isRegister = false;
+let activeUser = null;
+let currentAvatarPath = null;
+let selectedAvatarFile = null;
+let avatarPreviewUrl = null;
 
 let toastTimer;
 
@@ -304,11 +336,85 @@ async function saveNewPassword(){
 
 
 function showDashboard(user){
+ activeUser = user;
  document.getElementById("auth").style.display = "none";
  document.getElementById("resetBox").style.display = "none";
  document.getElementById("dashboard").style.display = "block";
- document.getElementById("userEmail").textContent = user?.email || "";
+ document.getElementById("userEmail").value = user?.email || "";
  openTab("overview",document.querySelector('[data-tab="overview"]'));
+ loadProfile();
+}
+
+async function loadProfile(){
+ if(!activeUser) return;
+ const {data,error} = await client.from("profiles").select("full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
+ if(error){ message("Profile could not be loaded: " + error.message,"error"); return; }
+ document.getElementById("profileName").value = data?.full_name || activeUser.user_metadata?.full_name || "";
+ document.getElementById("profilePhone").value = data?.mobile || "";
+ document.getElementById("profileTelegram").value = data?.telegram_id || "";
+ currentAvatarPath = data?.avatar_path || null;
+ if(currentAvatarPath){
+  const {data:photo,error:photoError} = await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
+  if(!photoError && photo?.signedUrl) document.getElementById("avatarPreview").src = photo.signedUrl;
+ }
+}
+
+function previewAvatar(event){
+ const file = event.target.files?.[0];
+ if(!file) return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  message("Choose a JPG, PNG or WEBP image.","error"); event.target.value = ""; return;
+ }
+ if(file.size > 2 * 1024 * 1024){
+  message("Photo must be 2 MB or smaller.","error"); event.target.value = ""; return;
+ }
+ selectedAvatarFile = file;
+ if(avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+ avatarPreviewUrl = URL.createObjectURL(file);
+ document.getElementById("avatarPreview").src = avatarPreviewUrl;
+}
+
+async function saveProfile(){
+ if(!activeUser){ message("Please log in again.","error"); return; }
+ const fullName = document.getElementById("profileName").value.trim();
+ const mobile = document.getElementById("profilePhone").value.trim();
+ const telegram = document.getElementById("profileTelegram").value.trim();
+ const btn = document.getElementById("saveProfileBtn");
+ if(!fullName){ message("Enter your full name.","error"); return; }
+ if(mobile && !/^[6-9][0-9]{9}$/.test(mobile)){ message("Enter a valid 10-digit Indian mobile number.","error"); return; }
+ if(telegram && !/^@?[A-Za-z0-9_]{5,32}$/.test(telegram)){ message("Enter a valid Telegram username.","error"); return; }
+ btn.disabled = true;
+ btn.textContent = "Saving...";
+ try{
+  if(selectedAvatarFile){
+   const ext = selectedAvatarFile.type === "image/png" ? "png" : selectedAvatarFile.type === "image/webp" ? "webp" : "jpg";
+   const path = activeUser.id + "/avatar." + ext;
+   const {error:uploadError} = await client.storage.from("avatars").upload(path,selectedAvatarFile,{upsert:true,contentType:selectedAvatarFile.type,cacheControl:"3600"});
+   if(uploadError) throw uploadError;
+   currentAvatarPath = path;
+  }
+  const {error} = await client.from("profiles").upsert({
+   id:activeUser.id,
+   full_name:fullName,
+   mobile:mobile || null,
+   telegram_id:telegram || null,
+   avatar_path:currentAvatarPath
+  },{onConflict:"id"});
+  if(error) throw error;
+  selectedAvatarFile = null;
+  document.getElementById("avatarFile").value = "";
+  if(avatarPreviewUrl){ URL.revokeObjectURL(avatarPreviewUrl); avatarPreviewUrl = null; }
+  if(currentAvatarPath){
+   const {data:photo} = await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
+   if(photo?.signedUrl) document.getElementById("avatarPreview").src = photo.signedUrl;
+  }
+  message("Profile saved successfully.","success");
+ }catch(error){
+  message(error.message || "Could not save profile. Please try again.","error");
+ }finally{
+  btn.disabled = false;
+  btn.textContent = "Save profile";
+ }
 }
 function openTab(name,button){
  ["overview","activity","profile"].forEach(tab=>{
