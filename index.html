@@ -2055,7 +2055,7 @@ function translateElement(root=document.body){
   const p=n.parentElement;if(!p||p.closest("script,style,textarea,input,select,option,[contenteditable=true]"))continue;
   if(!uiOriginalText.has(n))uiOriginalText.set(n,n.nodeValue);
   const raw=uiOriginalText.get(n),key=raw.trim(),v=document.documentElement.lang==="hi"?UI_TRANSLATIONS[key]:raw;
-  if(v!==undefined){const lead=n.nodeValue.match(/^\\s*/)?.[0]||"",tail=n.nodeValue.match(/\\s*$/)?.[0]||"";n.nodeValue=lead+v+tail;}
+  if(v!==undefined){const lead=raw.match(/^\\s*/)?.[0]||"",tail=raw.match(/\\s*$/)?.[0]||"",next=lead+v+tail;if(n.nodeValue!==next)n.nodeValue=next;}
  }
 }
 let languageObserver;
