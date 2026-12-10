@@ -716,16 +716,25 @@ function applyDemoBalance(){
 
 async function loadPromotionalCredit(){
  if(!activeUser) return;
- const {data,error}=await client.from("promotional_credits")
-  .select("transaction_id,description,amount_inr,status,withdrawable,created_at")
-  .eq("user_id",activeUser.id).maybeSingle();
- if(error){
+ const [{data:base,error:baseError},{data:bonuses,error:bonusError}]=await Promise.all([
+  client.from("promotional_credits")
+   .select("transaction_id,description,amount_inr,status,withdrawable,created_at")
+   .eq("user_id",activeUser.id).maybeSingle(),
+  client.from("promotional_credit_adjustments")
+   .select("transaction_id,description,amount_inr,status,withdrawable,reference_code,created_at")
+   .eq("user_id",activeUser.id).order("created_at",{ascending:false})
+ ]);
+ if(baseError || bonusError){
+  const error=baseError || bonusError;
   console.error("Promotional credit could not be loaded:",error.message);
   message("Promotional credit could not be loaded. Please refresh.","error");
   return;
  }
- const amount=data && data.withdrawable===false ? Number(data.amount_inr).toFixed(2) : "0.00";
- const formatted="₹"+amount;
+ const entries=[];
+ if(base && base.withdrawable===false) entries.push(base);
+ (bonuses || []).forEach(entry=>{if(entry.withdrawable===false) entries.push(entry);});
+ const total=entries.reduce((sum,entry)=>sum+Number(entry.amount_inr || 0),0);
+ const formatted="₹"+total.toFixed(2);
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
@@ -733,39 +742,49 @@ async function loadPromotionalCredit(){
  if(overviewAmount) overviewAmount.textContent=formatted;
  if(detailsAmount) detailsAmount.textContent=formatted;
  if(label) label.textContent="Account Balance";
- if(status) status.textContent=data ? "Promotional · Display only" : "No promotional credit";
+ if(status) status.textContent=entries.length ? "Promotional · Display only" : "No promotional credit";
  const list=document.getElementById("activityRecords");
  if(list){
   list.replaceChildren();
-  if(!data){
+  if(!entries.length){
    addTicketText(list,"p","status-note","No promotional bonus has been issued.");
   }else{
-   const row=addTicketText(list,"div","activity-row","");
-   addTicketText(row,"span","",data.description);
-   addTicketText(row,"strong","", "+"+formatted);
-   const type=addTicketText(list,"div","activity-row","");
-   addTicketText(type,"span","","Transaction Type");
-   addTicketText(type,"span","","Promotional");
-   const trx=addTicketText(list,"div","activity-row","");
-   addTicketText(trx,"span","","TRX ID");
-   addTicketText(trx,"span","",data.transaction_id);
-   const state=addTicketText(list,"div","activity-row","");
-   addTicketText(state,"span","","Status");
-   addTicketText(state,"span","",data.status);
+   entries.sort((a,b)=>new Date(b.created_at || 0)-new Date(a.created_at || 0));
+   entries.forEach(entry=>{
+    const row=addTicketText(list,"div","activity-row","");
+    addTicketText(row,"span","",entry.description || "Promotional Bonus");
+    addTicketText(row,"strong","","+₹"+Number(entry.amount_inr).toFixed(2));
+    const type=addTicketText(list,"div","activity-row","");
+    addTicketText(type,"span","","Transaction Type");
+    addTicketText(type,"span","","Promotional");
+    const trx=addTicketText(list,"div","activity-row","");
+    addTicketText(trx,"span","","TRX ID");
+    addTicketText(trx,"span","",entry.transaction_id);
+    if(entry.reference_code){
+     const ref=addTicketText(list,"div","activity-row","");
+     addTicketText(ref,"span","","Bonus Reference");
+     addTicketText(ref,"span","",entry.reference_code);
+    }
+    const state=addTicketText(list,"div","activity-row","");
+    addTicketText(state,"span","","Status");
+    addTicketText(state,"span","",entry.status);
+   });
    addTicketText(list,"p","status-note","Promotional display credit only. Not withdrawable and not cash.");
   }
  }
  const homeList=document.getElementById("homeTransactions");
  if(homeList){
   homeList.replaceChildren();
-  if(!data){
+  if(!entries.length){
    addTicketText(homeList,"p","status-note","No promotional bonus has been issued.");
   }else{
-   const homeRow=addTicketText(homeList,"div","home-transaction-row","");
-   const info=addTicketText(homeRow,"div","");
-   addTicketText(info,"div","home-transaction-title",data.description);
-   addTicketText(info,"div","home-transaction-meta","TRX: "+data.transaction_id);
-   addTicketText(homeRow,"div","home-transaction-amount","+"+formatted);
+   entries.slice(0,5).forEach(entry=>{
+    const homeRow=addTicketText(homeList,"div","home-transaction-row","");
+    const info=addTicketText(homeRow,"div","");
+    addTicketText(info,"div","home-transaction-title",entry.description || "Promotional Bonus");
+    addTicketText(info,"div","home-transaction-meta","TRX: "+entry.transaction_id);
+    addTicketText(homeRow,"div","home-transaction-amount","+₹"+Number(entry.amount_inr).toFixed(2));
+   });
   }
  }
 }
