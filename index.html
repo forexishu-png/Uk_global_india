@@ -651,6 +651,126 @@ body::after{
  z-index:99999!important;
 }
 body:has(#dashboard[style*="display: block"]) #bottomDock{display:grid!important}
+
+/* Premium light theme: warm ivory, champagne gold and crisp slate contrast. */
+html,body{transition:background-color .28s ease,color .28s ease}
+body.light-mode{
+ color-scheme:light;
+ --uk-bg:#f3f1eb;--uk-panel:#fffdf8;--uk-line:rgba(153,119,55,.24);
+ --uk-muted:#667085;--uk-gold:#9a7028;--uk-gold-soft:#b58a42;
+ background:radial-gradient(ellipse at 50% -12%,#fff9e9 0%,#f2eee3 48%,#e9edf2 100%)!important;
+ color:#202938!important;
+}
+body.light-mode #dashboard.card{
+ background:linear-gradient(155deg,#fffefa 0%,#f7f5ee 58%,#eef1f4 100%)!important;
+ color:#202938!important;border:1px solid #d8c69e!important;
+ box-shadow:0 22px 65px rgba(39,45,56,.13),0 0 30px rgba(181,138,66,.10)!important;
+}
+body.light-mode #auth.card,body.light-mode #resetBox.card{
+ background:linear-gradient(155deg,#fffefa,#f5f1e7 72%,#edf0f4)!important;
+ color:#202938!important;border:1px solid #d9c79f!important;
+ box-shadow:0 24px 65px rgba(39,45,56,.15),0 0 28px rgba(181,138,66,.12)!important;
+}
+body.light-mode .dash-top{
+ background:linear-gradient(100deg,#fff9e9,#f4eddb 58%,#edf0f3)!important;
+ border-bottom:1px solid #dfd2b7!important;
+}
+body.light-mode .dash-top .sub,body.light-mode .welcome,
+body.light-mode .dash-foot,body.light-mode .notification-date{color:#687386!important}
+body.light-mode .brand-mini,body.light-mode .dash-heading h2,
+body.light-mode .panel h3,body.light-mode .transactions-heading h3{color:#76551f!important}
+body.light-mode .panel,body.light-mode .stat-card,
+body.light-mode .transactions-preview,body.light-mode .quick-links,
+body.light-mode .selling-control,body.light-mode .admin-ticket,
+body.light-mode .notification-card{
+ color:#263244!important;
+ background:linear-gradient(145deg,#fffefa,#f5f3ec)!important;
+ border:1px solid #ded6c4!important;
+ box-shadow:0 8px 24px rgba(38,50,68,.07),inset 0 1px 0 #fff!important;
+}
+body.light-mode .balance-card{
+ background:radial-gradient(ellipse at 92% 8%,#f5e3b7 0%,#fff8e7 40%,#f2ead8 100%)!important;
+ border:1px solid #d4b978!important;
+ box-shadow:0 14px 34px rgba(80,62,29,.12),inset 0 1px 0 #fff!important;
+}
+body.light-mode .balance-label,body.light-mode .balance-amount,
+body.light-mode .promo-note{color:#624719!important;text-shadow:none!important}
+body.light-mode .quick-link-btn{color:#4b3a1c!important}
+body.light-mode .quick-link-copy strong{color:#6f501e!important}
+body.light-mode .quick-link-copy small{color:#77705f!important}
+body.light-mode .quick-link-divider{background:#d8c9a9!important}
+body.light-mode .account-identity,body.light-mode .account-menu,
+body.light-mode .menu-trigger{
+ background:linear-gradient(145deg,#fffdf7,#f1eadb)!important;
+ color:#293548!important;border-color:#d7c49b!important;
+ box-shadow:0 8px 22px rgba(39,45,56,.09)!important;
+}
+body.light-mode .account-username,body.light-mode .account-uid,
+body.light-mode .account-username strong,body.light-mode .account-uid strong,
+body.light-mode .menu-email strong{color:#60491f!important}
+body.light-mode .account-menu .menu-item{color:#344054!important}
+body.light-mode .account-menu .menu-item:hover{background:#f1eadb!important;border-color:#d9c69d!important}
+body.light-mode input,body.light-mode textarea,body.light-mode select{
+ background:#fffefa!important;color:#202938!important;border:1px solid #d4d9e1!important;
+ box-shadow:inset 0 1px 2px rgba(30,41,59,.04)!important;
+}
+body.light-mode input::placeholder,body.light-mode textarea::placeholder{color:#8a93a2!important}
+body.light-mode input:focus,body.light-mode textarea:focus,body.light-mode select:focus{
+ border-color:#b58a42!important;box-shadow:0 0 0 3px rgba(181,138,66,.16)!important;
+}
+body.light-mode .dash-nav{background:#f3f0e8!important;border-color:#ded6c4!important}
+body.light-mode .dash-nav button{color:#536075!important}
+body.light-mode .dash-nav button.active,body.light-mode .dash-nav button:hover{
+ background:#eee4ce!important;color:#70501d!important;border-color:#d5bd8a!important;
+}
+body.light-mode #bottomDock{
+ background:rgba(255,253,247,.94)!important;border-color:#d6c49c!important;
+ box-shadow:0 12px 34px rgba(37,45,58,.18),0 0 18px rgba(181,138,66,.12)!important;
+}
+body.light-mode #bottomDock button{color:#70798a!important}
+body.light-mode #bottomDock button.active{
+ color:#684b1b!important;background:linear-gradient(145deg,#f5e9ca,#eadbb8)!important;
+ border-color:#d1b477!important;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(102,77,32,.12)!important;
+}
+body.light-mode .customer-support-card{background:linear-gradient(110deg,#fff8e8,#f1eadb)!important;color:#5b451e!important;border-color:#d6c49c!important}
+body.light-mode .support-card-icon{background:linear-gradient(145deg,#ead7aa,#d8c08d)!important;color:#5c451b!important}
+body.light-mode .page-back-btn,body.light-mode .auth-control{
+ background:linear-gradient(145deg,#fffdf7,#f0e8d7)!important;color:#674b1c!important;border-color:#d7c49b!important;
+}
+body.light-mode .status-note,body.light-mode .admin-ticket-title,
+body.light-mode .notification-title,body.light-mode .notification-detail,
+body.light-mode .notification-note{color:#354258!important}
+body.light-mode .home-transaction-title{color:#344054!important}
+body.light-mode .home-transaction-meta{color:#778194!important}
+body.light-mode .quick-card{background:linear-gradient(145deg,#fffefa,#f3f0e8)!important;color:#293548!important;border-color:#ded6c4!important}
+body.light-mode .auth-eyebrow,body.light-mode .auth-trust-chip{color:#74551f!important}
+body.light-mode .auth-trust-chip{background:#f4eddd!important;border-color:#ded0b1!important}
+body.light-mode .pin-warning{color:#667085!important}
+
+/* Consistent tactile feedback for every button and clickable navigation item. */
+button,.bottom-dock button,.menu-item,.quick-link-btn{
+ -webkit-tap-highlight-color:transparent;
+ transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,
+ background-color .22s ease,border-color .22s ease,color .22s ease,filter .22s ease!important;
+}
+button{position:relative;isolation:isolate;overflow:hidden}
+button::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.38) 0%,rgba(255,255,255,0) 58%);
+ opacity:0;transform:scale(.35);transition:opacity .28s ease,transform .35s ease;
+}
+button:active{transform:scale(.965)!important;filter:brightness(1.08)}
+button:active::after{opacity:.7;transform:scale(1.7);transition:opacity .05s,transform .35s}
+button:focus-visible{outline:2px solid #d9b45b;outline-offset:3px}
+.bottom-dock button:active{transform:scale(.92)!important}
+@media(hover:hover){
+ button:hover{filter:brightness(1.045)}
+ .bottom-dock button:hover{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -1908,8 +2028,13 @@ async function archiveAnnouncement(id){
 
 
 function toggleTheme(){
- document.body.classList.toggle("light-mode");
- localStorage.setItem("ukpg_theme",document.body.classList.contains("light-mode")?"light":"dark");
+ const light=document.body.classList.toggle("light-mode");
+ localStorage.setItem("ukpg_theme",light?"light":"dark");
+ document.querySelectorAll('[onclick="toggleTheme()"]').forEach(el=>{
+  el.setAttribute("aria-pressed",String(light));
+  if(el.classList.contains("menu-item")) el.textContent=light?"☀️ Appearance: Light mode":"🌙 Appearance: Dark mode";
+  else if(el.textContent.trim()==="Switch appearance"||el.textContent.trim()==="Switch to Light Mode"||el.textContent.trim()==="Switch to Dark Mode") el.textContent=light?"Switch to Dark Mode":"Switch to Light Mode";
+ });
 }
 function toggleLanguage(){
  const hi=document.documentElement.lang!=="hi";
