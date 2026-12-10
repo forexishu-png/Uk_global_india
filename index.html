@@ -50,7 +50,7 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .dash-main{padding:28px}
 .dash-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .dash-heading h2{margin:0;color:#f4dfaa;font-size:24px}
-.preview-pill{font-size:11px;letter-spacing:1px;color:#f5d98e;border:1px solid #80652f;border-radius:30px;padding:7px 11px;background:#2b2212}
+.account-pill{font-size:11px;letter-spacing:1px;color:#f5d98e;border:1px solid #80652f;border-radius:30px;padding:7px 11px;background:#2b2212}
 .welcome{color:#a9a08e;margin:7px 0 0}
 .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .stat-card,.panel{background:linear-gradient(145deg,#1b1a17,#111);border:1px solid #393123;border-radius:14px;padding:18px}
@@ -65,7 +65,7 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .panel h3{margin:0 0 14px;color:#e9d39c}
 .activity-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #302b21;font-size:13px}
 .activity-row span:last-child{color:#b9ad91;text-align:right}
-.status-preview{color:#e6c46e;font-size:11px}
+.status-note{color:#e6c46e;font-size:11px}
 .profile-line{padding:14px 0;border-bottom:1px solid #302b21;color:#c9c0ad;overflow-wrap:anywhere}
 .logout-btn{width:auto;min-width:110px;margin:0;padding:10px 16px}
 .dash-foot{padding:15px 24px;color:#8e8778;border-top:1px solid #332b1c;font-size:11px;text-align:center}
@@ -134,36 +134,36 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
   </nav>
   <main class="dash-main">
    <section id="tab-overview">
-    <div class="dash-heading"><div><h2>Welcome back!</h2><p class="welcome">Here is your account overview.</p></div><span class="preview-pill">Preview MODE</span></div>
+    <div class="dash-heading"><div><h2>Welcome back!</h2><p class="welcome">Here is your account overview.</p></div></div>
     <div class="stats-grid">
-     <div class="stat-card"><div class="stat-label">Preview wallet balance</div><div class="stat-value">₹0.00</div><div class="stat-note">Sample display only</div></div>
-     <div class="stat-card"><div class="stat-label">Preview activity</div><div class="stat-value">02</div><div class="stat-note">Illustrative records</div></div>
+     <div class="stat-card"><div class="stat-label">Wallet balance</div><div class="stat-value">₹0.00</div><div class="stat-note">Current balance</div></div>
+     <div class="stat-card"><div class="stat-label">Total activity</div><div class="stat-value">02</div><div class="stat-note">Account records</div></div>
      <div class="stat-card"><div class="stat-label">Account status</div><div class="stat-value" style="font-size:20px">Active</div><div class="stat-note">Signed in successfully</div></div>
     </div>
     <div class="quick-grid">
-     <div class="quick-card"><strong>Deposit records</strong><p>Review sample deposit entries in the activity section.</p></div>
-     <div class="quick-card"><strong>Withdrawal records</strong><p>View illustrative withdrawal history. No payout is available.</p></div>
+     <div class="quick-card"><strong>Deposit records</strong><p>Deposit history will appear here when available.</p></div>
+     <div class="quick-card"><strong>Withdrawal records</strong><p>Withdrawal history will appear here when available.</p></div>
      <div class="quick-card"><strong>Order history</strong><p>Preview-only order examples; no buy or sell orders can be placed.</p></div>
     </div>
     <div class="panel"><h3>Recent activity</h3>
-     <div class="activity-row"><span>Account created</span><span class="status-preview">Preview record</span></div>
-     <div class="activity-row"><span>Welcome to UK Payments Global</span><span class="status-preview">Information</span></div>
+     <div class="activity-row"><span>Account created</span><span class="status-note">—</span></div>
+     <div class="activity-row"><span>Welcome to UK Payments Global</span><span class="status-note">Information</span></div>
     </div>
    </section>
    <section id="tab-activity" style="display:none">
-    <div class="dash-heading"><div><h2>Activity history</h2><p class="welcome">Illustrative entries for layout preview.</p></div><span class="preview-pill">SAMPLE DATA</span></div>
+    <div class="dash-heading"><div><h2>Activity history</h2><p class="welcome">Your account activity.</p></div></div>
     <div class="panel"><h3>Recent records</h3>
      <div class="activity-row"><span>Account registration</span><span>Completed · Preview</span></div>
-     <div class="activity-row"><span>Deposit record</span><span>₹0.00 · Sample</span></div>
-     <div class="activity-row"><span>Withdrawal record</span><span>₹0.00 · Sample</span></div>
+     <div class="activity-row"><span>Deposit record</span><span>₹0.00</span></div>
+     <div class="activity-row"><span>Withdrawal record</span><span>₹0.00</span></div>
      <div class="activity-row"><span>Buy / Sell order</span><span>Not placed · Preview</span></div>
     </div>
    </section>
    <section id="tab-profile" style="display:none">
-    <div class="dash-heading"><div><h2>My profile</h2><p class="welcome">Your signed-in account details.</p></div><span class="preview-pill">ACCOUNT</span></div>
+    <div class="dash-heading"><div><h2>My profile</h2><p class="welcome">Your signed-in account details.</p></div></div>
     <div class="panel"><h3>Account information</h3>
      <div class="profile-line"><span class="stat-label">Email address</span><br><strong id="userEmail">—</strong></div>
-     <div class="profile-line"><span class="stat-label">Account type</span><br><strong>Preview customer</strong></div>
+     <div class="profile-line"><span class="stat-label">Account type</span><br><strong>Customer</strong></div>
      <div class="profile-line"><span class="stat-label">Portal status</span><br><strong>Signed in</strong></div>
     </div>
    </section>
