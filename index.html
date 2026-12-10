@@ -485,6 +485,27 @@ button:active{transform:scale(.985)}
 @media(max-width:380px){.account-identity{padding:7px}.account-username,.account-uid{font-size:10px}.dash-brand{gap:7px}.dash-brand img{width:40px}.brand-mini{font-size:10px}.quick-link-copy strong{font-size:12px}.quick-link-icon{width:28px;height:28px;flex-basis:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* Selling availability switch */
+.selling-control{max-width:660px;margin:0 auto 20px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #514126;border-radius:16px;background:linear-gradient(120deg,#1d1a14,#10100e);box-shadow:0 12px 28px #0007,inset 0 1px 0 #ffffff08}
+.selling-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.selling-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.35px;color:#a99570}
+.selling-copy strong{font-size:16px;color:#f1dfb9;letter-spacing:.1px}
+.selling-copy small{font-size:11px;color:#a99d86;line-height:1.4}
+.selling-switch{width:auto;min-width:104px;margin:0;padding:7px 10px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #2c985f;border-radius:999px;background:linear-gradient(145deg,#123b28,#0c241a);color:#69e5a1;box-shadow:inset 0 1px 0 #ffffff12,0 5px 15px #0006}
+.selling-switch-track{width:34px;height:19px;flex:0 0 34px;position:relative;border-radius:99px;background:#1b8751;box-shadow:inset 0 1px 3px #0008}
+.selling-switch-knob{position:absolute;top:2px;left:17px;width:15px;height:15px;border-radius:50%;background:#eafff2;box-shadow:0 1px 5px #0008;transition:left .2s ease}
+.selling-switch-text{font-size:11px;font-weight:900;letter-spacing:.7px}
+.selling-switch.is-off{border-color:#a6474d;background:linear-gradient(145deg,#481c20,#2a1114);color:#ff8b91}
+.selling-switch.is-off .selling-switch-track{background:#9f3038}
+.selling-switch.is-off .selling-switch-knob{left:2px}
+.selling-switch:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.selling-switch:active{transform:scale(.97)}
+/* Keep Details button clearly visible against the balance card */
+.balance-card .balance-details{position:relative;z-index:3;min-width:112px;padding:9px 19px;margin:0 0 0 auto;border:1px solid #80602d!important;border-radius:9px!important;background:linear-gradient(145deg,#2b2418,#17140f)!important;color:#f1d28b!important;box-shadow:0 3px 0 #080706,0 7px 15px #0008,inset 0 1px 0 #ffffff12!important;text-shadow:0 1px 5px #0008}
+.balance-card .balance-details:hover{background:linear-gradient(145deg,#3a2e1b,#211a10)!important;border-color:#c49a4e!important;filter:brightness(1.12)}
+@media(max-width:600px){.selling-control{padding:13px 14px;margin-bottom:16px;border-radius:14px}.selling-copy strong{font-size:15px}.selling-switch{min-width:92px;padding:7px 8px}}
+
 </style>
 </head>
 <body>
@@ -616,6 +637,17 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <span class="quick-link-icon task-icon">💰</span><span class="quick-link-copy"><strong>TASK</strong><small>Rewards</small></span>
      </button>
     </div>
+    <section class="selling-control" aria-label="Selling availability">
+     <div class="selling-copy">
+      <span class="selling-eyebrow">ACCOUNT PREFERENCE</span>
+      <strong id="sellingStateLabel">Selling on</strong>
+      <small id="sellingStateHint">Selling is enabled for this account.</small>
+     </div>
+     <button id="sellingToggle" class="selling-switch is-on" type="button" role="switch" aria-checked="true" onclick="toggleSellingState()">
+      <span class="selling-switch-track"><span class="selling-switch-knob"></span></span>
+      <span class="selling-switch-text" id="sellingSwitchText">ON</span>
+     </button>
+    </section>
     <div class="transactions-preview">
      <div class="transactions-heading"><h3>Transaction</h3><button type="button" class="see-all-link" onclick="openTab('activity',null)">See all</button></div>
      <div id="homeTransactions" class="transactions-empty">Loading transactions...</div>
@@ -836,6 +868,7 @@ let appPinForCurrentSession = null;
 let toastTimer;
 
 document.addEventListener("DOMContentLoaded",()=>{
+ renderSellingState();
  const savedLogin = localStorage.getItem("ukpg_saved_login") || localStorage.getItem("ukpg_saved_email");
  if(savedLogin){
   document.getElementById("email").value = savedLogin;
@@ -1565,6 +1598,32 @@ function openTab(name,button){
 }
 function openBalanceDetails(){
  openTab("balance-details",null);
+}
+
+const SELLING_PREF_KEY = "ukpg_selling_enabled";
+function getSellingEnabled(){
+ return localStorage.getItem(SELLING_PREF_KEY) !== "false";
+}
+function renderSellingState(){
+ const enabled=getSellingEnabled();
+ const toggle=document.getElementById("sellingToggle");
+ const label=document.getElementById("sellingStateLabel");
+ const hint=document.getElementById("sellingStateHint");
+ const switchText=document.getElementById("sellingSwitchText");
+ if(!toggle) return;
+ toggle.classList.toggle("is-on",enabled);
+ toggle.classList.toggle("is-off",!enabled);
+ toggle.setAttribute("aria-checked",String(enabled));
+ toggle.setAttribute("aria-label",enabled ? "Turn selling off" : "Turn selling on");
+ if(label) label.textContent=enabled ? "Selling on" : "Selling off";
+ if(hint) hint.textContent=enabled ? "Selling is enabled for this account." : "Selling is paused until you turn it on again.";
+ if(switchText) switchText.textContent=enabled ? "ON" : "OFF";
+}
+function toggleSellingState(){
+ const next=!getSellingEnabled();
+ localStorage.setItem(SELLING_PREF_KEY,String(next));
+ renderSellingState();
+ message(next ? "Selling turned on." : "Selling turned off. It will stay off until you turn it on again.", "success");
 }
 
 
