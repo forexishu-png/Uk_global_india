@@ -67,7 +67,19 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .activity-row span:last-child{color:#b9ad91;text-align:right}
 .status-note{color:#e6c46e;font-size:11px}
 .profile-line{padding:14px 0;border-bottom:1px solid #302b21;color:#c9c0ad;overflow-wrap:anywhere}
-.logout-btn{width:auto;min-width:110px;margin:0;padding:10px 16px}
+.logout-btn{width:100%;margin:10px 0 0;padding:12px 14px}
+.account-menu-wrap{position:relative;display:flex;align-items:center;gap:10px}
+.account-email-small{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9a08e;font-size:11px}
+.menu-trigger{width:42px;height:42px;margin:0;padding:0;border-radius:12px;background:#211c12;color:#f3d98e;border:1px solid #705a30;box-shadow:none;font-size:23px;line-height:1}
+.menu-trigger:hover{transform:none;box-shadow:0 0 16px #d9b45b33}
+.account-menu{display:none;position:absolute;right:0;top:52px;z-index:1000;width:235px;padding:10px;background:#171511;border:1px solid #705a30;border-radius:14px;box-shadow:0 16px 40px #000b}
+.account-menu.open{display:block}
+.menu-email{padding:9px 10px 12px;border-bottom:1px solid #3a3020;margin-bottom:7px;overflow-wrap:anywhere}
+.menu-email small{display:block;color:#8f8778;font-size:10px;margin-bottom:4px}
+.menu-email strong{font-size:12px;color:#f1d58e;font-weight:600}
+.account-menu .menu-item{display:block;width:100%;margin:3px 0;padding:11px 10px;text-align:left;background:transparent;color:#d7c9a6;border:1px solid transparent;box-shadow:none;font-size:13px;font-weight:600}
+.account-menu .menu-item:hover{background:#2a2316;border-color:#5e4b29;transform:none;box-shadow:none}
+.account-menu .menu-logout{margin-top:9px;padding-top:12px;border-top:1px solid #3a3020;color:#ffb2a9}
 .dash-foot{padding:15px 24px;color:#8e8778;border-top:1px solid #332b1c;font-size:11px;text-align:center}
 @media(max-width:720px){
  body:has(#dashboard[style*="block"]){padding:8px}
@@ -135,7 +147,17 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 <div class="card" id="dashboard">
  <header class="dash-top">
   <div><div class="brand-mini">UK PAYMENTS GLOBAL</div><p class="sub">Customer workspace</p></div>
-  <button class="logout-btn" onclick="logout()">Logout</button>
+  <div class="account-menu-wrap">
+   <span class="account-email-small" id="headerUserEmail"></span>
+   <button class="menu-trigger" id="accountMenuTrigger" type="button" aria-label="Open account menu" aria-expanded="false" onclick="toggleAccountMenu()">⋮</button>
+   <div class="account-menu" id="accountMenu">
+    <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
+    <button class="menu-item" type="button" onclick="openSupport()">Customer support</button>
+    <button class="menu-item" type="button" onclick="menuOpenTab('profile')">Profile</button>
+    <button class="menu-item" type="button" onclick="menuOpenTab('signup')">Signup history</button>
+    <button class="menu-item menu-logout" type="button" onclick="logout()">↪ &nbsp; Logout</button>
+   </div>
+  </div>
  </header>
  <div class="dash-layout">
   <nav class="dash-nav" aria-label="Dashboard navigation">
@@ -193,6 +215,15 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div class="profile-hint">Only add contact details you are comfortable sharing. Your profile photo is stored in a private account folder.</div>
       </div>
      </div>
+    </div>
+   </section>
+   <section id="tab-signup" style="display:none">
+    <div class="dash-heading"><div><h2>Signup history</h2><p class="welcome">Your account registration information.</p></div></div>
+    <div class="panel">
+     <h3>Account registration</h3>
+     <div class="activity-row"><span>Registered email</span><span id="signupEmail">—</span></div>
+     <div class="activity-row"><span>Registration date</span><span id="signupDate">—</span></div>
+     <div class="activity-row"><span>Account status</span><span>Active</span></div>
     </div>
    </section>
   </main>
@@ -341,6 +372,12 @@ function showDashboard(user){
  document.getElementById("resetBox").style.display = "none";
  document.getElementById("dashboard").style.display = "block";
  document.getElementById("userEmail").value = user?.email || "";
+ document.getElementById("headerUserEmail").textContent = user?.email || "";
+ document.getElementById("menuUserEmail").textContent = user?.email || "—";
+ document.getElementById("signupEmail").textContent = user?.email || "—";
+ const createdAt = user?.created_at ? new Date(user.created_at) : null;
+ document.getElementById("signupDate").textContent = createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt.toLocaleString() : "Not available";
+ closeAccountMenu();
  openTab("overview",document.querySelector('[data-tab="overview"]'));
  loadProfile();
 }
@@ -416,8 +453,33 @@ async function saveProfile(){
   btn.textContent = "Save profile";
  }
 }
+function toggleAccountMenu(){
+ const menu = document.getElementById("accountMenu");
+ const trigger = document.getElementById("accountMenuTrigger");
+ const opening = !menu.classList.contains("open");
+ menu.classList.toggle("open",opening);
+ trigger.setAttribute("aria-expanded",String(opening));
+}
+function closeAccountMenu(){
+ const menu = document.getElementById("accountMenu");
+ const trigger = document.getElementById("accountMenuTrigger");
+ if(menu) menu.classList.remove("open");
+ if(trigger) trigger.setAttribute("aria-expanded","false");
+}
+function menuOpenTab(name){
+ closeAccountMenu();
+ openTab(name,null);
+}
+function openSupport(){
+ closeAccountMenu();
+ message("Customer support contact is not set up yet. Send the support email or Telegram username you want displayed.","info");
+}
+document.addEventListener("click",event=>{
+ const wrap = document.querySelector(".account-menu-wrap");
+ if(wrap && !wrap.contains(event.target)) closeAccountMenu();
+});
 function openTab(name,button){
- ["overview","activity","profile"].forEach(tab=>{
+ ["overview","activity","profile","signup"].forEach(tab=>{
   document.getElementById("tab-"+tab).style.display = tab === name ? "block" : "none";
  });
  document.querySelectorAll(".dash-nav button").forEach(item=>item.classList.remove("active"));
