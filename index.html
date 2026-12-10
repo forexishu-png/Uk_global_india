@@ -394,25 +394,35 @@ async function ensureAccountUid(existingUid){
   document.getElementById("headerUid").textContent = existingUid;
   return;
  }
- for(let attempt=0;attempt<10;attempt++){
-  const candidate = generateSixDigitUid();
-  let result;
-  if(currentAccountUid === null){
-   result = await client.from("profiles").upsert({id:activeUser.id,uid:candidate},{onConflict:"id",ignoreDuplicates:true}).select("uid").maybeSingle();
-  }
-  if(result?.error && result.error.code !== "23505") throw result.error;
-  const {data,error} = await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
-  if(error) throw error;
-  if(data?.uid){
-   currentAccountUid = data.uid;
-   document.getElementById("headerUid").textContent = data.uid;
+ for(let attempt=0;attempt<20;attempt++){
+  const {data:current,error:readError} = await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
+  if(readError) throw readError;
+  if(current?.uid){
+   currentAccountUid = current.uid;
+   document.getElementById("headerUid").textContent = current.uid;
    return;
   }
-  if(result?.error?.code === "23505") continue;
+
+  const candidate = generateSixDigitUid();
+  let result;
+  if(current){
+   result = await client.from("profiles").update({uid:candidate}).eq("id",activeUser.id).is("uid",null).select("uid").maybeSingle();
+  }else{
+   result = await client.from("profiles").insert({id:activeUser.id,uid:candidate}).select("uid").maybeSingle();
+  }
+
+  if(result.error){
+   if(result.error.code === "23505") continue;
+   throw result.error;
+  }
+  if(result.data?.uid){
+   currentAccountUid = result.data.uid;
+   document.getElementById("headerUid").textContent = result.data.uid;
+   return;
+  }
  }
  throw new Error("Could not assign a unique UID. Please reload and try again.");
 }
-
 async function copyAccountUid(){
  if(!currentAccountUid){ message("UID is still loading. Please wait.","info"); return; }
  try{
