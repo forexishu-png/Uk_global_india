@@ -244,6 +244,15 @@ textarea{resize:vertical;line-height:1.5}
 #securityNotice .security-skip{margin:7px 0 0;padding:7px;background:transparent;border:0;box-shadow:none;color:#b9ad91;font-size:11px;text-decoration:underline}
 #securityNotice .security-skip:hover{transform:none;box-shadow:none;color:#f3d58d}
 @media(max-width:420px){#securityNotice .security-card{padding:20px}}
+/* Timed account notice */
+#timedAccountNotice{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:18px;background:#000d;backdrop-filter:blur(8px)}
+#timedAccountNotice.open{display:flex}
+.timed-notice-card{width:min(100%,430px);padding:27px 23px;text-align:center;border:1px solid #b18a42;border-radius:18px;background:linear-gradient(145deg,#211d15,#111);box-shadow:0 22px 70px #000c,0 0 28px #d9b45b25;color:#eee5d0}
+.timed-notice-icon{font-size:36px;margin-bottom:12px}
+.timed-notice-card h2{margin:0 0 12px;color:#f3d58d;font-size:22px}
+.timed-notice-card p{margin:0 0 22px;color:#c9bea7;font-size:13px;line-height:1.65}
+.timed-countdown{padding:16px 8px;border:1px solid #80652f;border-radius:12px;background:#17130c;color:#ffe3a0;font-size:clamp(21px,6vw,29px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.timed-notice-caption{margin-top:10px;color:#b9ad91;font-size:10px;font-weight:700;letter-spacing:2px}
 </style>
 </head>
 <body>
@@ -262,6 +271,16 @@ textarea{resize:vertical;line-height:1.5}
   <div class="security-highlight">Your OTPs, passwords and PINs are private. Do not share them with anyone — even if they claim to be customer support.</div>
   <button type="button" onclick="dismissSecurityNotice()">I Understand</button>
   <button type="button" class="security-skip" onclick="snoozeSecurityNotice()">Don't show today</button>
+ </div>
+</div>
+
+<div id="timedAccountNotice" role="dialog" aria-modal="true" aria-labelledby="timedNoticeTitle">
+ <div class="timed-notice-card">
+  <div class="timed-notice-icon">⏳</div>
+  <h2 id="timedNoticeTitle">Temporary Account Notice</h2>
+  <p>Your account has a temporary notice. You can continue using your account. This notice will close automatically when the timer ends.</p>
+  <div class="timed-countdown" id="timedNoticeCountdown">00d : 00h : 06m : 00s</div>
+  <div class="timed-notice-caption">TIME REMAINING</div>
  </div>
 </div>
 
@@ -577,6 +596,40 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
 });
 
+let timedNoticeInterval = null;
+async function checkTimedAccountNotice(user){
+ if(!user?.id) return;
+ const {data,error}=await client.from("account_suspension_notices")
+  .select("suspended_until,reason,created_at")
+  .eq("user_id",user.id)
+  .order("created_at",{ascending:false})
+  .limit(1)
+  .maybeSingle();
+ if(error){console.warn("Timed account notice could not be checked:",error.message);showSecurityNotice();return;}
+ const until=data?.suspended_until ? new Date(data.suspended_until).getTime() : 0;
+ if(!until || until<=Date.now()){showSecurityNotice();return;}
+ const modal=document.getElementById("timedAccountNotice");
+ const counter=document.getElementById("timedNoticeCountdown");
+ modal.classList.add("open");
+ const update=()=>{
+  const remaining=Math.max(0,until-Date.now());
+  const totalSeconds=Math.ceil(remaining/1000);
+  const days=Math.floor(totalSeconds/86400);
+  const hours=Math.floor((totalSeconds%86400)/3600);
+  const minutes=Math.floor((totalSeconds%3600)/60);
+  const seconds=totalSeconds%60;
+  counter.textContent=String(days).padStart(2,"0")+"d : "+String(hours).padStart(2,"0")+"h : "+String(minutes).padStart(2,"0")+"m : "+String(seconds).padStart(2,"0")+"s";
+  if(remaining<=0){
+   clearInterval(timedNoticeInterval);
+   timedNoticeInterval=null;
+   modal.classList.remove("open");
+  }
+ };
+ if(timedNoticeInterval) clearInterval(timedNoticeInterval);
+ update();
+ timedNoticeInterval=setInterval(update,1000);
+}
+
 function showSecurityNotice(){
  const snoozedUntil = Number(localStorage.getItem("ukpg_security_notice_snoozed_until") || 0);
  if(Date.now() < snoozedUntil) return;
@@ -737,7 +790,6 @@ async function submitAuth(){
    result = await client.auth.signInWithPassword({email,password});
    if(result.error) throw result.error;
    showDashboard(result.data.user);
-   showSecurityNotice();
    await recordLogin(result.data.user);
    message("Login successful!","success");
   }
@@ -902,6 +954,7 @@ function showDashboard(user){
  loadPromotionalCredit();
  loadProfile();
  checkAdminAccess();
+ checkTimedAccountNotice(user);
 }
 
 function detectLoginDevice(){
