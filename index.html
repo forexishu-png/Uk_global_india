@@ -3,117 +3,200 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UK Payments Global</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
-.card{width:100%;max-width:420px;background:#151515;border:1px solid #35302a;border-radius:18px;padding:28px}
-h1{color:#d9b45b;text-align:center;font-size:27px}
-.sub{text-align:center;color:#aaa;margin-bottom:25px}
-input{width:100%;padding:14px;margin:8px 0;background:#222;border:1px solid #444;border-radius:9px;color:white;font-size:15px}
-button{width:100%;padding:14px;margin-top:12px;background:#d9b45b;border:0;border-radius:9px;font-weight:bold;font-size:16px;cursor:pointer}
-.switch{text-align:center;color:#ccc;margin-top:20px;font-size:14px}
-.switch a{color:#e5c36c;cursor:pointer}
-#message{color:#e5c36c;text-align:center;font-size:14px;margin-top:14px}
-#dashboard{display:none}
-.small{color:#999;font-size:12px;text-align:center;margin-top:20px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:#090909;color:#fff;font-family:Arial,sans-serif}
+.card{width:100%;max-width:420px;background:#151515;border:1px solid #393329;border-radius:18px;padding:26px}
+h1{text-align:center;color:#d9b45b;font-size:25px}
+.sub{text-align:center;color:#aaa;margin-bottom:24px}
+input{width:100%;padding:14px;margin:8px 0;background:#222;border:1px solid #444;border-radius:9px;color:#fff;font-size:15px}
+button{width:100%;padding:14px;margin-top:12px;background:#d9b45b;border:0;border-radius:9px;font-weight:bold;font-size:15px;cursor:pointer}
+a{color:#e5c36c;cursor:pointer}
+.switch{text-align:center;color:#ccc;margin-top:18px;font-size:14px}
+#message{color:#e5c36c;text-align:center;font-size:14px;overflow-wrap:anywhere}
+#dashboard,#resetBox{display:none}
+.small{color:#999;font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
+
 <div class="card" id="auth">
-  <h1>UK PAYMENTS GLOBAL</h1>
-  <p class="sub">Secure Customer Portal</p>
+<h1>UK PAYMENTS GLOBAL</h1>
+<p class="sub">Secure Customer Portal</p>
 
-  <div id="registerFields" style="display:none">
-    <input id="name" placeholder="Full name">
-  </div>
+<div id="registerFields" style="display:none">
+<input id="name" placeholder="Full name" autocomplete="name">
+</div>
 
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password">
+<input id="email" type="email" placeholder="Email address" autocomplete="email">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
 
-  <button id="mainButton" onclick="submitAuth()">Login</button>
-  <p class="switch" id="switchText">
-    Don't have an account? <a onclick="toggleMode()">Register</a>
-  </p>
-  <p id="message"></p>
-  <p class="small">Your account is protected by Supabase authentication.</p>
+<button type="button" onclick="togglePassword()">Show / Hide Password</button>
+<button id="mainButton" type="button" onclick="submitAuth()">Login</button>
+
+<p class="switch" id="switchText">
+Don't have an account? <a onclick="toggleMode()">Register</a>
+</p>
+<p class="switch"><a onclick="forgotPassword()">Forgot password?</a></p>
+<p id="message"></p>
+<p class="small">Authentication powered by Supabase.</p>
+</div>
+
+<div class="card" id="resetBox">
+<h1>Reset Password</h1>
+<input id="newPassword" type="password" placeholder="Enter new password">
+<button onclick="saveNewPassword()">Update Password</button>
+<p id="resetMessage"></p>
 </div>
 
 <div class="card" id="dashboard">
-  <h1>UK PAYMENTS GLOBAL</h1>
-  <p class="sub">Customer Dashboard</p>
-  <h3>Welcome!</h3>
-  <p id="userEmail"></p>
-  <p class="small">Demo portal — no real deposits, withdrawals or trades are processed.</p>
-  <button onclick="logout()">Logout</button>
+<h1>UK PAYMENTS GLOBAL</h1>
+<p class="sub">Customer Dashboard</p>
+<h3>Welcome!</h3>
+<p id="userEmail"></p>
+<p class="small">Demo portal only. No real deposits, withdrawals, payments or trades are processed.</p>
+<button onclick="logout()">Logout</button>
 </div>
 
 <script>
 const SUPABASE_URL = "https://unmtuehziyldsbsqtqpg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OvUt0OiHsjqj2skDmRUvqw_EG_fl_8p";
-
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let isRegister = false;
 
+function message(text){
+ document.getElementById("message").textContent = text;
+}
+
 function toggleMode(){
-  isRegister = !isRegister;
-  document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
-  document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
-  document.getElementById("switchText").innerHTML = isRegister
-    ? 'Already registered? <a onclick="toggleMode()">Login</a>'
-    : 'Don\'t have an account? <a onclick="toggleMode()">Register</a>';
-  document.getElementById("message").textContent = "";
+ isRegister = !isRegister;
+ document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
+ document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
+ document.getElementById("switchText").innerHTML = isRegister
+ ? 'Already registered? <a onclick="toggleMode()">Login</a>'
+ : 'Don\\'t have an account? <a onclick="toggleMode()">Register</a>';
+ message("");
+}
+
+function togglePassword(){
+ const field = document.getElementById("password");
+ field.type = field.type === "password" ? "text" : "password";
 }
 
 async function submitAuth(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("message");
-  message.textContent = "Please wait...";
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const btn = document.getElementById("mainButton");
 
-  if(!email || !password){
-    message.textContent = "Enter email and password.";
-    return;
-  }
+ if(!email || !password){
+  message("Enter your email and password.");
+  return;
+ }
 
+ btn.disabled = true;
+ message("Please wait...");
+
+ try{
   let result;
-  if(isRegister){
-    const name = document.getElementById("name").value.trim();
-    if(!name){message.textContent = "Enter your full name.";return;}
-    result = await client.auth.signUp({
-      email,password,options:{data:{full_name:name}}
-    });
-    if(!result.error){
-      message.textContent = "Registration submitted. Check your email to confirm your account.";
-      return;
-    }
-  } else {
-    result = await client.auth.signInWithPassword({email,password});
-  }
 
-  if(result.error){
-    message.textContent = result.error.message;
-  } else {
-    showDashboard(result.data.user);
+  if(isRegister){
+   const name = document.getElementById("name").value.trim();
+   if(!name){
+    message("Enter your full name.");
+    return;
+   }
+
+   if(password.length < 10 || !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password) || !/[0-9]/.test(password) ||
+      !/[^A-Za-z0-9]/.test(password)){
+    message("Password needs 10+ characters, uppercase, lowercase, number and symbol.");
+    return;
+   }
+
+   result = await client.auth.signUp({
+    email,
+    password,
+    options:{
+     data:{full_name:name},
+     emailRedirectTo:window.location.origin
+    }
+   });
+
+   if(result.error) throw result.error;
+
+   message("Registration submitted. Check your email to confirm your account.");
+  }else{
+   result = await client.auth.signInWithPassword({email,password});
+   if(result.error) throw result.error;
+   showDashboard(result.data.user);
   }
+ }catch(error){
+  message(error.message || "Something went wrong. Please try again.");
+ }finally{
+  btn.disabled = false;
+ }
+}
+
+async function forgotPassword(){
+ const email = document.getElementById("email").value.trim();
+ if(!email){
+  message("Enter your email address first.");
+  return;
+ }
+
+ message("Sending password reset email...");
+ const {error} = await client.auth.resetPasswordForEmail(email,{
+  redirectTo:window.location.origin
+ });
+
+ message(error ? error.message : "If the account exists, a reset email has been sent. Check your inbox.");
+}
+
+async function saveNewPassword(){
+ const password = document.getElementById("newPassword").value;
+ const msg = document.getElementById("resetMessage");
+
+ if(password.length < 10){
+  msg.textContent = "Use at least 10 characters.";
+  return;
+ }
+
+ const {error} = await client.auth.updateUser({password});
+ msg.textContent = error ? error.message : "Password updated. Please log in again.";
+ if(!error){
+  await client.auth.signOut();
+  document.getElementById("resetBox").style.display = "none";
+  document.getElementById("auth").style.display = "block";
+ }
 }
 
 function showDashboard(user){
-  document.getElementById("auth").style.display = "none";
-  document.getElementById("dashboard").style.display = "block";
-  document.getElementById("userEmail").textContent = user.email;
+ document.getElementById("auth").style.display = "none";
+ document.getElementById("resetBox").style.display = "none";
+ document.getElementById("dashboard").style.display = "block";
+ document.getElementById("userEmail").textContent = user.email || "";
 }
 
 async function logout(){
-  await client.auth.signOut();
-  document.getElementById("dashboard").style.display = "none";
-  document.getElementById("auth").style.display = "block";
+ await client.auth.signOut();
+ document.getElementById("dashboard").style.display = "none";
+ document.getElementById("auth").style.display = "block";
 }
 
+client.auth.onAuthStateChange((event,session)=>{
+ if(event === "PASSWORD_RECOVERY"){
+  document.getElementById("auth").style.display = "none";
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("resetBox").style.display = "block";
+ }
+});
+
 client.auth.getSession().then(({data})=>{
-  if(data.session) showDashboard(data.session.user);
+ if(data.session) showDashboard(data.session.user);
 });
 </script>
 </body>
