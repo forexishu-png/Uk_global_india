@@ -431,7 +431,7 @@ async function verifySignupOtp(){
  const token = document.getElementById("signupOtp").value.trim();
  const btn = document.getElementById("verifyOtpButton");
  if(!email){ message("Registration email not found. Please register again.","error"); return; }
- if(!/^\\d{6}$/.test(token)){ message("Enter the 6-digit code from your email.","error"); return; }
+ if(!/^\d{6}$/.test(token)){ message("Enter the 6-digit code from your email.","error"); return; }
  btn.disabled = true;
  try{
   const {data,error} = await client.auth.verifyOtp({email,token,type:"email"});
