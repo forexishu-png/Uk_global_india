@@ -613,6 +613,29 @@ body.light-mode .panel,body.light-mode .stat-card,body.light-mode .transactions-
 body.light-mode input,body.light-mode textarea,body.light-mode select{background:#fff;color:#18202b;border-color:#cbd2dc}
 body.light-mode .dash-nav{background:#f5f6f8}body.light-mode .dash-nav button{color:#364152}
 @media(max-width:520px){#auth.card{padding:24px 19px;border-radius:21px}}
+
+/* Center the bottom navigation island reliably on every screen size */
+.bottom-dock{
+ left:0 !important;
+ right:0 !important;
+ margin-left:auto !important;
+ margin-right:auto !important;
+ transform:none !important;
+ width:calc(100% - 28px) !important;
+ max-width:560px !important;
+ box-sizing:border-box !important;
+}
+@media(max-width:390px){
+ .bottom-dock{width:calc(100% - 24px) !important}
+}
+body::after{
+ left:0 !important;
+ right:0 !important;
+ margin-left:auto !important;
+ margin-right:auto !important;
+ transform:none !important;
+}
+
 </style>
 </head>
 <body>
