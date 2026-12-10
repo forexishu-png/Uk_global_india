@@ -893,7 +893,7 @@ async function loadPromotionalCredit(){
    entries.slice().sort((a,b)=>new Date(b.created_at || 0)-new Date(a.created_at || 0)).forEach(entry=>{
     const row=addTicketText(detailsHistory,"div","activity-row","");
     addTicketText(row,"span","",entry.description || "Promotional Bonus");
-    addTicketText(row,"strong","","+₹"+Number(entry.amount_inr).toFixed(2));
+    addTicketText(row,"strong","",(Number(entry.amount_inr)>=0?"+₹":"-₹")+Math.abs(Number(entry.amount_inr)).toFixed(2));
     const trx=addTicketText(detailsHistory,"div","activity-row","");
     addTicketText(trx,"span","","TRX ID");
     addTicketText(trx,"span","",entry.transaction_id);
@@ -922,7 +922,7 @@ async function loadPromotionalCredit(){
    entries.forEach(entry=>{
     const row=addTicketText(list,"div","activity-row","");
     addTicketText(row,"span","",entry.description || "Promotional Bonus");
-    addTicketText(row,"strong","","+₹"+Number(entry.amount_inr).toFixed(2));
+    addTicketText(row,"strong","",(Number(entry.amount_inr)>=0?"+₹":"-₹")+Math.abs(Number(entry.amount_inr)).toFixed(2));
     const type=addTicketText(list,"div","activity-row","");
     addTicketText(type,"span","","Transaction Type");
     addTicketText(type,"span","","Promotional");
@@ -952,7 +952,7 @@ async function loadPromotionalCredit(){
     const info=addTicketText(homeRow,"div","");
     addTicketText(info,"div","home-transaction-title",entry.description || "Promotional Bonus");
     addTicketText(info,"div","home-transaction-meta","TRX: "+entry.transaction_id);
-    addTicketText(homeRow,"div","home-transaction-amount","+₹"+Number(entry.amount_inr).toFixed(2));
+    addTicketText(homeRow,"div","home-transaction-amount",(Number(entry.amount_inr)>=0?"+₹":"-₹")+Math.abs(Number(entry.amount_inr)).toFixed(2));
    });
   }
  }
