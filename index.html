@@ -241,6 +241,8 @@ textarea{resize:vertical;line-height:1.5}
 #securityNotice ul{margin:10px 0 16px;padding-left:20px;color:#eee1c3;font-size:13px;line-height:1.75}
 #securityNotice .security-highlight{padding:11px 12px;border:1px solid #775b2b;border-radius:10px;background:#2b2111;color:#ffe4a1;font-size:12px;line-height:1.55}
 #securityNotice button{width:100%;margin:18px 0 0;padding:13px}
+#securityNotice .security-skip{margin:7px 0 0;padding:7px;background:transparent;border:0;box-shadow:none;color:#b9ad91;font-size:11px;text-decoration:underline}
+#securityNotice .security-skip:hover{transform:none;box-shadow:none;color:#f3d58d}
 @media(max-width:420px){#securityNotice .security-card{padding:20px}}
 </style>
 </head>
@@ -259,6 +261,7 @@ textarea{resize:vertical;line-height:1.5}
   </ul>
   <div class="security-highlight">Your OTPs, passwords and PINs are private. Do not share them with anyone — even if they claim to be customer support.</div>
   <button type="button" onclick="dismissSecurityNotice()">I Understand</button>
+  <button type="button" class="security-skip" onclick="snoozeSecurityNotice()">Don't show today</button>
  </div>
 </div>
 
@@ -575,11 +578,18 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 
 function showSecurityNotice(){
+ const snoozedUntil = Number(localStorage.getItem("ukpg_security_notice_snoozed_until") || 0);
+ if(Date.now() < snoozedUntil) return;
  document.getElementById("securityNotice").classList.add("open");
 }
 
 function dismissSecurityNotice(){
  document.getElementById("securityNotice").classList.remove("open");
+}
+
+function snoozeSecurityNotice(){
+ localStorage.setItem("ukpg_security_notice_snoozed_until", String(Date.now() + 24 * 60 * 60 * 1000));
+ dismissSecurityNotice();
 }
 
 function message(text,type,duration){
