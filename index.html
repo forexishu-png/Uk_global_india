@@ -341,6 +341,57 @@ button:focus-visible,a:focus-visible{outline:2px solid #f0d58d;outline-offset:3p
  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
+
+/* Visible UI refresh v2 - targets the actual dashboard components */
+body{background:#090909!important;background-image:radial-gradient(ellipse at 50% 0%,#45331a 0%,#17130d 24%,#090909 66%)!important;background-attachment:fixed!important}
+#dashboard.card{width:min(100%,1040px)!important;max-width:1040px!important;margin:18px auto!important;overflow:hidden!important;border:1px solid #8d703c!important;border-radius:22px!important;background:linear-gradient(155deg,#17140f 0%,#0d0d0c 55%,#12100c 100%)!important;box-shadow:0 24px 80px #000d,0 0 34px #d8b35c18!important}
+.dash-top{min-height:70px!important;padding:18px 22px!important;background:linear-gradient(100deg,#2a2113,#15120d 58%,#10100e)!important;border-bottom:1px solid #70572d!important}
+.dash-brand{gap:12px!important}
+.brand-mini{color:#f2d48e!important;font-weight:900!important;letter-spacing:1.2px!important}
+.dash-main{width:100%!important;max-width:900px!important;margin:0 auto!important;padding:28px 24px 42px!important}
+.balance-card{position:relative!important;overflow:hidden!important;min-height:160px!important;padding:25px!important;border:1px solid #c09a51!important;border-radius:20px!important;background:linear-gradient(120deg,#49371b 0%,#292014 48%,#15130f 100%)!important;box-shadow:0 18px 44px #0009,inset 0 1px 0 #fff2,0 0 30px #c79b481c!important}
+.balance-card:after{content:"";position:absolute;right:-45px;top:-80px;width:210px;height:210px;border:1px solid #e7c77930;border-radius:50%;box-shadow:0 0 0 22px #e7c77909,0 0 0 48px #e7c77906;pointer-events:none}
+.balance-label{color:#e9d6ad!important;font-size:12px!important;letter-spacing:1px!important;text-transform:uppercase!important}
+.balance-amount{color:#ffe3a0!important;font-size:clamp(30px,7vw,42px)!important;font-weight:900!important;letter-spacing:-1px!important;text-shadow:0 3px 22px #f5d68b25!important;font-variant-numeric:tabular-nums!important}
+.balance-details{color:#d2c09b!important}
+.quick-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:18px 0!important;padding:13px!important;border:1px solid #59472a!important;border-radius:17px!important;background:linear-gradient(120deg,#211b11,#13120f)!important}
+.quick-link-btn{min-height:76px!important;border:1px solid #4d3d24!important;border-radius:13px!important;background:linear-gradient(145deg,#302516,#17140f)!important;color:#f3dfb4!important;transition:transform .18s,border-color .18s,filter .18s!important}
+.quick-link-btn:active{transform:scale(.97)!important}
+.quick-link-icon{color:#f2d18a!important}
+.transactions-preview,.panel,.referral-hero,.referral-link-panel,.referral-level-panel,.referral-info-panel,.balance-info-panel,.balance-history-panel,.pin-setup-panel{border:1px solid #514126!important;border-radius:17px!important;background:linear-gradient(145deg,#1b1914,#10100e)!important;box-shadow:0 12px 30px #0007,inset 0 1px 0 #ffffff08!important}
+.transactions-preview{padding:17px!important;margin-top:18px!important}
+.transactions-heading{padding-bottom:12px!important;border-bottom:1px solid #3c3221!important}
+.transactions-heading h3,.panel h3{color:#f1d99f!important;font-weight:800!important}
+.see-all-link{color:#eac879!important;font-weight:800!important}
+.home-transaction-row{padding:15px 5px!important;border-bottom:1px solid #ffffff0d!important}
+.home-transaction-amount{font-weight:900!important;font-size:14px!important;font-variant-numeric:tabular-nums!important}
+.amount-credit{color:#42df91!important}
+.amount-debit{color:#ff6b72!important}
+.stats-grid{gap:12px!important}
+.stat-card{padding:16px!important;border:1px solid #59472a!important;border-radius:15px!important;background:linear-gradient(145deg,#282114,#14120e)!important;box-shadow:0 10px 24px #0006!important}
+.stat-label{color:#c9b991!important}
+.stat-value{color:#f4d995!important;font-size:23px!important;font-weight:900!important;font-variant-numeric:tabular-nums!important}
+.admin-list{gap:13px!important}
+.admin-ticket,.admin-customer-card{padding:17px!important;border:1px solid #59472a!important;border-radius:15px!important;background:linear-gradient(145deg,#211d15,#11100e)!important;box-shadow:0 10px 24px #0006!important}
+.admin-customer-field{border:1px solid #40351f!important;border-radius:11px!important;background:#0d0d0c!important}
+.admin-customer-field strong{color:#f1d99f!important}
+.admin-status{font-weight:900!important;padding:6px 10px!important}
+.admin-status.status-resolved{color:#65e6a0!important;background:#103522!important;border-color:#268653!important}
+.admin-status.status-in_review{color:#ffc36b!important;background:#3b2910!important;border-color:#b87924!important}
+button{transition:transform .16s,filter .16s,border-color .16s!important}
+button:active{transform:scale(.98)}
+input,select,textarea{border:1px solid #554329!important;border-radius:11px!important;background:#0e0e0c!important;color:#f4ead3!important}
+input:focus,select:focus,textarea:focus{border-color:#e4c274!important;box-shadow:0 0 0 3px #d9b45b24!important;outline:0!important}
+.account-menu{border:1px solid #7a6032!important;border-radius:16px!important;background:linear-gradient(150deg,#241d11,#10100e)!important;box-shadow:0 18px 44px #000c!important}
+.account-identity{border:1px solid #59472a!important;border-radius:12px!important;background:#12100c!important}
+.bottom-dock{border:1px solid #a17d3e!important;background:rgba(13,12,10,.97)!important;box-shadow:0 14px 40px #000d,0 0 24px #d9b45b18!important}
+.bottom-dock button.active{color:#ffe5a8!important;background:linear-gradient(145deg,#594321,#2b2111)!important;border-color:#a17d3e!important}
+.customer-support-card{border:1px solid #a17d3e!important;border-radius:16px!important;background:linear-gradient(105deg,#3b2b15,#17130d 75%)!important;box-shadow:0 12px 30px #0008!important}
+.profile-app{border:1px solid #806438!important;border-radius:15px!important;background:linear-gradient(145deg,#302516,#14110d)!important;box-shadow:0 8px 22px #0007!important}
+.profile-app-icon{background:linear-gradient(145deg,#73572b,#332411)!important;border-color:#b18b49!important}
+#floatingSupport{border:1px solid #e1bd70!important;box-shadow:0 8px 28px #000c,0 0 24px #d9b45b55!important}
+@media(max-width:600px){#dashboard.card{margin:5px auto!important;border-radius:17px!important}.dash-top{padding:15px 13px!important}.dash-main{padding:19px 13px 34px!important}.balance-card{padding:21px!important;min-height:145px!important}.quick-links{gap:7px!important;padding:9px!important}.quick-link-btn{min-height:70px!important}.transactions-preview,.panel,.referral-hero,.referral-link-panel{border-radius:14px!important}.stat-card{padding:13px!important}}
+
 </style>
 </head>
 <body>
