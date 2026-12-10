@@ -282,8 +282,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-overview">
     <div class="balance-card">
      <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
-     <div class="balance-label">Available Balance</div>
-     <div class="balance-amount">₹0.00</div>
+     <div class="balance-label" id="balanceLabel">Available Balance</div>
+     <div class="balance-amount" id="availableBalance">₹0.00</div>
      <button class="balance-details" type="button" onclick="openBalanceDetails()">Details</button>
     </div>
     <div class="quick-links">
@@ -354,8 +354,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="dash-heading"><div><h2>Balance Details</h2><p class="welcome">Information about your available balance.</p></div><button class="balance-details compact-details" type="button" onclick="openBalanceDetails()" aria-label="Current page: Details">Details</button></div>
     <div class="panel balance-info-panel">
      <h3>Available Balance</h3>
-     <div class="balance-amount">₹0.00</div>
-     <div class="profile-line">Balance status <span class="status-note">Display only</span></div>
+     <div class="balance-amount" id="balanceDetailsAmount">₹0.00</div>
+     <div class="profile-line">Balance status <span class="status-note" id="balanceStatus">Display only</span></div>
      <p class="welcome">Your balance is currently shown for display purposes only. Deposits, withdrawals and other transaction processing are not available.</p>
      <button type="button" class="back-balance-btn" onclick="openTab('overview',null)">← Back to balance</button>
     </div>
@@ -658,6 +658,19 @@ async function saveNewPassword(){
 }
 
 
+function applyDemoBalance(){
+ const isDemoAccount = String(currentAccountUid || "") === "848249";
+ const amount = isDemoAccount ? "₹100.00" : "₹0.00";
+ const overviewAmount = document.getElementById("availableBalance");
+ const detailsAmount = document.getElementById("balanceDetailsAmount");
+ const label = document.getElementById("balanceLabel");
+ const status = document.getElementById("balanceStatus");
+ if(overviewAmount) overviewAmount.textContent = amount;
+ if(detailsAmount) detailsAmount.textContent = amount;
+ if(label) label.textContent = isDemoAccount ? "Available Balance · DEMO" : "Available Balance";
+ if(status) status.textContent = isDemoAccount ? "Demo only — not withdrawable" : "Display only";
+}
+
 function showDashboard(user){
  activeUser = user;
  document.getElementById("auth").style.display = "none";
@@ -739,6 +752,7 @@ async function ensureAccountUid(existingUid){
   currentAccountUid = existingUid;
   document.getElementById("headerUid").textContent = existingUid;
   updateReferralLink();
+  applyDemoBalance();
   return;
  }
  for(let attempt=0;attempt<20;attempt++){
