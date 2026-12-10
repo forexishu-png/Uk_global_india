@@ -386,7 +386,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      </div>
     </div>
     <div class="profile-app-grid">
-     <button type="button" class="profile-app" onclick="showToast('Message support is not configured yet.','info')"><span class="profile-app-icon">✉</span><span>Message</span></button>
+     <button type="button" class="profile-app" onclick="message(&quot;You don&#39;t have any new messages.&quot;,&quot;info&quot;,3000)"><span class="profile-app-icon">✉</span><span>Message</span></button>
      <button type="button" class="profile-app" onclick="showToast('PIN settings are not available yet.','info')"><span class="profile-app-icon">⌑</span><span>PIN</span></button>
      <button type="button" class="profile-app" onclick="openTab('task',null)"><span class="profile-app-icon">🏆</span><span>Reward</span></button>
      <button type="button" class="profile-app" onclick="openTab('tutorial',null)"><span class="profile-app-icon">▶</span><span>Tutorial</span></button>
@@ -447,7 +447,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
 });
 
-function message(text,type){
+function message(text,type,duration){
  const toast = document.getElementById("toast");
  const toastText = document.getElementById("toastText");
  const toastIcon = document.getElementById("toastIcon");
@@ -462,7 +462,7 @@ function message(text,type){
  toastText.textContent = text;
  document.getElementById("message").textContent = "";
  clearTimeout(toastTimer);
- toastTimer = setTimeout(()=>toast.classList.remove("show"),4000);
+ toastTimer = setTimeout(()=>toast.classList.remove("show"),duration || 4000);
 }
 
 function toggleMode(){
