@@ -415,29 +415,21 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 
    <section id="tab-pin" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
-    <div class="dash-heading"><div><h2>App PIN</h2><p class="welcome">Manage your 6-digit app PIN.</p></div></div>
+    <div class="dash-heading"><div><h2>App PIN</h2><p class="welcome">Set or change your 6-digit app PIN.</p></div></div>
     <div class="pin-setup-panel">
-     <div id="pinManageView" style="display:none">
-      <p class="status-note">Your app PIN is saved.</p>
-      <button type="button" class="pin-save" onclick="showPinSetup()">Change PIN</button>
-      <div class="pin-help-links"><button type="button" onclick="forgotAppPin()">Forgot PIN?</button><span>·</span><button type="button" onclick="openTab('support',null)">Customer Support</button></div>
+     <p class="status-note" id="pinModeNote">Create a private 6-digit app PIN. Do not use your bank, ATM, UPI or payment PIN here.</p>
+     <div id="pinOldFieldWrap" style="display:none"><label class="pin-field-label">Old Pass</label><div class="pin-slots" id="pinOldSlots" aria-label="Old PIN"></div></div>
+     <label class="pin-field-label">New Pass</label>
+     <div class="pin-slots" id="pinNewSlots" aria-label="New PIN"></div>
+     <div class="pin-keypad" aria-label="On-screen numeric keypad">
+      <button class="pin-key" type="button" onclick="pinDigit('1')">1</button><button class="pin-key" type="button" onclick="pinDigit('2')">2</button><button class="pin-key" type="button" onclick="pinDigit('3')">3</button>
+      <button class="pin-key" type="button" onclick="pinDigit('4')">4</button><button class="pin-key" type="button" onclick="pinDigit('5')">5</button><button class="pin-key" type="button" onclick="pinDigit('6')">6</button>
+      <button class="pin-key" type="button" onclick="pinDigit('7')">7</button><button class="pin-key" type="button" onclick="pinDigit('8')">8</button><button class="pin-key" type="button" onclick="pinDigit('9')">9</button>
+      <button class="pin-key" type="button" onclick="pinClear()">Clear</button><button class="pin-key" type="button" onclick="pinDigit('0')">0</button><button class="pin-key" type="button" onclick="pinBackspace()">⌫</button>
      </div>
-     <div id="pinSetupView">
-      <p class="status-note">Choose a private 6-digit app PIN. Do not use your bank, ATM, UPI or payment PIN here.</p>
-      <label class="pin-field-label">New PIN</label>
-      <div class="pin-slots" id="pinPassSlots" aria-label="PIN entry"></div>
-      <label class="pin-field-label">Confirm New PIN</label>
-      <div class="pin-slots" id="pinConfirmSlots" aria-label="Confirm PIN"></div>
-      <div class="pin-keypad" aria-label="On-screen numeric keypad">
-       <button class="pin-key" type="button" onclick="pinDigit('1')">1</button><button class="pin-key" type="button" onclick="pinDigit('2')">2</button><button class="pin-key" type="button" onclick="pinDigit('3')">3</button>
-       <button class="pin-key" type="button" onclick="pinDigit('4')">4</button><button class="pin-key" type="button" onclick="pinDigit('5')">5</button><button class="pin-key" type="button" onclick="pinDigit('6')">6</button>
-       <button class="pin-key" type="button" onclick="pinDigit('7')">7</button><button class="pin-key" type="button" onclick="pinDigit('8')">8</button><button class="pin-key" type="button" onclick="pinDigit('9')">9</button>
-       <button class="pin-key" type="button" onclick="pinClear()">Clear</button><button class="pin-key" type="button" onclick="pinDigit('0')">0</button><button class="pin-key" type="button" onclick="pinBackspace()">⌫</button>
-      </div>
-      <button class="pin-save" type="button" onclick="saveAppPin()">Save PIN</button>
-      <div class="pin-help-links"><button type="button" onclick="forgotAppPin()">Forgot PIN?</button><span>·</span><button type="button" onclick="openTab('support',null)">Customer Support</button></div>
-     </div>
-     <p class="pin-warning">This PIN is stored as a hash. It is not currently used to unlock the website or authorize transactions.</p>
+     <button class="pin-save" type="button" onclick="saveAppPin()">Save</button>
+     <div class="pin-help-links"><button type="button" onclick="forgotAppPin()">Forgot PIN?</button><span>·</span><button type="button" onclick="openTab('support',null)">Customer Support</button></div>
+     <p class="pin-warning">Your PIN is stored as a hash. It is not currently used to unlock the website or authorize transactions.</p>
     </div>
    </section>
    <section id="tab-support" style="display:none">
@@ -524,95 +516,50 @@ function toggleMode(){
 }
 
 
-function showPinManageView(){
- const manage=document.getElementById("pinManageView");
- const setup=document.getElementById("pinSetupView");
- if(manage) manage.style.display="block";
- if(setup) setup.style.display="none";
-}
-function showPinSetup(){
- pinPassValue="";pinConfirmValue="";activePinField="pass";renderPinSlots();
- const manage=document.getElementById("pinManageView");
- const setup=document.getElementById("pinSetupView");
- if(manage) manage.style.display="none";
- if(setup) setup.style.display="block";
-}
-async function loadAppPinStatus(){
- const manage=document.getElementById("pinManageView");
- const setup=document.getElementById("pinSetupView");
- if(manage) manage.style.display="none";
- if(setup) setup.style.display="none";
- if(!activeUser){ if(setup) setup.style.display="block"; return; }
- try{
-  const {data,error}=await client.from("app_pin_credentials").select("user_id").eq("user_id",activeUser.id).maybeSingle();
-  if(error) throw error;
-  if(data) showPinManageView(); else showPinSetup();
- }catch(error){
-  if(setup) setup.style.display="block";
-  message("Could not check saved PIN status. Please refresh and try again.", "error", 5000);
- }
-}
-
+function resetPinEntries(){pinOldValue="";pinNewValue="";activePinField=pinHasSaved?"old":"new";renderPinSlots();}
 function renderPinSlots(){
- const render=(value,field)=>Array.from({length:6},(_,i)=>'<button type="button" class="pin-slot '+(activePinField===field && i===value.length?'active':'')+'" aria-label="Select '+field+' PIN digit '+(i+1)+'" onclick="selectPinField(\''+field+'\')">'+(value[i]?'●':'○')+'</button>').join('');
- document.getElementById("pinPassSlots").innerHTML=render(pinPassValue,"pass");
- document.getElementById("pinConfirmSlots").innerHTML=render(pinConfirmValue,"confirm");
+ const render=(value,field)=>Array.from({length:6},(_,i)=>'<button type="button" class="pin-slot '+(activePinField===field && i===value.length?'active':'')+'" aria-label="Select '+field+' PIN digit '+(i+1)+'" onclick="selectPinField(\\''+field+'\\')">'+(value[i]?'●':'○')+'</button>').join('');
+ const oldSlots=document.getElementById("pinOldSlots"),newSlots=document.getElementById("pinNewSlots");
+ if(oldSlots) oldSlots.innerHTML=render(pinOldValue,"old");
+ if(newSlots) newSlots.innerHTML=render(pinNewValue,"new");
+ const wrap=document.getElementById("pinOldFieldWrap");if(wrap) wrap.style.display=pinHasSaved?"block":"none";
+ const note=document.getElementById("pinModeNote");if(note) note.textContent=pinHasSaved?"Enter your old PIN, then choose a new 6-digit PIN.":"Create a private 6-digit app PIN. Do not use your bank, ATM, UPI or payment PIN here.";
 }
-function selectPinField(field){
- activePinField=field;
- renderPinSlots();
-}
+function selectPinField(field){if(field==="old"&&!pinHasSaved)return;activePinField=field;renderPinSlots();}
 function pinDigit(digit){
- if(activePinField==="pass"){
-  if(pinPassValue.length>=6) return;
-  pinPassValue+=digit;
-  if(pinPassValue.length===6) activePinField="confirm";
- }else{
-  if(pinConfirmValue.length>=6) return;
-  pinConfirmValue+=digit;
- }
+ if(activePinField==="old"){if(pinOldValue.length>=6)return;pinOldValue+=digit;if(pinOldValue.length===6)activePinField="new";}
+ else{if(pinNewValue.length>=6)return;pinNewValue+=digit;}
  renderPinSlots();
 }
-function pinBackspace(){
- if(activePinField==="pass") pinPassValue=pinPassValue.slice(0,-1);
- else pinConfirmValue=pinConfirmValue.slice(0,-1);
- renderPinSlots();
-}
-function pinClear(){
- if(activePinField==="pass") pinPassValue="";
- else pinConfirmValue="";
- renderPinSlots();
+function pinBackspace(){if(activePinField==="old")pinOldValue=pinOldValue.slice(0,-1);else pinNewValue=pinNewValue.slice(0,-1);renderPinSlots();}
+function pinClear(){if(activePinField==="old")pinOldValue="";else pinNewValue="";renderPinSlots();}
+async function loadAppPinStatus(){
+ if(!activeUser){pinHasSaved=false;resetPinEntries();return;}
+ try{const {data,error}=await client.from("app_pin_credentials").select("user_id").eq("user_id",activeUser.id).maybeSingle();if(error)throw error;pinHasSaved=!!data;resetPinEntries();}
+ catch(error){message("Could not check saved PIN status. Please refresh and try again.","error",5000);}
 }
 async function saveAppPin(){
- if(pinPassValue.length!==6 || pinConfirmValue.length!==6){message("Enter all 6 digits in both PIN fields.","error");return;}
- if(pinPassValue!==pinConfirmValue){message("PINs do not match. Please try again.","error");pinConfirmValue="";activePinField="confirm";renderPinSlots();return;}
- const pinToSave=pinPassValue;
- const saveButton=document.querySelector(".pin-save");
- if(saveButton) saveButton.disabled=true;
- message("Saving your PIN securely...");
+ if(pinNewValue.length!==6){message("Enter all 6 digits for the new PIN.","error");return;}
+ if(pinHasSaved&&pinOldValue.length!==6){message("Enter your 6-digit old PIN.","error");return;}
+ if(pinHasSaved&&pinOldValue===pinNewValue){message("New PIN must be different from old PIN.","error");return;}
+ const btn=document.querySelector("#tab-pin .pin-save");if(btn)btn.disabled=true;
+ message("Saving your PIN...");
  try{
-  const {data,error}=await client.rpc("set_my_app_pin",{p_pin:pinToSave});
-  if(error) throw error;
-  pinPassValue="";pinConfirmValue="";activePinField="pass";appPinForCurrentSession=null;renderPinSlots();
-  showPinManageView();
-  message("Your 6-digit app PIN has been saved securely.", "success", 4500);
- }catch(error){
-  message(error.message || "PIN could not be saved. Please sign in again and retry.", "error", 5500);
- }finally{
-  if(saveButton) saveButton.disabled=false;
- }
+  const result=pinHasSaved
+   ? await client.rpc("change_my_app_pin",{p_old_pin:pinOldValue,p_new_pin:pinNewValue})
+   : await client.rpc("set_my_app_pin",{p_pin:pinNewValue});
+  if(result.error)throw result.error;
+  pinHasSaved=true;pinOldValue="";pinNewValue="";activePinField="old";renderPinSlots();
+  message("PIN successfully saved.","success",5000);
+ }catch(error){message(error.message||"PIN could not be saved. Please try again.","error",5500);}
+ finally{if(btn)btn.disabled=false;}
 }
 async function forgotAppPin(){
- if(!confirm("Reset your saved app PIN? You can set a new one after this.")) return;
- try{
-  const {error}=await client.rpc("clear_my_app_pin");
-  if(error) throw error;
-  pinPassValue="";pinConfirmValue="";appPinForCurrentSession=null;activePinField="pass";renderPinSlots();
-  showPinSetup();
-  message("Saved app PIN cleared. You can now set a new PIN.", "success", 5000);
- }catch(error){
-  message(error.message || "Could not reset PIN. Please sign in again.", "error", 5000);
- }
+ if(!confirm("Forgot your PIN? This will clear the saved PIN so you can create a new one."))return;
+ try{const {error}=await client.rpc("clear_my_app_pin");if(error)throw error;
+  pinHasSaved=false;pinOldValue="";pinNewValue="";activePinField="new";renderPinSlots();
+  message("Saved PIN cleared. Create a new PIN below.","success",5000);
+ }catch(error){message(error.message||"Could not reset PIN. Please sign in again.","error",5000);}
 }
 
 function closePrivacyPolicy(event){
