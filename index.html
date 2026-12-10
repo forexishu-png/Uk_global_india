@@ -172,6 +172,16 @@ body::after{
 .profile-app{min-height:94px;padding:13px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid #66512d;border-radius:17px;background:linear-gradient(145deg,#242019,#141311);color:#f2dfb3;font-size:12px;font-weight:700;box-shadow:0 6px 18px #0005}
 .profile-app-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#5a4828,#2b2112);border:1px solid #92723b;color:#ffe2a0;font-size:23px}
 .profile-app:active{transform:scale(.97)}
+.pin-setup-panel{max-width:460px;margin:18px auto;padding:22px;border:1px solid #66512d;border-radius:16px;background:linear-gradient(145deg,#1b1a17,#111)}
+.pin-field-label{display:block;margin:18px 0 10px;color:#e9d39c;font-size:14px;font-weight:700}
+.pin-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pin-slot{height:48px;display:grid;place-items:center;border:1px solid #66512d;border-radius:10px;background:#0d0d0c;color:#f5d98e;font-size:22px;font-weight:800}
+.pin-slot.active{border-color:#e6c46e;box-shadow:0 0 0 2px #d9b45b22}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px auto 16px;max-width:300px}
+.pin-key{height:52px;margin:0;border:1px solid #66512d;border-radius:12px;background:linear-gradient(145deg,#292319,#171511);color:#f5e5bf;font-size:20px;font-weight:700;box-shadow:none}
+.pin-key:hover{background:#3a2e19;transform:none;box-shadow:0 0 12px #d9b45b22}
+.pin-save{max-width:300px;margin:0 auto}
+.pin-warning{margin-top:16px;color:#b9ad91;font-size:11px;line-height:1.6;text-align:center}
 @media(min-width:600px){.profile-app-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* Floating iPhone-inspired dashboard navigation dock */
 body:has(#dashboard[style*="block"]){padding-bottom:112px}
@@ -387,7 +397,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
     <div class="profile-app-grid">
      <button type="button" class="profile-app" onclick="message(&quot;You don&#39;t have any new messages.&quot;,&quot;info&quot;,3000)"><span class="profile-app-icon">✉</span><span>Message</span></button>
-     <button type="button" class="profile-app" onclick="showToast('PIN settings are not available yet.','info')"><span class="profile-app-icon">⌑</span><span>PIN</span></button>
+     <button type="button" class="profile-app" onclick="openTab('pin',null)"><span class="profile-app-icon">⌑</span><span>PIN</span></button>
      <button type="button" class="profile-app" onclick="openTab('task',null)"><span class="profile-app-icon">🏆</span><span>Reward</span></button>
      <button type="button" class="profile-app" onclick="openTab('tutorial',null)"><span class="profile-app-icon">▶</span><span>Tutorial</span></button>
      <button type="button" class="profile-app" onclick="openTab('wallet',null)"><span class="profile-app-icon">▤</span><span>Wallet</span></button>
@@ -398,6 +408,26 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <span class="support-card-copy"><strong>Customer Support</strong><small>Need help? Contact our support team</small></span>
      <span class="support-card-arrow">›</span>
     </button>
+   </section>
+
+   <section id="tab-pin" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
+    <div class="dash-heading"><div><h2>Set App PIN</h2><p class="welcome">Create a 6-digit PIN for app access.</p></div></div>
+    <div class="pin-setup-panel">
+     <p class="status-note">Choose a private 6-digit app PIN. Do not use your bank, ATM, UPI or payment PIN here.</p>
+     <label class="pin-field-label">Pass</label>
+     <div class="pin-slots" id="pinPassSlots" aria-label="PIN entry"></div>
+     <label class="pin-field-label">Confirm Pass</label>
+     <div class="pin-slots" id="pinConfirmSlots" aria-label="Confirm PIN"></div>
+     <div class="pin-keypad" aria-label="On-screen numeric keypad">
+      <button class="pin-key" type="button" onclick="pinDigit('1')">1</button><button class="pin-key" type="button" onclick="pinDigit('2')">2</button><button class="pin-key" type="button" onclick="pinDigit('3')">3</button>
+      <button class="pin-key" type="button" onclick="pinDigit('4')">4</button><button class="pin-key" type="button" onclick="pinDigit('5')">5</button><button class="pin-key" type="button" onclick="pinDigit('6')">6</button>
+      <button class="pin-key" type="button" onclick="pinDigit('7')">7</button><button class="pin-key" type="button" onclick="pinDigit('8')">8</button><button class="pin-key" type="button" onclick="pinDigit('9')">9</button>
+      <button class="pin-key" type="button" onclick="pinClear()">Clear</button><button class="pin-key" type="button" onclick="pinDigit('0')">0</button><button class="pin-key" type="button" onclick="pinBackspace()">⌫</button>
+     </div>
+     <button class="pin-save" type="button" onclick="saveAppPin()">Save</button>
+     <p class="pin-warning">This is currently a screen prototype only. The PIN is kept in temporary page memory and is not securely saved or used to authorize bank-account changes or payments.</p>
+    </div>
    </section>
    <section id="tab-support" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
@@ -436,6 +466,10 @@ let currentAvatarPath = null;
 let currentAccountUid = null;
 let selectedAvatarFile = null;
 let avatarPreviewUrl = null;
+let pinPassValue = "";
+let pinConfirmValue = "";
+let activePinField = "pass";
+let appPinForCurrentSession = null;
 
 let toastTimer;
 
@@ -476,6 +510,36 @@ function toggleMode(){
  ? 'Already registered? <a onclick="toggleMode()">Login</a>'
  : "Don't have an account? <a onclick=\"toggleMode()\">Register</a>";
  message("");
+}
+
+
+function renderPinSlots(){
+ const render=(value,active)=>Array.from({length:6},(_,i)=>'<span class="pin-slot '+(active?'active':'')+'">'+(value[i]?'●':'()')+'</span>').join('');
+ document.getElementById("pinPassSlots").innerHTML=render(pinPassValue,activePinField==="pass");
+ document.getElementById("pinConfirmSlots").innerHTML=render(pinConfirmValue,activePinField==="confirm");
+}
+function pinDigit(digit){
+ const key=activePinField==="pass"?"pinPassValue":"pinConfirmValue";
+ if(window[key].length>=6) return;
+ window[key]+=digit;
+ renderPinSlots();
+}
+function pinBackspace(){
+ const key=activePinField==="pass"?"pinPassValue":"pinConfirmValue";
+ window[key]=window[key].slice(0,-1);
+ renderPinSlots();
+}
+function pinClear(){
+ if(activePinField==="pass") pinPassValue="";
+ else pinConfirmValue="";
+ renderPinSlots();
+}
+function saveAppPin(){
+ if(pinPassValue.length!==6 || pinConfirmValue.length!==6){message("Enter all 6 digits in both PIN fields.","error");return;}
+ if(pinPassValue!==pinConfirmValue){message("PINs do not match. Please try again.","error");pinConfirmValue="";renderPinSlots();activePinField="confirm";renderPinSlots();return;}
+ appPinForCurrentSession=pinPassValue;
+ pinPassValue="";pinConfirmValue="";renderPinSlots();
+ message("PIN accepted for this session only. Secure saving is not connected yet.","info",4000);
 }
 
 function closePrivacyPolicy(event){
@@ -845,7 +909,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support"].forEach(tab=>{
+ ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial","support","pin"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
@@ -855,6 +919,7 @@ function openTab(name,button){
   dock.querySelectorAll("[data-dock]").forEach(item=>item.classList.toggle("active",item.dataset.dock===name));
  }
  if(name === "login") loadLoginHistory();
+ if(name === "pin") renderPinSlots();
  if(name === "team") updateReferralLink();
 }
 function openBalanceDetails(){
