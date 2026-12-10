@@ -1908,6 +1908,7 @@ async function submitDeletionRequest(){
  message("Request submitted for review. Your account has not been deleted.","success");
  await loadSecurityCenter();
 }
+async function updateDeletionRequest(id,status){if(!isSupportAdmin)return message('Admin access required.','error');const {error}=await client.from('account_deletion_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)return message('Could not update request: '+error.message,'error');message('Deletion request status updated.','success');await loadAdminAudit();}
 async function loadAdminAudit(){
  if(!isSupportAdmin)return;
  const host=document.getElementById("adminAuditLog");
@@ -1924,7 +1925,7 @@ async function loadAdminAudit(){
   req.replaceChildren();
   if(error)addTicketText(req,"p","status-note","Deletion requests could not be loaded.");
   else if(!data?.length)addTicketText(req,"p","status-note","No requests.");
-  else data.forEach(x=>{const card=addTicketText(req,"article","admin-ticket","");addTicketText(card,"strong","","Request · "+x.status.replace(/_/g," "));addTicketText(card,"p","",x.reason);addTicketText(card,"small","admin-ticket-meta","User "+x.user_id+" · "+new Date(x.created_at).toLocaleString());});
+  else data.forEach(x=>{const card=addTicketText(req,"article","admin-ticket","");addTicketText(card,"strong","","Request · "+x.status.replace(/_/g," "));addTicketText(card,"p","",x.reason);addTicketText(card,"small","admin-ticket-meta","User "+x.user_id+" · "+new Date(x.created_at).toLocaleString());const controls=addTicketText(card,"div","admin-ticket-actions","");const select=document.createElement("select");["submitted","under_review","completed","rejected"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.replace(/_/g," ");select.appendChild(o);});select.value=x.status;controls.appendChild(select);const save=addTicketText(controls,"button","secondary","Update request");save.type="button";save.addEventListener("click",()=>updateDeletionRequest(x.id,select.value));});
  }
 }
 
