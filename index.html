@@ -1413,7 +1413,7 @@ async function loadMySupportCases(){
  if(error){list.textContent="Tickets could not be loaded.";return;}
  list.replaceChildren();
  if(!data?.length){addTicketText(list,"p","status-note","No support tickets yet.");return;}
- data.forEach(t=>{
+ for(const t of data){
   const card=addTicketText(list,"div","admin-ticket","");
   const head=addTicketText(card,"div","admin-ticket-head","");
   addTicketText(head,"div","admin-ticket-title",t.subject);
@@ -1422,7 +1422,8 @@ async function loadMySupportCases(){
   addTicketText(card,"div","admin-ticket-body",t.details);
   if(t.image_path) await addSupportImage(card,t.image_path);
   if(t.admin_note) addTicketText(card,"div","admin-ticket-meta","Support note: "+t.admin_note);
- });
+ }
+
 }
 
 let adminCurrentCustomerId=null;
@@ -1540,7 +1541,7 @@ async function loadAdminCases(){
  document.getElementById("supportInboxResolved").textContent=data.filter(x=>x.status==="resolved").length;
  list.replaceChildren();
  if(!data.length){addTicketText(list,"p","status-note","No support tickets have been submitted.");return;}
- data.forEach(t=>{
+ for(const t of data){
   const card=addTicketText(list,"article","admin-ticket","");
   const head=addTicketText(card,"div","admin-ticket-head","");
   addTicketText(head,"div","admin-ticket-title",t.subject);
@@ -1555,7 +1556,8 @@ async function loadAdminCases(){
   });
   const note=document.createElement("input");note.placeholder="Internal support note (optional)";note.maxLength=500;note.value=t.admin_note||"";card.appendChild(note);
   const save=addTicketText(actions,"button","","Save note");save.type="button";save.addEventListener("click",()=>updateSupportCase(t.id,t.status,note.value));
- });
+ }
+
 }
 async function updateSupportCase(id,status,note){
  if(!isSupportAdmin) return message("Admin access required.","error");
