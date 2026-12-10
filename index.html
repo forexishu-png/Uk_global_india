@@ -547,20 +547,34 @@ function pinClear(){
  else pinConfirmValue="";
  renderPinSlots();
 }
-function saveAppPin(){
+async function saveAppPin(){
  if(pinPassValue.length!==6 || pinConfirmValue.length!==6){message("Enter all 6 digits in both PIN fields.","error");return;}
- if(pinPassValue!==pinConfirmValue){message("PINs do not match. Please try again.","error");pinConfirmValue="";renderPinSlots();activePinField="confirm";renderPinSlots();return;}
- appPinForCurrentSession=pinPassValue;
- pinPassValue="";pinConfirmValue="";renderPinSlots();
- message("PIN accepted for this session only. Secure saving is not connected yet.","info",4000);
+ if(pinPassValue!==pinConfirmValue){message("PINs do not match. Please try again.","error");pinConfirmValue="";activePinField="confirm";renderPinSlots();return;}
+ const pinToSave=pinPassValue;
+ const saveButton=document.querySelector(".pin-save");
+ if(saveButton) saveButton.disabled=true;
+ message("Saving your PIN securely...");
+ try{
+  const {data,error}=await client.rpc("set_my_app_pin",{p_pin:pinToSave});
+  if(error) throw error;
+  pinPassValue="";pinConfirmValue="";activePinField="pass";appPinForCurrentSession=null;renderPinSlots();
+  message("Your 6-digit app PIN has been saved securely.", "success", 4500);
+ }catch(error){
+  message(error.message || "PIN could not be saved. Please sign in again and retry.", "error", 5500);
+ }finally{
+  if(saveButton) saveButton.disabled=false;
+ }
 }
-function forgotAppPin(){
- pinPassValue="";
- pinConfirmValue="";
- appPinForCurrentSession=null;
- activePinField="pass";
- renderPinSlots();
- message("PIN entry cleared. Secure PIN recovery is not connected yet. Contact support for help.","info",5000);
+async function forgotAppPin(){
+ if(!confirm("Reset your saved app PIN? You can set a new one after this.")) return;
+ try{
+  const {error}=await client.rpc("clear_my_app_pin");
+  if(error) throw error;
+  pinPassValue="";pinConfirmValue="";appPinForCurrentSession=null;activePinField="pass";renderPinSlots();
+  message("Saved app PIN cleared. You can now set a new PIN.", "success", 5000);
+ }catch(error){
+  message(error.message || "Could not reset PIN. Please sign in again.", "error", 5000);
+ }
 }
 
 function closePrivacyPolicy(event){
