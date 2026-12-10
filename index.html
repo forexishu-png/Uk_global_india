@@ -389,10 +389,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><h2>Activity history</h2><p class="welcome">Your account activity.</p></div></div>
     <div class="panel"><h3>Recent records</h3>
-     <div class="activity-row"><span>Account registration</span><span>Completed</span></div>
-     <div class="activity-row"><span>Deposit record</span><span>₹0.00</span></div>
-     <div class="activity-row"><span>Withdrawal record</span><span>₹0.00</span></div>
-     <div class="activity-row"><span>Buy / Sell order</span><span>Not placed</span></div>
+     <div id="activityRecords"><p class="status-note">Loading promotional history...</p></div>
     </div>
    </section>
    <section id="tab-profile" style="display:none">
@@ -717,10 +714,50 @@ function applyDemoBalance(){
  const detailsAmount = document.getElementById("balanceDetailsAmount");
  const label = document.getElementById("balanceLabel");
  const status = document.getElementById("balanceStatus");
- if(overviewAmount) overviewAmount.textContent = "₹99.00";
- if(detailsAmount) detailsAmount.textContent = "₹99.00";
+ if(overviewAmount) overviewAmount.textContent = "₹0.00";
+ if(detailsAmount) detailsAmount.textContent = "₹0.00";
  if(label) label.textContent = "Promotional Balance";
  if(status) status.textContent = "Promotional · Display only";
+}
+
+async function loadPromotionalCredit(){
+ if(!activeUser) return;
+ const {data,error}=await client.from("promotional_credits")
+  .select("transaction_id,description,amount_inr,status,withdrawable,created_at")
+  .eq("user_id",activeUser.id).maybeSingle();
+ if(error){
+  console.error("Promotional credit could not be loaded:",error.message);
+  message("Promotional credit could not be loaded. Please refresh.","error");
+  return;
+ }
+ const amount=data && data.withdrawable===false ? Number(data.amount_inr).toFixed(2) : "0.00";
+ const formatted="₹"+amount;
+ const overviewAmount=document.getElementById("availableBalance");
+ const detailsAmount=document.getElementById("balanceDetailsAmount");
+ const label=document.getElementById("balanceLabel");
+ const status=document.getElementById("balanceStatus");
+ if(overviewAmount) overviewAmount.textContent=formatted;
+ if(detailsAmount) detailsAmount.textContent=formatted;
+ if(label) label.textContent="Promotional Balance";
+ if(status) status.textContent=data ? "Promotional · Display only" : "No promotional credit";
+ const list=document.getElementById("activityRecords");
+ if(list){
+  list.replaceChildren();
+  if(!data){
+   addTicketText(list,"p","status-note","No promotional bonus has been issued.");
+  }else{
+   const row=addTicketText(list,"div","activity-row","");
+   addTicketText(row,"span","",data.description);
+   addTicketText(row,"strong","", "+"+formatted);
+   const trx=addTicketText(list,"div","activity-row","");
+   addTicketText(trx,"span","","TRX ID");
+   addTicketText(trx,"span","",data.transaction_id);
+   const state=addTicketText(list,"div","activity-row","");
+   addTicketText(state,"span","","Status");
+   addTicketText(state,"span","",data.status);
+   const note=addTicketText(list,"p","status-note","Promotional display credit only. Not withdrawable and not cash.");
+  }
+ }
 }
 
 function showDashboard(user){
@@ -732,6 +769,7 @@ function showDashboard(user){
  document.getElementById("menuUserEmail").textContent = user?.email || "—";
  closeAccountMenu();
  openTab("overview",document.querySelector('[data-tab="overview"]'));
+ loadPromotionalCredit();
  loadProfile();
  checkAdminAccess();
 }
@@ -991,6 +1029,7 @@ function openTab(name,button){
   dock.querySelectorAll("[data-dock]").forEach(item=>item.classList.toggle("active",item.dataset.dock===name));
  }
  if(name === "login") loadLoginHistory();
+ if(name === "activity") loadPromotionalCredit();
  if(name === "pin") loadAppPinStatus();
  if(name === "team") updateReferralLink();
  if(name === "support") loadMySupportCases();
