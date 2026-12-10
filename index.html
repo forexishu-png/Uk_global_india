@@ -1377,6 +1377,13 @@ async function searchAdminCustomer(){
  let reason=document.createElement("input");reason.id="adminPromoReason";reason.maxLength=120;reason.placeholder="Reason";w.appendChild(reason);
  w=addTicketText(promo,"div","","");adminButton(w,"Add promotional credit",()=>applyAdminPromo(1));
  w=addTicketText(promo,"div","","");adminButton(w,"Deduct promotional credit",()=>applyAdminPromo(-1));
+ addTicketText(card,"div","admin-subhead","Quick promotional adjustment");
+ const quickPromo=addTicketText(card,"div","admin-action-grid","");
+ w=addTicketText(quickPromo,"div","","");addTicketText(w,"label","admin-label","Amount (₹) — minus for debit");
+ let quickAmount=document.createElement("input");quickAmount.id="adminQuickPromoAmount";quickAmount.type="number";quickAmount.step="0.01";quickAmount.placeholder="e.g. 50 or -25";w.appendChild(quickAmount);
+ w=addTicketText(quickPromo,"div","","");addTicketText(w,"label","admin-label","Reason");
+ let quickReason=document.createElement("input");quickReason.id="adminQuickPromoReason";quickReason.maxLength=120;quickReason.placeholder="Reason";w.appendChild(quickReason);
+ w=addTicketText(quickPromo,"div","","");adminButton(w,"Submit adjustment",applyAdminQuickPromo);
  addTicketText(card,"div","admin-subhead","Temporary account notice");
  const noticeForm=addTicketText(card,"div","admin-action-grid","");
  w=addTicketText(noticeForm,"div","","");addTicketText(w,"label","admin-label","Duration (minutes)");
@@ -1398,6 +1405,17 @@ async function applyAdminPromo(direction){
  const {error}=await client.from("promotional_credit_adjustments").insert({user_id:adminCurrentCustomerId,amount_inr:Number((amount*direction).toFixed(2)),transaction_id:"UKPG-ADMIN-"+crypto.randomUUID().replace(/-/g,"").slice(0,18).toUpperCase(),description:(direction>0?"Admin promotional credit: ":"Admin promotional debit: ")+reason,reference_code:"ADMIN-ADJUSTMENT",status:"Promotional · Display Only",withdrawable:false});
  if(error)return message("Adjustment failed: "+error.message,"error");
  message("Promotional ledger updated; this is not cash.","success");await searchAdminCustomer();
+}
+async function applyAdminQuickPromo(){
+ if(!isSupportAdmin||!adminCurrentCustomerId)return message("Select a customer first.","error");
+ const amount=Number(document.getElementById("adminQuickPromoAmount")?.value),reason=document.getElementById("adminQuickPromoReason")?.value.trim();
+ if(!Number.isFinite(amount)||amount===0||Math.abs(amount)>100000)return message("Enter a non-zero amount up to ₹100,000. Use a minus sign for debit.","error");
+ if(!reason||reason.length<3)return message("Enter an adjustment reason.","error");
+ const trx="UKPG-ADMIN-"+crypto.randomUUID().replace(/-/g,"").slice(0,18).toUpperCase();
+ const {error}=await client.from("promotional_credit_adjustments").insert({user_id:adminCurrentCustomerId,amount_inr:Number(amount.toFixed(2)),transaction_id:trx,description:"Admin promotional adjustment: "+reason,reference_code:"ADMIN-QUICK-ADJUSTMENT",status:"Promotional · Display Only",withdrawable:false});
+ if(error)return message("Adjustment failed: "+error.message,"error");
+ message("Promotional ledger updated. Transaction ID: "+trx,"success");
+ await searchAdminCustomer();
 }
 async function createAdminSuspension(){
  if(!isSupportAdmin||!adminCurrentCustomerId)return message("Select a customer first.","error");
