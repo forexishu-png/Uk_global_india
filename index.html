@@ -138,6 +138,12 @@ body::after{
 }
 
 
+/* Profile application shortcuts */
+.profile-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 28px}
+.profile-app{min-height:94px;padding:13px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid #66512d;border-radius:17px;background:linear-gradient(145deg,#242019,#141311);color:#f2dfb3;font-size:12px;font-weight:700;box-shadow:0 6px 18px #0005}
+.profile-app-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#5a4828,#2b2112);border:1px solid #92723b;color:#ffe2a0;font-size:23px}
+.profile-app:active{transform:scale(.97)}
+@media(min-width:600px){.profile-app-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* Floating iPhone-inspired dashboard navigation dock */
 body:has(#dashboard[style*="block"]){padding-bottom:112px}
 .bottom-dock{position:fixed;z-index:9000;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min( min(94vw,560px), calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px;border:1px solid #6d572f;border-radius:24px;background:rgba(20,19,17,.94);box-shadow:0 12px 36px #000b,0 0 22px #d9b45b20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -259,6 +265,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-payment" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
    </section>
+   <section id="tab-tutorial" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
+    <div class="dash-heading"><div><h2>Tutorial</h2><p class="welcome">Guides and help content will appear here.</p></div></div>
+   </section>
    <section id="tab-wallet" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
    </section>
@@ -316,6 +326,14 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div class="profile-hint">Only add contact details you are comfortable sharing. Your profile photo is stored in a private account folder.</div>
       </div>
      </div>
+    </div>
+    <div class="profile-app-grid">
+     <button type="button" class="profile-app" onclick="showToast('Message support is not configured yet.','info')"><span class="profile-app-icon">✉</span><span>Message</span></button>
+     <button type="button" class="profile-app" onclick="showToast('PIN settings are not available yet.','info')"><span class="profile-app-icon">⌑</span><span>PIN</span></button>
+     <button type="button" class="profile-app" onclick="openTab('task',null)"><span class="profile-app-icon">🏆</span><span>Reward</span></button>
+     <button type="button" class="profile-app" onclick="openTab('tutorial',null)"><span class="profile-app-icon">▶</span><span>Tutorial</span></button>
+     <button type="button" class="profile-app" onclick="openTab('wallet',null)"><span class="profile-app-icon">▤</span><span>Wallet</span></button>
+     <button type="button" class="profile-app" onclick="openTab('usdt',null)"><span class="profile-app-icon">₮</span><span>USDT</span></button>
     </div>
    </section>
    <section id="tab-login" style="display:none">
@@ -730,7 +748,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team"].forEach(tab=>{
+ ["overview","balance-details","usdt","task","activity","profile","login","payment","wallet","team","tutorial"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
