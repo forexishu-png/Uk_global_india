@@ -2393,6 +2393,9 @@ async function checkAdminAccess(){
 
 let liveUpdateChannel = null;
 let liveRefreshTimer = null;
+let liveReconnectTimer = null;
+let liveRetryDelay = 1500;
+let liveConnectionAttempt = 0;
 const LIVE_TABLES = [
  "profiles","promotional_credits","promotional_credit_adjustments",
  "transaction_history_demo","site_announcements","support_cases",
@@ -2401,27 +2404,51 @@ const LIVE_TABLES = [
 ];
 
 function stopLiveUpdates(){
+ liveConnectionAttempt++;
  if(liveRefreshTimer){clearTimeout(liveRefreshTimer);liveRefreshTimer=null;}
+ if(liveReconnectTimer){clearTimeout(liveReconnectTimer);liveReconnectTimer=null;}
  if(liveUpdateChannel){
   const oldChannel=liveUpdateChannel;
   liveUpdateChannel=null;
   client.removeChannel(oldChannel);
  }
+ if(window.ukpgPendingLiveChanges) window.ukpgPendingLiveChanges.clear();
+}
+
+function scheduleLiveReconnect(attempt){
+ if(!activeUser?.id || attempt!==liveConnectionAttempt || liveReconnectTimer) return;
+ const delay=liveRetryDelay;
+ liveRetryDelay=Math.min(liveRetryDelay*2,30000);
+ liveReconnectTimer=setTimeout(()=>{
+  liveReconnectTimer=null;
+  if(activeUser?.id && attempt===liveConnectionAttempt) startLiveUpdates();
+ },delay);
 }
 
 function startLiveUpdates(){
  if(!activeUser?.id) return;
  stopLiveUpdates();
- let channel=client.channel("ukpg-live-"+activeUser.id);
+ const attempt=liveConnectionAttempt;
+ const userId=activeUser.id;
+ let channel=client.channel("ukpg-live-"+userId);
  LIVE_TABLES.forEach(table=>{
   channel=channel.on("postgres_changes",{event:"*",schema:"public",table},payload=>{
-   queueLiveRefresh(table,payload);
+   if(attempt===liveConnectionAttempt && activeUser?.id===userId) queueLiveRefresh(table,payload);
   });
  });
  liveUpdateChannel=channel;
  channel.subscribe((status,error)=>{
-  if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
+  if(attempt!==liveConnectionAttempt || activeUser?.id!==userId) return;
+  if(status==="SUBSCRIBED"){
+   liveRetryDelay=1500;
+   const initial=new Map();
+   LIVE_TABLES.forEach(table=>initial.set(table,[{table,new:{user_id:userId,id:userId}}]));
+   refreshLiveSections(initial);
+  }else if(status==="CHANNEL_ERROR" || status==="TIMED_OUT" || status==="CLOSED"){
    console.warn("Live updates connection issue:",status,error?.message||"");
+   if(liveUpdateChannel===channel) liveUpdateChannel=null;
+   client.removeChannel(channel);
+   scheduleLiveReconnect(attempt);
   }
  });
 }
@@ -2429,7 +2456,9 @@ function startLiveUpdates(){
 function queueLiveRefresh(table,payload){
  if(!activeUser?.id) return;
  if(!window.ukpgPendingLiveChanges) window.ukpgPendingLiveChanges=new Map();
- window.ukpgPendingLiveChanges.set(table,payload);
+ const pending=window.ukpgPendingLiveChanges;
+ if(!pending.has(table)) pending.set(table,[]);
+ pending.get(table).push(payload);
  if(liveRefreshTimer) clearTimeout(liveRefreshTimer);
  liveRefreshTimer=setTimeout(()=>{
   liveRefreshTimer=null;
@@ -2454,35 +2483,39 @@ function runLiveRefresh(task){
  }catch(error){console.warn("Live refresh failed:",error);}
 }
 
+function getLivePayloads(changes,table){
+ const value=changes.get(table);
+ if(!value) return [];
+ return Array.isArray(value)?value:[value];
+}
+
+function liveTableTouchesUser(changes,table,userId){
+ return getLivePayloads(changes,table).some(payload=>{
+  const row=payload?.new||payload?.old||{};
+  return row.user_id===userId || (table==="profiles" && row.id===userId);
+ });
+}
+
 function refreshLiveSections(changes){
  if(!activeUser?.id || !changes?.size) return;
  const tab=getVisibleDashboardTab();
  const ownId=activeUser.id;
- const relevantUserIds=new Set();
- for(const payload of changes.values()){
-  const row=payload?.new||payload?.old||{};
-  if(row.user_id) relevantUserIds.add(row.user_id);
-  if(row.id && payload?.table==="profiles") relevantUserIds.add(row.id);
- }
- const touchesOwn=(table)=>{
-  const payload=changes.get(table);
-  if(!payload) return false;
-  const row=payload.new||payload.old||{};
-  return row.user_id===ownId || (table==="profiles" && row.id===ownId);
- };
- const adminCustomerTouched=adminCurrentCustomerId && [...changes.entries()].some(([table,payload])=>{
-  const row=payload?.new||payload?.old||{};
-  return ["profiles","promotional_credits","promotional_credit_adjustments","transaction_history_demo","login_history","account_suspension_notices"].includes(table) &&
-   (row.id===adminCurrentCustomerId || row.user_id===adminCurrentCustomerId);
+ const touchesOwn=(table)=>liveTableTouchesUser(changes,table,ownId);
+ const adminCustomerTouched=adminCurrentCustomerId && [...changes.entries()].some(([table])=>{
+  if(!["profiles","promotional_credits","promotional_credit_adjustments","transaction_history_demo","login_history","account_suspension_notices"].includes(table)) return false;
+  return getLivePayloads(changes,table).some(payload=>{
+   const row=payload?.new||payload?.old||{};
+   return row.id===adminCurrentCustomerId || row.user_id===adminCurrentCustomerId;
+  });
  });
 
  if(changes.has("admin_access")) runLiveRefresh(()=>checkAdminAccess());
  if(changes.has("profiles")){
   if(touchesOwn("profiles")) runLiveRefresh(()=>loadProfile());
-  if(tab==="admin") runLiveRefresh(()=>loadAdminDashboard());
+  if(tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminDashboard());
  }
  if(["promotional_credits","promotional_credit_adjustments","transaction_history_demo"].some(t=>changes.has(t))){
-  if(touchesOwn("promotional_credits") || touchesOwn("promotional_credit_adjustments") || touchesOwn("transaction_history_demo")){
+  if(["promotional_credits","promotional_credit_adjustments","transaction_history_demo"].some(t=>touchesOwn(t))){
    runLiveRefresh(()=>loadPromotionalCredit());
   }
  }
@@ -2490,7 +2523,7 @@ function refreshLiveSections(changes){
   runLiveRefresh(()=>loadAnnouncements());
   if(tab==="notifications") runLiveRefresh(()=>loadNotifications());
   if(tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminAnnouncements());
-  if(tab==="admin") runLiveRefresh(()=>loadAdminDashboard());
+  if(tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminDashboard());
  }
  if(changes.has("support_cases")){
   if(tab==="support" && touchesOwn("support_cases")) runLiveRefresh(()=>loadMySupportCases());
@@ -2506,20 +2539,17 @@ function refreshLiveSections(changes){
  }
  if(changes.has("account_deletion_requests") && tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminAudit());
  if(changes.has("admin_audit_logs") && tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminAudit());
- if(changes.has("login_history")){
-  if(tab==="login" && touchesOwn("login_history")) runLiveRefresh(()=>loadLoginHistory());
- }
- if(adminCustomerTouched && tab==="admin" && isSupportAdmin){
-  runLiveRefresh(()=>searchAdminCustomer());
- }
+ if(changes.has("login_history") && tab==="login" && touchesOwn("login_history")) runLiveRefresh(()=>loadLoginHistory());
+ if(adminCustomerTouched && tab==="admin" && isSupportAdmin) runLiveRefresh(()=>searchAdminCustomer());
 }
 
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="visible" && activeUser?.id){
-  const tab=getVisibleDashboardTab();
+  const userId=activeUser.id;
   const refresh=new Map();
-  ["profiles","promotional_credits","promotional_credit_adjustments","transaction_history_demo","site_announcements","support_cases","account_suspension_notices","account_deletion_requests","admin_access","admin_audit_logs","login_history"].forEach(table=>refresh.set(table,{table,new:{user_id:activeUser.id,id:activeUser.id}}));
+  LIVE_TABLES.forEach(table=>refresh.set(table,[{table,new:{user_id:userId,id:userId}}]));
   refreshLiveSections(refresh);
+  if(!liveUpdateChannel && !liveReconnectTimer) startLiveUpdates();
  }
 });
 
