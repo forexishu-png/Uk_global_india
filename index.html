@@ -948,6 +948,17 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 #dashboard.page-scroll-active .dash-main::-webkit-scrollbar{width:4px}
 #dashboard.page-scroll-active .dash-main::-webkit-scrollbar-thumb{background:#80652f;border-radius:8px}
 @media(max-width:700px){#dashboard.page-scroll-active{height:calc(100dvh - 10px);margin:5px auto 5px}#dashboard.page-scroll-active .dash-main{padding-bottom:calc(30px + env(safe-area-inset-bottom))}}
+
+.upi-empty-state{display:flex!important;flex-direction:column;align-items:center;text-align:center;margin:22px auto 0;padding:28px 18px!important;max-width:430px;border:1px solid #806536!important;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#59431f55,transparent 62%),linear-gradient(145deg,#211d15,#111)!important;box-shadow:0 12px 30px #0006,0 0 22px #d9b45b18}
+.upi-empty-icon{width:54px;height:54px;display:grid;place-items:center;margin-bottom:13px;border-radius:50%;border:1px solid #a98749;background:#302515;color:#f5d98e;font-size:34px;box-shadow:0 0 20px #d9b45b33}
+.upi-empty-state strong{color:#f3d995;font-size:17px}
+.upi-empty-state p{margin:8px 0 18px;color:#bdb19a;font-size:12px;line-height:1.5}
+.upi-contact-btn{width:min(100%,260px);margin:0;padding:14px 22px;border:1px solid #ffe49a;border-radius:12px;background:linear-gradient(145deg,#ffe49a,#d9b45b 52%,#9b7025);color:#17120a;font-size:15px;font-weight:900;letter-spacing:.4px;box-shadow:0 0 10px #d9b45b66,0 0 24px #d9b45b38,0 5px 0 #68491a;animation:upiGlow 2s ease-in-out infinite alternate}
+.upi-contact-btn:hover{filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 0 16px #ffe49a99,0 0 32px #d9b45b66,0 6px 0 #68491a}
+.upi-security-note{max-width:430px;margin:14px auto 0;text-align:center}
+@keyframes upiGlow{from{box-shadow:0 0 8px #d9b45b55,0 0 16px #d9b45b22,0 5px 0 #68491a}to{box-shadow:0 0 14px #ffe49a99,0 0 30px #d9b45b66,0 5px 0 #68491a}}
+@media(prefers-reduced-motion:reduce){.upi-contact-btn{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1161,20 +1172,13 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div id="walletUpiPanel" class="wallet-upi-panel" role="tabpanel" aria-labelledby="walletUpiTab" hidden>
       <div class="wallet-upi-icon">📱</div>
       <h3>UPI Details</h3>
-      <p>UPI linking is currently unavailable. This panel is a preview only; entering a UPI ID here will not save it, verify it, or enable payments.</p>
-      <div class="wallet-info-panel" style="display:block;text-align:left">
-       <label for="upiPreviewInput">UPI ID preview</label>
-       <input id="upiPreviewInput" type="text" maxlength="80" autocomplete="off" placeholder="example@upi" oninput="previewUpiHandle()">
-       <p id="upiPreviewStatus" class="wallet-form-note" aria-live="polite">Preview only — do not enter bank PIN, UPI PIN or OTP.</p>
-       <div id="upiPreviewOutput" class="wallet-bank-meta" aria-live="polite">No UPI ID entered.</div>
+      <div class="wallet-info-panel upi-empty-state">
+       <div class="upi-empty-icon">⌁</div>
+       <strong>No UPI bound right now</strong>
+       <p>Contact the support agent for UPI linking assistance.</p>
+       <button type="button" class="upi-contact-btn" onclick="openExternalCustomerService()">Bind UPI</button>
       </div>
-      <span class="wallet-upi-status">PREVIEW ONLY · NOT LINKED</span>
-      <div class="wallet-info-panel" style="display:block;text-align:left;margin-top:16px">
-       <strong style="display:block;color:#e9d39c;margin-bottom:7px">Need help with UPI features?</strong>
-       <p style="margin:0 0 12px;color:#a9a08e;font-size:12px;line-height:1.5">For questions about Pay-in UPI / Payout UPI availability, contact the support agent. UPI binding is not available from this preview panel.</p>
-       <button type="button" class="wallet-add-btn" onclick="openSupport()">Contact Support Agent</button>
-       <p class="wallet-form-note" style="margin-top:10px">Never share your UPI PIN, OTP, ATM PIN, password or card CVV with anyone.</p>
-      </div>
+      <p class="wallet-form-note upi-security-note">Never share your UPI PIN, OTP, ATM PIN, password or card CVV with anyone.</p>
      </div>
     </div>
    </section>
