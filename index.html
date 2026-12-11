@@ -1160,9 +1160,15 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      </div>
      <div id="walletUpiPanel" class="wallet-upi-panel" role="tabpanel" aria-labelledby="walletUpiTab" hidden>
       <div class="wallet-upi-icon">📱</div>
-      <h3>UPI Bind</h3>
-      <p>UPI binding is not configured yet. You can manage your saved bank accounts from the Bank Bind section.</p>
-      <span class="wallet-upi-status">NOT CONFIGURED</span>
+      <h3>UPI Details</h3>
+      <p>UPI linking is currently unavailable. This panel is a preview only; entering a UPI ID here will not save it, verify it, or enable payments.</p>
+      <div class="wallet-info-panel" style="display:block;text-align:left">
+       <label for="upiPreviewInput">UPI ID preview</label>
+       <input id="upiPreviewInput" type="text" maxlength="80" autocomplete="off" placeholder="example@upi" oninput="previewUpiHandle()">
+       <p id="upiPreviewStatus" class="wallet-form-note" aria-live="polite">Preview only — do not enter bank PIN, UPI PIN or OTP.</p>
+       <div id="upiPreviewOutput" class="wallet-bank-meta" aria-live="polite">No UPI ID entered.</div>
+      </div>
+      <span class="wallet-upi-status">PREVIEW ONLY · NOT LINKED</span>
      </div>
     </div>
    </section>
@@ -1755,7 +1761,7 @@ function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 
 async function loadPromotionalCredit(){
  if(!activeUser) return;
- const [{data:base,error:baseError},{data:bonuses,error:bonusError},{data:demoHistory,error:demoHistoryError}]=await Promise.all([
+ const [{data:base,error:baseError},{data:bonuses,error:bonusError},{data:demoHistory,error:demoHistoryError},{data:demoRequests,error:demoRequestsError}]=await Promise.all([
   client.from("promotional_credits")
    .select("transaction_id,description,amount_inr,status,withdrawable,created_at")
    .eq("user_id",activeUser.id).maybeSingle(),
@@ -1764,7 +1770,10 @@ async function loadPromotionalCredit(){
    .eq("user_id",activeUser.id).order("created_at",{ascending:false}),
   client.from("transaction_history_demo")
    .select("id,record_type,description,amount_inr,status,demo_only,created_at")
-   .eq("user_id",activeUser.id).eq("demo_only",true).order("created_at",{ascending:false}).limit(100)
+   .eq("user_id",activeUser.id).eq("demo_only",true).order("created_at",{ascending:false}).limit(100),
+  client.from("demo_requests")
+   .select("id,request_type,amount,status,note,created_at,updated_at")
+   .eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(100)
  ]);
  if(baseError || bonusError){
   const error=baseError || bonusError;
@@ -1845,24 +1854,33 @@ async function loadPromotionalCredit(){
  const demoList=document.getElementById("demoActivityRecords");
  if(demoList){
   demoList.replaceChildren();
-  if(demoHistoryError){
-   console.warn("Demo activity could not be loaded:",demoHistoryError.message);
-   addTicketText(demoList,"p","status-note","Demo activity is temporarily unavailable.");
-  }else if(!demoHistory?.length){
+  if(demoHistoryError || demoRequestsError){
+   console.warn("Demo activity could not be fully loaded:",demoHistoryError?.message||demoRequestsError?.message);
+   addTicketText(demoList,"p","status-note","Some demo activity records are temporarily unavailable.");
+  }
+  const timeline=[
+   ...(demoHistory||[]).map(item=>({kind:"record",id:item.id,label:item.description||String(item.record_type||"Account activity").replace(/_/g," "),status:item.status||"Recorded",amount:item.amount_inr,created_at:item.created_at,reference:item.id})),
+   ...(demoRequests||[]).map(item=>({kind:"request",id:item.id,label:String(item.request_type||"Request").replace(/_/g," "),status:item.status||"Submitted",amount:item.amount,note:item.note,created_at:item.created_at,reference:item.id}))
+  ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  if(!timeline.length && !demoHistoryError && !demoRequestsError){
    addTicketText(demoList,"p","status-note","No demo activity records yet.");
   }else{
-   demoHistory.forEach(item=>{
+   timeline.forEach(item=>{
     const card=addTicketText(demoList,"article","admin-activity-row","");
     const head=addTicketText(card,"div","transactions-heading","");
-    addTicketText(head,"strong","",""+(item.description||item.record_type||"Account activity"));
-    addTicketText(head,"span","wallet-upi-status","DEMO");
-    const meta=[String(item.record_type||"Activity").replace(/_/g," "),item.status||"Recorded",item.created_at?new Date(item.created_at).toLocaleString():""].filter(Boolean).join(" · ");
+    addTicketText(head,"strong","",item.label);
+    addTicketText(head,"span","wallet-upi-status",item.kind==="request"?"REQUEST":"DEMO");
+    const meta=[item.status,item.created_at?new Date(item.created_at).toLocaleString():""].filter(Boolean).join(" · ");
     addTicketText(card,"div","status-note",meta);
-    if(item.amount_inr!==null&&item.amount_inr!==undefined){
-     addTicketText(card,"div","home-transaction-amount","₹"+Math.abs(Number(item.amount_inr)).toFixed(2)+" · Demo record");
+    if(item.amount!==null&&item.amount!==undefined){
+     addTicketText(card,"div","home-transaction-amount","₹"+Math.abs(Number(item.amount)).toFixed(2)+" · Demo amount");
     }
+    if(item.reference){
+     const ref=addTicketText(card,"div","status-note","Reference: "+item.reference);
+    }
+    if(item.note)addTicketText(card,"div","status-note",item.note);
    });
-   addTicketText(demoList,"p","status-note","Demo-only records. They do not confirm or process a real payment.");
+   addTicketText(demoList,"p","status-note","Demo/request history only. These records are not proof of a bank transfer or UPI payment.");
   }
  }
  const homeList=document.getElementById("homeTransactions");
@@ -2198,6 +2216,17 @@ document.addEventListener("click",event=>{
  const wrap = document.querySelector(".account-menu-wrap");
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
+function previewUpiHandle(){
+ const input=document.getElementById("upiPreviewInput");
+ const output=document.getElementById("upiPreviewOutput");
+ const status=document.getElementById("upiPreviewStatus");
+ if(!input||!output||!status)return;
+ const value=input.value.trim();
+ if(!value){output.textContent="No UPI ID entered.";status.textContent="Preview only — do not enter bank PIN, UPI PIN or OTP.";return;}
+ const valid=/^[A-Za-z0-9._-]{2,50}@[A-Za-z0-9.-]{2,30}$/.test(value);
+ output.textContent=valid?value:"Please check the UPI ID format.";
+ status.textContent=valid?"Format looks valid. This is not a verified or linked UPI ID.":"Invalid format for preview. No details have been saved.";
+}
 function switchWalletBindTab(tab){
  const bank=tab==="bank";
  const bankPanel=document.getElementById("walletBankPanel");
