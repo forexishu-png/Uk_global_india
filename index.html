@@ -3075,44 +3075,38 @@ function editWalletBank(account){
  const modal=document.createElement("div");modal.id="bankEditDemoModal";modal.className="bank-edit-demo-backdrop open";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-labelledby","bankEditDemoTitle");
  const card=document.createElement("div");card.className="bank-edit-demo-card";
  const close=document.createElement("button");close.type="button";close.className="bank-edit-demo-close";close.textContent="×";close.setAttribute("aria-label","Close");close.addEventListener("click",closeBankEditDemo);
- const title=document.createElement("h3");title.id="bankEditDemoTitle";title.textContent="Edit bank details";
- const intro=document.createElement("p");intro.textContent="Review the bank-details update process using sample values only.";
- const warning=document.createElement("div");warning.className="bank-edit-demo-warning";warning.textContent="Please double-check your sample details before continuing. No bank account is connected, and changes are not saved.";
+ const title=document.createElement("h3");title.id="bankEditDemoTitle";title.textContent="Promotional Details";
+ const intro=document.createElement("p");intro.textContent="Update the masked details shown in this promotional profile.";
+ const warning=document.createElement("div");warning.className="bank-edit-demo-warning";warning.textContent="Enter only the last four characters for display. Never enter a full account number, full IFSC, PIN, OTP or password.";
  const formStep=document.createElement("div");formStep.className="bank-edit-demo-step active";formStep.id="bankEditDemoFormStep";
  const fields=[];
- const addField=(labelText,value,placeholder)=>{
+ const addField=(labelText,placeholder)=>{
   const label=document.createElement("label");label.textContent=labelText;
-  const input=document.createElement("input");input.type="text";input.maxLength=60;input.autocomplete="off";input.placeholder=placeholder;input.value=value||"";
+  const input=document.createElement("input");input.type="text";input.maxLength=4;input.autocomplete="off";input.placeholder=placeholder;input.inputMode="text";
+  input.addEventListener("input",()=>{input.value=input.value.replace(/[^a-zA-Z0-9]/g,"").slice(0,4);});
   formStep.append(label,input);fields.push(input);
  };
- addField("Account holder name","","Example: Abcd");
- addField("Bank name","","Example: State Bank of India");
- addField("IFSC code","","Example: SBIN0013766");
- addField("Account number","","Enter an 8–10 digit sample number");
+ addField("Account number — last 4 digits","e.g. 4821");
+ addField("IFSC — last 4 characters","e.g. 3766");
  const formActions=document.createElement("div");formActions.className="bank-edit-demo-actions";
  const cancel=document.createElement("button");cancel.type="button";cancel.className="bank-edit-demo-cancel";cancel.textContent="Cancel";cancel.addEventListener("click",closeBankEditDemo);
- const confirm=document.createElement("button");confirm.type="button";confirm.className="bank-edit-demo-primary";confirm.textContent="Save changes";
+ const confirm=document.createElement("button");confirm.type="button";confirm.className="bank-edit-demo-primary";confirm.textContent="Save promotional details";
  formActions.append(cancel,confirm);formStep.appendChild(formActions);
- const doneStep=document.createElement("div");doneStep.className="bank-edit-demo-step";doneStep.id="bankEditDemoDoneStep";
- const doneTitle=document.createElement("h3");doneTitle.textContent="Request completed";
- const doneText=document.createElement("p");doneText.textContent="Your request flow is complete. Display only — no bank details were changed or saved.";
- const doneActions=document.createElement("div");doneActions.className="bank-edit-demo-actions";
- const doneClose=document.createElement("button");doneClose.type="button";doneClose.className="bank-edit-demo-primary";doneClose.textContent="Close";doneClose.addEventListener("click",closeBankEditDemo);doneActions.appendChild(doneClose);doneStep.append(doneTitle,doneText,doneActions);
  confirm.addEventListener("click",()=>{
-  if(fields.some(input=>!input.value.trim()))return message("Please complete all four fields to continue.","error");
+  if(fields.some(input=>input.value.trim().length!==4))return message("Enter exactly four characters in both fields.","error");
   closeBankEditDemo();
   const successOverlay=document.getElementById("bankBindSuccess");
   const successTitle=successOverlay?.querySelector(".bank-bind-success-title");
   const successSubtitle=successOverlay?.querySelector(".bank-bind-success-subtitle");
   if(successOverlay&&successTitle&&successSubtitle){
    const previousTitle=successTitle.textContent,previousSubtitle=successSubtitle.textContent;
-   successTitle.textContent="Preview completed";
-   successSubtitle.textContent="No bank details were changed or saved.";
+   successTitle.textContent="Promotional details";
+   successSubtitle.textContent="";
    showBankBindSuccess();
    setTimeout(()=>{successTitle.textContent=previousTitle;successSubtitle.textContent=previousSubtitle;},3100);
   }
  });
- card.append(close,title,intro,warning,formStep,doneStep);modal.appendChild(card);modal.addEventListener("click",event=>{if(event.target===modal)closeBankEditDemo();});document.body.appendChild(modal);fields[0].focus();
+ card.append(close,title,intro,warning,formStep);modal.appendChild(card);modal.addEventListener("click",event=>{if(event.target===modal)closeBankEditDemo();});document.body.appendChild(modal);fields[0].focus();
 }
 
 async function loadTaskCenter(){
