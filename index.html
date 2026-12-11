@@ -1937,22 +1937,26 @@ function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 
 async function loadPromotionalCredit(){
  if(!activeUser) return;
- const [{data:base,error:baseError},{data:bonuses,error:bonusError},{data:demoHistory,error:demoHistoryError},{data:demoRequests,error:demoRequestsError}]=await Promise.all([
+ const userId=activeUser.id;
+ const [{data:base,error:baseError},{data:bonuses,error:bonusError},{data:demoHistory,error:demoHistoryError},{data:demoRequests,error:demoRequestsError},{data:joinClaim,error:joinClaimError}]=await Promise.all([
   client.from("promotional_credits")
    .select("transaction_id,description,amount_inr,status,withdrawable,created_at")
-   .eq("user_id",activeUser.id).maybeSingle(),
+   .eq("user_id",userId).maybeSingle(),
   client.from("promotional_credit_adjustments")
    .select("transaction_id,description,amount_inr,status,withdrawable,reference_code,created_at")
-   .eq("user_id",activeUser.id).order("created_at",{ascending:false}),
+   .eq("user_id",userId).order("created_at",{ascending:false}),
   client.from("transaction_history_demo")
    .select("id,record_type,description,amount_inr,status,demo_only,created_at")
-   .eq("user_id",activeUser.id).eq("demo_only",true).order("created_at",{ascending:false}).limit(100),
+   .eq("user_id",userId).eq("demo_only",true).order("created_at",{ascending:false}).limit(100),
   client.from("demo_requests")
    .select("id,request_type,amount,status,note,created_at,updated_at")
-   .eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(100)
+   .eq("user_id",userId).order("created_at",{ascending:false}).limit(100),
+  client.from("user_join_bonus_claims")
+   .select("user_id").eq("user_id",userId).maybeSingle()
  ]);
- if(baseError || bonusError){
-  const error=baseError || bonusError;
+ if(!activeUser || activeUser.id!==userId)return;
+ if(baseError || bonusError || joinClaimError){
+  const error=baseError || bonusError || joinClaimError;
   console.error("Promotional credit could not be loaded:",error.message);
   message("Promotional credit could not be loaded. Please refresh.","error");
   return;
@@ -1962,12 +1966,19 @@ async function loadPromotionalCredit(){
  (bonuses || []).forEach(entry=>{if(entry.withdrawable===false) entries.push(entry);});
  const total=entries.reduce((sum,entry)=>sum+Number(entry.amount_inr || 0),0);
  const formatted="₹"+total.toFixed(2);
- // Task Center total is computed only from the signed display-only ledger
- // already filtered to the currently authenticated user's UID above.
+ // Sum the advertised task values (not the user's credited ledger).
+ // Deduct only tasks this authenticated user has actually claimed.
+ const taskCards=[...document.querySelectorAll("#tab-task .task-amount-pill strong")];
+ const taskCatalogTotal=taskCards.reduce((sum,node)=>{
+  const amount=Number((node.textContent||"").replace(/[^0-9.]/g,""));
+  return sum+(Number.isFinite(amount)?amount:0);
+ },0);
+ const claimedTaskValue=joinClaim ? 77 : 0;
+ const remainingTaskValue=Math.max(0,taskCatalogTotal-claimedTaskValue);
  const taskTotal=document.getElementById("taskPromotionalTotal");
  const taskCount=document.getElementById("taskPromotionalCount");
- if(taskTotal)taskTotal.textContent=formatted;
- if(taskCount)taskCount.textContent=entries.length+" promotional display entries · Display only, not cash";
+ if(taskTotal)taskTotal.textContent="₹"+remainingTaskValue.toFixed(2);
+ if(taskCount)taskCount.textContent="₹"+taskCatalogTotal.toFixed(2)+" total listed tasks · ₹"+claimedTaskValue.toFixed(2)+" claimed by this UID · Display only";
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
