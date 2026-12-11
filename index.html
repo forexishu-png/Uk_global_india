@@ -1457,7 +1457,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
         <h3 id="upiPickerTitle">Choose your UPI app</h3>
         <p>Select the app you use. The support team handles binding after checking your request.</p>
         <div class="upi-app-choice-grid" id="upiAppChoiceGrid"></div>
-        <div id="upiBindingPreviousRequests" class="admin-list" style="margin-top:14px;text-align:left"></div>
        </div>
       </div>
       <div class="upi-support-modal" id="upiSupportModal" hidden role="dialog" aria-modal="true" aria-labelledby="upiSupportTitle">
@@ -2847,34 +2846,8 @@ function openUpiAppPicker(){
   button.append(mark,label,arrow);button.addEventListener("click",()=>chooseWalletUpiApp(name));grid.appendChild(button);
  });
  modal.hidden=false;
- loadMyUpiBindingRequests();
 }
 function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker");if(modal)modal.hidden=true;}
-async function loadMyUpiBindingRequests(){
- if(!activeUser)return;
- const host=document.getElementById("upiBindingPreviousRequests");if(!host)return;
- host.textContent="Loading your previous requests...";
- const {data,error}=await client.from("upi_binding_requests").select("id,app_name,status,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(5);
- if(error){host.textContent="Previous requests unavailable.";return;}
- host.replaceChildren();
- if(!data?.length)return;
- addTicketText(host,"strong","","Your recent binding requests");
- data.forEach(r=>{
-  const row=addTicketText(host,"div","admin-ticket","");
-  const line=addTicketText(row,"div","admin-ticket-head","");
-  addTicketText(line,"strong","",r.app_name+" · "+r.status.replace(/_/g," "));
-  addTicketText(row,"small","admin-ticket-meta",new Date(r.created_at).toLocaleString());
-  adminButton(row,"Open chat",async()=>{
-   closeUpiAppPicker();selectedWalletUpiApp=r.app_name;upiBindingActiveRequestId=r.id;
-   const form=document.getElementById("upiBindingRequestForm"),chat=document.getElementById("upiBindingChat"),modal=document.getElementById("upiSupportModal");
-   if(form)form.hidden=true;if(chat)chat.hidden=false;if(modal)modal.hidden=false;
-   const label=document.getElementById("upiSupportSelectedApp");if(label)label.textContent="Selected app: "+r.app_name;
-   await loadCustomerUpiBindingChat();
-   if(upiBindingChatPoll)clearInterval(upiBindingChatPoll);
-   upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,4000);
-  });
- });
-}
 let upiBindingActiveRequestId=null,upiBindingChatPoll=null,ownerUpiBindingActiveRequestId=null;
 function stopUpiSupportRedirect(){}
 async function chooseWalletUpiApp(name){
