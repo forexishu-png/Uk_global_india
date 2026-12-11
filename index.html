@@ -1336,8 +1336,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <h3>Available Balance</h3>
      <div class="promo-note">Promotional - VIP-1</div>
      <div class="balance-amount" id="balanceDetailsAmount">₹99.00</div>
-     <div class="profile-line">Balance status <span class="status-note" id="balanceStatus">Display only</span></div>
-     <p class="welcome">This page shows your promotional credit and its transaction history. Promotional credits are display-only, non-withdrawable, and are not cash.</p>
+     <div class="profile-line">Balance status <span class="status-note" id="balanceStatus">Promotional Credit</span></div>
+     <p class="welcome">This page shows your promotional credit and its transaction history.</p>
      <button type="button" class="back-balance-btn" onclick="openTab('overview',null)">← Back to balance</button>
     </div>
     <div class="panel balance-history-panel">
@@ -1957,7 +1957,7 @@ async function claimBankBonusDemo(){
  const {error}=await client.from("bank_bonus_demo_claims").insert({user_id:userId,simulated_bank_linked:true});
  if(!activeUser||activeUser.id!==userId)return;
  if(error&&error.code!=="23505"){if(button)button.disabled=false;return message("Promotional credit could not be claimed. Please try again.","error");}
- message(error?"This promotional credit has already been claimed.":"₹99 promotional credit claimed. Display only; not withdrawable.","success");
+ message(error?"This promotional credit has already been claimed.":"₹99 promotional credit claimed.","success");
  closeBankBonusModal();await loadPromotionalCredit();await refreshBankBonusTaskStatus();
 }
 function updateClaimableBonusIndicators(joinBonusClaimed,bankBonusClaimable){
@@ -1987,7 +1987,7 @@ async function claimNewUserBonus(){
  }
  await loadPromotionalCredit();
  await refreshNewUserBonusButton();
- message("₹77 promotional reward claimed successfully! Added to your display-only promotional balance; it is not withdrawable.","success");
+ message("₹77 promotional reward claimed successfully!","success");
 }
 
 let activityFilter = "all";
@@ -2054,7 +2054,7 @@ async function loadPromotionalCredit(){
  if(overviewAmount) overviewAmount.textContent=formatted;
  if(detailsAmount) detailsAmount.textContent=formatted;
  if(label) label.textContent="Account Balance";
- if(status) status.textContent=entries.length ? "Promotional · Display only" : "No promotional credit";
+ if(status) status.textContent=entries.length ? "Promotional Credit" : "No promotional credit";
  const detailsHistory=document.getElementById("balanceDetailsHistory");
  if(detailsHistory){
   detailsHistory.replaceChildren();
@@ -2073,7 +2073,7 @@ async function loadPromotionalCredit(){
     addTicketText(type,"span","","Promotional");
     const state=addTicketText(detailsHistory,"div","activity-row","");
     addTicketText(state,"span","","Status");
-    addTicketText(state,"span","",entry.status || "Promotional · Display Only");
+    addTicketText(state,"span","","Promotional Credit");
     if(entry.reference_code){
      const ref=addTicketText(detailsHistory,"div","activity-row","");
      addTicketText(ref,"span","","Bonus Reference");
@@ -2107,7 +2107,7 @@ async function loadPromotionalCredit(){
     }
     const state=addTicketText(list,"div","activity-row","");
     addTicketText(state,"span","","Status");
-    addTicketText(state,"span","",entry.status);
+    addTicketText(state,"span","","Promotional Credit");
    });
    addTicketText(list,"p","status-note","Promotional display credit only. Not withdrawable and not cash.");
   }
