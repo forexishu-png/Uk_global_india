@@ -168,10 +168,11 @@ body::after{
 .referral-hero-icon{width:54px;height:54px;flex:0 0 54px;border-radius:17px;display:grid;place-items:center;background:#5a4524;font-size:29px}
 .referral-hero strong{font-size:17px;color:#f3d995}.referral-hero p{margin:5px 0 0;color:#c1b59f;font-size:12px;line-height:1.5}
 .referral-link-panel{padding:17px;margin:14px 0;border:1px solid #6f582f;border-radius:17px;background:#171512}
-.referral-label{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#d9b45b;margin-bottom:10px}
-.referral-link-row{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 7px 6px 11px;border:1px solid #65502d;border-radius:11px;background:#0e0d0b}
-.referral-link-row span{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee1c5;font-size:11px;line-height:1.5}
-.referral-link-row .referral-copy-btn{flex:0 0 auto;border:1px solid #b18b49;border-radius:8px;background:linear-gradient(145deg,#72582c,#3b2b14);color:#fff0c7;padding:9px 12px;font-weight:800;font-size:11px;white-space:nowrap}
+.referral-label-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.referral-label{font-size:11px;font-weight:800;letter-spacing:1px;color:#d9b45b;margin:0}
+.referral-link-row{display:flex;align-items:center;gap:8px;min-width:0;padding:11px 13px;border:1px solid #65502d;border-radius:11px;background:#0e0d0b}
+.referral-link-row span{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee1c5;font-size:14px;line-height:1.5;font-weight:800;letter-spacing:1.2px}
+.referral-link-row .referral-copy-btn{flex:0 0 auto;border:1px solid #b18b49;border-radius:8px;background:linear-gradient(145deg,#72582c,#3b2b14);color:#fff0c7;padding:8px 12px;font-weight:800;font-size:11px;white-space:nowrap}
 .referral-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .referral-stat{padding:14px;border:1px solid #4b402d;border-radius:15px;background:#171614;display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center}
 .referral-stat span{grid-row:span 2;font-size:22px}.referral-stat strong{font-size:19px;color:#f1d38c}.referral-stat small{font-size:11px;color:#b9ad98}
@@ -967,8 +968,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div><strong>Build Your Team</strong><p>Share your personal invite link with people you know.</p></div>
     </div>
     <div class="referral-link-panel">
-     <div class="referral-label">YOUR UNIQUE REFERRAL LINK</div>
-     <div class="referral-link-row"><span id="referralLinkText" title="Your unique referral link">Loading your referral link...</span><button type="button" class="referral-copy-btn" onclick="copyReferralLink()">📋 Copy</button></div>
+     <div class="referral-label-row"><div class="referral-label">REFER CODE</div><button type="button" class="referral-copy-btn" onclick="copyReferralCode()">📋 Copy code</button></div>
+     <div class="referral-link-row"><span id="referralLinkText" title="Your referral code">Loading your referral code...</span></div>
     </div>
     <div class="referral-stats-grid">
      <div class="referral-stat"><span>👥</span><strong>—</strong><small>Total team</small></div>
@@ -1766,7 +1767,15 @@ function getReferralLink(){
 }
 function updateReferralLink(){
  const el=document.getElementById("referralLinkText");
- if(el) el.textContent=getReferralLink() || "Your unique link is being prepared...";
+ if(el) el.textContent=currentAccountUid || "Your referral code is being prepared...";
+}
+async function copyReferralCode(){
+ const code=String(currentAccountUid || "");
+ if(!/^\\d{6}$/.test(code)){message("Your referral code is still loading.","info");return;}
+ try{await navigator.clipboard.writeText(code);message("Referral code copied.","success");}
+ catch(error){
+  const temp=document.createElement("textarea");temp.value=code;temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();const copied=document.execCommand("copy");temp.remove();message(copied?"Referral code copied.":"Could not copy the referral code.","info");
+ }
 }
 async function copyReferralLink(){
  const link=getReferralLink();
