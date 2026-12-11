@@ -1966,13 +1966,14 @@ async function loadPromotionalCredit(){
  (bonuses || []).forEach(entry=>{if(entry.withdrawable===false) entries.push(entry);});
  const total=entries.reduce((sum,entry)=>sum+Number(entry.amount_inr || 0),0);
  const formatted="₹"+total.toFixed(2);
- // Sum the advertised task values (not the user's credited ledger).
- // Deduct only tasks this authenticated user has actually claimed.
+ // Include all listed task values plus the ₹77 one-time join bonus.
+ // Deduct the join bonus only for the authenticated user who has claimed it.
  const taskCards=[...document.querySelectorAll("#tab-task .task-amount-pill strong")];
- const taskCatalogTotal=taskCards.reduce((sum,node)=>{
+ const listedTaskTotal=taskCards.reduce((sum,node)=>{
   const amount=Number((node.textContent||"").replace(/[^0-9.]/g,""));
   return sum+(Number.isFinite(amount)?amount:0);
  },0);
+ const taskCatalogTotal=listedTaskTotal+77;
  const claimedTaskValue=joinClaim ? 77 : 0;
  const remainingTaskValue=Math.max(0,taskCatalogTotal-claimedTaskValue);
  const taskTotal=document.getElementById("taskPromotionalTotal");
