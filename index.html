@@ -2593,7 +2593,7 @@ async function renderAdminCustomerUpi(card,profile){
  const section=addTicketText(card,"section","admin-upi-panel","");
  addTicketText(section,"h4","","UPI Binding · Admin only");
  const {data,error}=await client.rpc("admin_list_customer_upi",{p_target_uid:profile.uid});
- if(error){addTicketText(section,"p","status-note","UPI details could not be loaded.");return;}
+ if(error){addTicketText(section,"p","status-note","UPI load failed · "+(error.code||"NO_CODE")+" · "+(error.message||"Unknown database error"));console.error("admin_list_customer_upi failed",{code:error.code,message:error.message,details:error.details,hint:error.hint});return;}
  const current=Array.isArray(data)?data[0]:null;
  const fields=addTicketText(section,"div","admin-upi-fields","");
  const makeField=(label,id,type,value,placeholder)=>{const wrap=addTicketText(fields,"div","","");const l=addTicketText(wrap,"label","",label);l.htmlFor=id;const input=document.createElement("input");input.id=id;input.type=type;input.value=value||"";input.placeholder=placeholder||"";input.maxLength=type==="text"?100:20;wrap.appendChild(input);return input;};
