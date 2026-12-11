@@ -1192,6 +1192,29 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .bank-edit-demo-pin span{display:grid;place-items:center;width:35px;height:42px;border:1px solid #806536;border-radius:8px;background:#17140f;color:#f2d58e;font-size:21px}
 
 </style>
+<style id="ownerUpiFloatStyles">
+#ownerUpiFloatButton{display:none;position:fixed;right:20px;bottom:112px;z-index:10001;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #f2d58d;border-radius:50%;background:radial-gradient(circle at 30% 25%,#806331,#3b2b13 72%);color:#fff0c5;font-size:27px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #d9b45b66;place-items:center}
+#ownerUpiFloatButton #ownerUpiUnreadBadge{position:absolute;right:-4px;top:-5px;min-width:22px;height:22px;padding:0 5px;border:2px solid #17130d;border-radius:99px;background:#e34e56;color:#fff;font-size:11px;line-height:18px}
+#ownerUpiBindingPanel{display:none;position:fixed;right:18px;bottom:184px;z-index:10000;width:min(430px,calc(100vw - 28px));max-height:min(68vh,650px);overflow:auto;padding:15px;border:1px solid #92713a;border-radius:18px;background:linear-gradient(155deg,#211d15,#0e0d0b 72%);color:#f4e6c5;box-shadow:0 18px 55px #000c,0 0 24px #d9b45b25}
+#ownerUpiBindingPanel.is-open{display:block}
+.owner-upi-panel-head{position:sticky;top:-15px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-15px -15px 12px;padding:13px 14px;border-bottom:1px solid #59472b;background:#17140f;border-radius:18px 18px 0 0}
+.owner-upi-panel-head strong{display:block;font-size:15px;color:#f3d995}.owner-upi-panel-head small{display:block;margin-top:4px;font-size:10px;color:#c6b58f}
+.owner-upi-panel-actions{display:flex;gap:5px}.owner-upi-panel-actions button{width:34px;height:34px;min-width:34px;margin:0;padding:0;border:1px solid #725a30;border-radius:9px;background:#2a2316;color:#ffe9b5;font-size:17px;box-shadow:none}
+.owner-upi-notice{margin:8px 0;padding:8px 10px;border:1px solid #4c704e;border-radius:9px;background:#14251a;color:#aee8bd;font-size:11px}
+#ownerUpiBindingRequests .admin-ticket,#ownerUpiBindingConversation .admin-ticket{padding:10px;margin:8px 0}
+#ownerUpiBindingConversation textarea{width:100%;box-sizing:border-box;margin-top:9px}
+#ownerUpiBindingConversation button{width:auto;min-width:100px;padding:9px 12px;margin:7px 6px 0 0}
+#ownerUpiBindingConversation select{width:100%;margin:8px 0}
+body.light-mode #ownerUpiBindingPanel{background:linear-gradient(155deg,#fffdf7,#f1eadb);color:#354258;border-color:#d5bd8a}
+body.light-mode .owner-upi-panel-head{background:#f5eddd;border-color:#d6c49c}
+body.light-mode .owner-upi-panel-head strong{color:#684b1b}
+body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:#acd5b6}
+@media(max-width:520px){
+ #ownerUpiFloatButton{right:14px;bottom:104px;width:56px;height:56px;min-width:56px}
+ #ownerUpiBindingPanel{right:10px;bottom:170px;width:calc(100vw - 20px);max-height:66vh;padding:12px}
+ .owner-upi-panel-head{top:-12px;margin:-12px -12px 10px;padding:11px 12px}
+}
+</style>
 </head>
 <body>
 
@@ -1736,11 +1759,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="dash-heading"><div><h2>Support Inbox</h2><p class="welcome">All customer support tickets, screenshots and status updates.</p></div><button class="compact-details" type="button" onclick="loadAdminCases()">Refresh</button></div>
     <div class="stats-grid"><div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="supportInboxTotal">—</div></div><div class="stat-card"><div class="stat-label">Open / review</div><div class="stat-value" id="supportInboxOpen">—</div></div><div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-value" id="supportInboxResolved">—</div></div></div>
     <div id="adminCases" class="admin-list panel">Loading support inbox...</div>
-    <div class="panel" id="ownerUpiBindingPanel" style="display:none">
-     <div class="dash-heading"><div><h3>UPI Binding Requests · Owner Inbox</h3><p class="welcome">Visible only to owner UID 215905. Review the customer request and reply in the private chat.</p></div><button class="compact-details" type="button" onclick="loadOwnerUpiBindingRequests()">Refresh</button></div>
-     <div id="ownerUpiBindingRequests" class="admin-list">Loading UPI binding requests...</div>
-     <div id="ownerUpiBindingConversation" class="admin-list" style="margin-top:14px"></div>
-    </div>
+
    </section>
    <section id="tab-security" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -1779,6 +1798,22 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Z"/><path d="M20 12h-2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v-7Z"/><path d="M16 20c-1 .7-2.3 1-4 1"/></svg>
  <span class="support-bubble-dot" aria-hidden="true"></span>
 </button>
+<button id="ownerUpiFloatButton" type="button" aria-label="Open UPI support inbox" title="UPI Support Inbox" onclick="toggleOwnerUpiFloatPanel()">
+ <span aria-hidden="true">₱</span><span id="ownerUpiUnreadBadge" hidden>0</span>
+</button>
+<div id="ownerUpiBindingPanel" aria-label="Owner UPI support inbox" aria-hidden="true">
+ <div class="owner-upi-panel-head">
+  <div><strong>UPI Support Inbox</strong><small>Private owner workspace · UID 215905</small></div>
+  <div class="owner-upi-panel-actions">
+   <button type="button" onclick="enableOwnerUpiNotifications()" title="Enable browser notifications" aria-label="Enable notifications">🔔</button>
+   <button type="button" onclick="loadOwnerUpiBindingRequests()" title="Refresh requests" aria-label="Refresh">↻</button>
+   <button type="button" onclick="toggleOwnerUpiFloatPanel(false)" title="Close inbox" aria-label="Close">×</button>
+  </div>
+ </div>
+ <div class="owner-upi-notice" id="ownerUpiNotificationState">Live inbox · Keep this page open for instant alerts.</div>
+ <div id="ownerUpiBindingRequests" class="admin-list">Loading UPI binding requests...</div>
+ <div id="ownerUpiBindingConversation" class="admin-list" style="margin-top:12px"></div>
+</div>
 
 <script>
 let siteConfirmResolver=null;
@@ -2454,6 +2489,7 @@ function showDashboard(user){
  checkAdminAccess();
  checkTimedAccountNotice(user);
  loadAnnouncements();
+ setTimeout(()=>{if(isUpiSupportOwner)startOwnerUpiRealtime();},700);
 }
 
 function detectLoginDevice(){
@@ -2914,7 +2950,7 @@ async function sendUpiBindingMessage(isAdmin){
 async function loadOwnerUpiBindingRequests(){
  const panel=document.getElementById("ownerUpiBindingPanel"),host=document.getElementById("ownerUpiBindingRequests");
  if(!isUpiSupportOwner||!panel||!host)return;
- panel.style.display="block";host.textContent="Loading requests...";
+ host.textContent="Loading requests...";
  const {data,error}=await client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,status,created_at").order("created_at",{ascending:false}).limit(100);
  if(error){host.textContent="Could not load requests: "+error.message;return;}
  host.replaceChildren();
@@ -2936,6 +2972,7 @@ async function loadOwnerUpiBindingRequests(){
 async function loadOwnerUpiBindingConversation(requestId){
  if(!isUpiSupportOwner)return message("Owner access required.","error");
  ownerUpiBindingActiveRequestId=requestId;
+ toggleOwnerUpiFloatPanel(true);
  const host=document.getElementById("ownerUpiBindingConversation");if(!host)return;
  host.textContent="Loading conversation...";
  const [{data:request,error:rError},{data:messages,error:mError}]=await Promise.all([
@@ -3570,8 +3607,77 @@ async function checkAdminAccess(){
   isUpiSupportOwner=!profileError&&profile?.uid==="215905";
   if(item) item.style.display = isSupportAdmin ? "block" : "none";
   const ownerPanel=document.getElementById("ownerUpiBindingPanel");
-  if(ownerPanel)ownerPanel.style.display=isUpiSupportOwner?"block":"none";
+  const ownerFloat=document.getElementById("ownerUpiFloatButton");
+  if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.display="none";ownerPanel.setAttribute("aria-hidden","true");}
+  if(ownerFloat)ownerFloat.style.display=isUpiSupportOwner?"grid":"none";
+  if(isUpiSupportOwner){loadOwnerUpiBindingRequests();updateOwnerUpiUnreadCount();}
  }catch(error){ console.warn("Admin access check unavailable:",error.message); }
+}
+
+let ownerUpiNotificationChannel=null,ownerUpiLastSeenAt=Date.now(),ownerUpiUnreadCount=0,ownerUpiNotificationReady=false;
+function toggleOwnerUpiFloatPanel(force){
+ if(!isUpiSupportOwner)return;
+ const panel=document.getElementById("ownerUpiBindingPanel");if(!panel)return;
+ const open=typeof force==="boolean"?force:!panel.classList.contains("is-open");
+ panel.classList.toggle("is-open",open);panel.setAttribute("aria-hidden",String(!open));
+ if(open){loadOwnerUpiBindingRequests();updateOwnerUpiUnreadCount();}
+}
+async function updateOwnerUpiUnreadCount(){
+ if(!isUpiSupportOwner)return;
+ const {count,error}=await client.from("upi_binding_messages").select("id",{count:"exact",head:true}).eq("sender_role","customer").gt("created_at",new Date(ownerUpiLastSeenAt).toISOString());
+ if(error)return;
+ ownerUpiUnreadCount=count||0;
+ const badge=document.getElementById("ownerUpiUnreadBadge");
+ if(badge){badge.hidden=ownerUpiUnreadCount===0;badge.textContent=ownerUpiUnreadCount>99?"99+":String(ownerUpiUnreadCount);}
+}
+async function enableOwnerUpiNotifications(){
+ if(!isUpiSupportOwner)return;
+ const state=document.getElementById("ownerUpiNotificationState");
+ if(!("Notification" in window)){if(state)state.textContent="Browser notifications are not supported on this device.";return;}
+ const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;
+ ownerUpiNotificationReady=permission==="granted";
+ if(state)state.textContent=ownerUpiNotificationReady?"Browser notifications enabled. Keep this page open for live alerts.":"Notifications are blocked. Allow them in your browser site settings.";
+ if(ownerUpiNotificationReady)message("UPI support notifications enabled.","success");
+}
+function playOwnerUpiAlert(){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  const ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type="sine";osc.frequency.setValueAtTime(880,ctx.currentTime);
+  gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.38);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.4);osc.onended=()=>ctx.close();
+ }catch(e){console.warn("UPI alert sound unavailable",e);}
+}
+function notifyOwnerUpiActivity(kind,payload){
+ if(!isUpiSupportOwner||payload?.eventType!=="INSERT")return;
+ const row=payload.new||{};
+ if(kind==="upi_binding_messages"&&row.sender_role!=="customer")return;
+ ownerUpiUnreadCount++;
+ const badge=document.getElementById("ownerUpiUnreadBadge");
+ if(badge){badge.hidden=false;badge.textContent=ownerUpiUnreadCount>99?"99+":String(ownerUpiUnreadCount);}
+ const title=kind==="upi_binding_requests"?"New UPI binding request":"New customer message";
+ const body=kind==="upi_binding_requests"?"A customer submitted a UPI binding request.":"A customer sent a message in UPI support chat.";
+ playOwnerUpiAlert();
+ if("Notification" in window&&Notification.permission==="granted"){
+  try{const n=new Notification(title,{body,tag:"ukpg-upi-support-"+(row.request_id||row.id||Date.now()),renotify:true});n.onclick=()=>{window.focus();toggleOwnerUpiFloatPanel(true);};}catch(e){console.warn("Browser notification failed",e);}
+ }else if(document.visibilityState==="visible"){message(title+" — open your UPI Support inbox.","info",6000);}
+ if(document.visibilityState==="visible"&&!document.getElementById("ownerUpiBindingPanel")?.classList.contains("is-open")){}
+ if(kind==="upi_binding_requests"||kind==="upi_binding_messages")runLiveRefresh(()=>loadOwnerUpiBindingRequests());
+ if(ownerUpiBindingActiveRequestId&&kind==="upi_binding_messages")runLiveRefresh(()=>loadOwnerUpiBindingConversation(ownerUpiBindingActiveRequestId));
+}
+function startOwnerUpiRealtime(){
+ if(!isUpiSupportOwner||ownerUpiNotificationChannel)return;
+ ownerUpiNotificationChannel=client.channel("ukpg-owner-upi-inbox-"+activeUser.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"upi_binding_requests"},payload=>notifyOwnerUpiActivity("upi_binding_requests",payload))
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"upi_binding_messages"},payload=>notifyOwnerUpiActivity("upi_binding_messages",payload))
+  .subscribe((status)=>{
+   const state=document.getElementById("ownerUpiNotificationState");
+   if(status==="SUBSCRIBED"){if(state)state.textContent="Live inbox connected · New requests and customer messages alert instantly while this page is open.";}
+   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){if(state)state.textContent="Live connection reconnecting. Keep this page open; refresh if alerts stop.";}
+  });
+}
+function stopOwnerUpiRealtime(){
+ if(ownerUpiNotificationChannel){client.removeChannel(ownerUpiNotificationChannel);ownerUpiNotificationChannel=null;}
 }
 
 let liveUpdateChannel = null;
@@ -3583,7 +3689,7 @@ const LIVE_TABLES = [
  "profiles","promotional_credits","promotional_credit_adjustments",
  "transaction_history_demo","site_announcements","support_cases",
  "account_suspension_notices","account_deletion_requests","admin_access",
- "admin_audit_logs","login_history","demo_requests"
+ "admin_audit_logs","login_history","demo_requests","upi_binding_requests","upi_binding_messages"
 ];
 
 function stopLiveUpdates(){
@@ -3715,7 +3821,7 @@ function refreshLiveSections(changes){
   if(tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminDashboard());
  }
  if(changes.has("upi_binding_requests")){
-  if(isUpiSupportOwner && (tab==="support-admin"||tab==="admin"))runLiveRefresh(()=>loadOwnerUpiBindingRequests());
+  if(isUpiSupportOwner)runLiveRefresh(()=>loadOwnerUpiBindingRequests());
  }
  if(changes.has("upi_binding_messages")){
   if(upiBindingActiveRequestId && touchesOwn("upi_binding_requests"))runLiveRefresh(()=>loadCustomerUpiBindingChat());
@@ -4056,7 +4162,11 @@ async function updateSupportCase(id,status,note,priority){
 
 async function logout(){
  stopLiveUpdates();
+ stopOwnerUpiRealtime();
  activeUser = null;
+ isUpiSupportOwner=false;
+ const ownerFloat=document.getElementById("ownerUpiFloatButton");if(ownerFloat)ownerFloat.style.display="none";
+ const ownerPanel=document.getElementById("ownerUpiBindingPanel");if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.display="none";}
  resetNewUserBonusButton();
  sessionStorage.removeItem("ukpg_last_tab");
  document.getElementById("dashboard").classList.remove("page-scroll-active");
