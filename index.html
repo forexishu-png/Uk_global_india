@@ -904,6 +904,41 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
 .wallet-bank-actions button.danger{border-color:#713b37;background:#301b1a;color:#ffb9b2}
 
 
+
+/* Smooth, consistent motion polish */
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+#dashboard section[style*="display: block"]{animation:ukFadeUp .32s cubic-bezier(.22,.8,.24,1) both}
+@keyframes ukFadeUp{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.stat-card,.quick-card,.panel,.admin-ticket,.admin-customer-card,.profile-app,.quick-link-btn,.wallet-bind-tab,.home-transaction-row,.activity-row{
+  transition:transform .28s cubic-bezier(.2,.75,.25,1),border-color .28s ease,background-color .28s ease,box-shadow .28s ease,color .22s ease;
+}
+.dash-nav .menu-item,.bottom-dock button,#bottomDock button{
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),background-color .24s ease,color .24s ease,box-shadow .24s ease;
+}
+input,select,textarea{
+  transition:border-color .24s ease,box-shadow .24s ease,background-color .24s ease;
+}
+#toast{
+  transition:opacity .28s ease,transform .34s cubic-bezier(.2,.8,.25,1),visibility .28s ease!important;
+}
+.bank-bind-success{transition:opacity .28s ease,visibility .28s ease}
+.bank-bind-success.show .bank-bind-success-card{animation:bankSuccessCardIn .42s cubic-bezier(.2,.8,.2,1) both}
+.bank-bind-success.show .bank-bind-success-circle{animation:bankSuccessCircle .42s cubic-bezier(.2,.8,.2,1) .08s both}
+.bank-bind-success.show .bank-bind-success-check path{animation:bankSuccessTick .34s ease .22s both}
+.bank-bind-success.show .bank-bind-success-title{animation:bankSuccessText .3s ease .32s both}
+.bank-bind-success.show .bank-bind-success-subtitle{animation:bankSuccessText .3s ease .4s both}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .stat-card:hover,.quick-card:hover,.profile-app:hover{transform:translateY(-3px)}
+  .quick-link-btn:hover{transform:translateY(-2px)}
+}
+@media(hover:none){
+  .stat-card:active,.quick-card:active,.quick-link-btn:active{transform:scale(.985)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
 </style>
 </head>
 <body>
