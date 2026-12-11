@@ -1013,17 +1013,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <span class="quick-link-icon task-icon">💰</span><span class="quick-link-copy"><strong>TASK</strong><small>Rewards</small></span>
      </button>
     </div>
-    <section class="selling-control" aria-label="Selling availability">
-     <div class="selling-copy">
-      <span class="selling-eyebrow">ACCOUNT PREFERENCE</span>
-      <strong id="sellingStateLabel">Selling on</strong>
-      <small id="sellingStateHint">Selling is enabled for this account.</small>
-     </div>
-     <button id="sellingToggle" class="selling-switch is-on" type="button" role="switch" aria-checked="true" onclick="toggleSellingState()">
-      <span class="selling-switch-track"><span class="selling-switch-knob"></span></span>
-      <span class="selling-switch-text" id="sellingSwitchText">ON</span>
-     </button>
-    </section>
     <div class="transactions-preview">
      <div class="transactions-heading"><h3>Transaction</h3><button type="button" class="see-all-link" onclick="openTab('activity',null)">See all</button></div>
      <div id="homeTransactions" class="transactions-empty">Loading transactions...</div>
@@ -1045,6 +1034,17 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <h2>Wallet</h2>
       <p>Manage the account details associated with your profile.</p>
      </div>
+     <section class="selling-control" aria-label="Selling availability">
+      <div class="selling-copy">
+       <span class="selling-eyebrow">SELLING PREFERENCE</span>
+       <strong id="sellingStateLabel">Selling on</strong>
+       <small id="sellingStateHint">Selling is enabled for this account.</small>
+      </div>
+      <button id="sellingToggle" class="selling-switch is-on" type="button" role="switch" aria-checked="true" onclick="toggleSellingState()">
+       <span class="selling-switch-track"><span class="selling-switch-knob"></span></span>
+       <span class="selling-switch-text" id="sellingSwitchText">ON</span>
+      </button>
+     </section>
      <div class="wallet-account-card">
       <div class="wallet-account-head">
        <div class="wallet-account-title"><div class="wallet-bank-icon">▤</div><div><strong>Payout Account</strong><small>Manage your saved bank accounts</small></div></div>
