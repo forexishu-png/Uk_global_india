@@ -2068,8 +2068,10 @@ async function loadPromotionalCredit(){
  const remainingTaskValue=Math.max(0,taskCatalogTotal-claimedTaskValue);
  const taskTotal=document.getElementById("taskPromotionalTotal");
  const taskCount=document.getElementById("taskPromotionalCount");
+ const bankStatus=document.getElementById("bankBonusTaskStatus");
  if(taskTotal)taskTotal.textContent="₹"+remainingTaskValue.toFixed(2);
  if(taskCount)taskCount.textContent="₹"+taskCatalogTotal.toFixed(2)+" total listed tasks · ₹"+claimedTaskValue.toFixed(2)+" claimed by this UID · Display only";
+ if(bankStatus)bankStatus.textContent=bankClaim?"PROMOTIONAL REWARD · CLAIMED":"PROMOTIONAL DEMO · TAP TO VIEW";
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
