@@ -2655,22 +2655,40 @@ async function searchAdminCustomer(){
  if(error){panel.textContent="Lookup failed: "+error.message;return;}
  if(!p){adminCurrentCustomerId=null;panel.textContent="No customer found.";return;}
  adminCurrentCustomerId=p.id;
- const [b,a,l,h,n]=await Promise.all([
+ const [b,a,l,h,n,emailResult,orderResult,bankResult]=await Promise.all([
   client.from("promotional_credits").select("amount_inr,transaction_id,description,created_at").eq("user_id",p.id).maybeSingle(),
   client.from("promotional_credit_adjustments").select("amount_inr,transaction_id,description,created_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(30),
   client.from("login_history").select("logged_in_at,device_label,browser_name,platform_name").eq("user_id",p.id).order("logged_in_at",{ascending:false}).limit(10),
   client.from("transaction_history_demo").select("record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",p.id).order("created_at",{ascending:false}).limit(20),
-  client.from("account_suspension_notices").select("suspended_until,reason,created_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
+  client.from("account_suspension_notices").select("suspended_until,reason,created_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+  client.from("username_auth_map").select("email").eq("user_id",p.id).maybeSingle(),
+  client.from("demo_requests").select("id,request_type,amount,status,note,created_at,updated_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(25),
+  client.from("user_bank_accounts").select("id,account_last4,is_primary,created_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(5)
  ]);
  const bad=[b,a,l,h,n].find(x=>x.error);if(bad){panel.textContent="Details load failed: "+bad.error.message;return;}
- const base=b.data,adjust=a.data||[],total=Number(base?.amount_inr||0)+adjust.reduce((s,x)=>s+Number(x.amount_inr||0),0),notice=n.data;
+ const base=b.data,adjust=a.data||[],total=Number(base?.amount_inr||0)+adjust.reduce((sum,x)=>sum+Number(x.amount_inr||0),0),notice=n.data;
+ const email=emailResult.error?"Restricted":(emailResult.data?.email||"Not available");
+ const requests=orderResult.error?null:(orderResult.data||[]);
+ const bankAccounts=bankResult.error?null:(bankResult.data||[]);
  panel.replaceChildren();const card=addTicketText(panel,"div","admin-customer-card","");
  addTicketText(card,"div","admin-customer-title",p.username ? "@"+p.username : (p.full_name||"Customer"));
  const grid=addTicketText(card,"div","admin-customer-grid","");
- adminField(grid,"Username",p.username);adminField(grid,"UID",p.uid);adminField(grid,"Registered",new Date(p.created_at).toLocaleString());adminField(grid,"Mobile",p.mobile);adminField(grid,"Telegram ID",p.telegram_id);
- adminField(grid,"Promotional balance (display-only)","₹"+total.toFixed(2));adminField(grid,"Base promotional credit","₹"+Number(base?.amount_inr||0).toFixed(2));
+ adminField(grid,"Registered No.",p.mobile||"Not provided");
+ adminField(grid,"Email",email);
+ adminField(grid,"UID",p.uid||"—");
+ adminField(grid,"Registered",p.created_at?new Date(p.created_at).toLocaleString():"—");
+ adminField(grid,"Orders / Requests",requests===null?"Restricted":String(requests.length)+" demo request(s)");
+ adminField(grid,"Balance","₹"+total.toFixed(2)+" · Promotional / display-only");
+ adminField(grid,"Account Bound",bankAccounts===null?"Protected · access restricted":bankAccounts.length?bankAccounts.length+" linked · "+bankAccounts.map(x=>"•••• "+x.account_last4+(x.is_primary?" (Primary)":"")).join(", "):"No linked bank account");
+ adminField(grid,"UPI Bind","Not configured in current records");
+ adminField(grid,"Telegram ID",p.telegram_id||"Not linked");
  const until=notice?.suspended_until?new Date(notice.suspended_until):null;
- adminField(grid,"Timed notice",until&&until>Date.now()?"Active until "+until.toLocaleString():"Not active");adminField(grid,"Notice reason",notice?.reason);
+ adminField(grid,"Timed notice",until&&until>Date.now()?"Active until "+until.toLocaleString():"Not active");adminField(grid,"Notice reason",notice?.reason||"—");
+ addTicketText(card,"p","status-note","Privacy: bank details remain encrypted and are not exposed here. UPI binding and live order processing are not currently represented by a connected database record.");
+ if(requests?.length){
+  addTicketText(card,"div","admin-subhead","Recent order / request records (demo)");
+  requests.forEach(x=>{const row=addTicketText(card,"div","admin-activity-row","");addTicketText(row,"strong","",String(x.request_type||"Request")+" · "+String(x.status||"pending"));addTicketText(row,"div","",[(x.amount!=null?"₹"+Number(x.amount).toFixed(2):""),x.note||"",x.created_at?new Date(x.created_at).toLocaleString():""].filter(Boolean).join(" · "));});
+ }
  addTicketText(card,"div","admin-subhead","Promotional credit adjustment");
  const promo=addTicketText(card,"div","admin-action-grid","");
  let w=addTicketText(promo,"div","","");addTicketText(w,"label","admin-label","Amount (₹)");
