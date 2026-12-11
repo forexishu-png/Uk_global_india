@@ -3608,9 +3608,9 @@ async function checkAdminAccess(){
   if(item) item.style.display = isSupportAdmin ? "block" : "none";
   const ownerPanel=document.getElementById("ownerUpiBindingPanel");
   const ownerFloat=document.getElementById("ownerUpiFloatButton");
-  if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.display="none";ownerPanel.setAttribute("aria-hidden","true");}
+  if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.removeProperty("display");ownerPanel.setAttribute("aria-hidden","true");}
   if(ownerFloat)ownerFloat.style.display=isUpiSupportOwner?"grid":"none";
-  if(isUpiSupportOwner){loadOwnerUpiBindingRequests();updateOwnerUpiUnreadCount();}
+  if(isUpiSupportOwner){loadOwnerUpiBindingRequests();updateOwnerUpiUnreadCount();startOwnerUpiRealtime();}
  }catch(error){ console.warn("Admin access check unavailable:",error.message); }
 }
 
@@ -3651,7 +3651,7 @@ function playOwnerUpiAlert(){
 function notifyOwnerUpiActivity(kind,payload){
  if(!isUpiSupportOwner||payload?.eventType!=="INSERT")return;
  const row=payload.new||{};
- if(kind==="upi_binding_messages"&&row.sender_role!=="customer")return;
+ if(kind==="upi_binding_messages"&&(row.sender_role!=="customer"||row.message==="I have submitted my UPI binding assistance request. Please guide me through the next steps."))return;
  ownerUpiUnreadCount++;
  const badge=document.getElementById("ownerUpiUnreadBadge");
  if(badge){badge.hidden=false;badge.textContent=ownerUpiUnreadCount>99?"99+":String(ownerUpiUnreadCount);}
