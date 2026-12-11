@@ -939,6 +939,15 @@ input,select,textarea{
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
+/* Keep transaction and wallet pages in their own scroll area */
+body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
+#dashboard.page-scroll-active{height:calc(100dvh - 16px);display:flex;flex-direction:column;margin:8px auto;overflow:hidden}
+#dashboard.page-scroll-active .dash-top{flex:0 0 auto}
+#dashboard.page-scroll-active .dash-layout{flex:1 1 auto;min-height:0;height:0;overflow:hidden}
+#dashboard.page-scroll-active .dash-main{height:100%;max-height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable}
+#dashboard.page-scroll-active .dash-main::-webkit-scrollbar{width:4px}
+#dashboard.page-scroll-active .dash-main::-webkit-scrollbar-thumb{background:#80652f;border-radius:8px}
+@media(max-width:700px){#dashboard.page-scroll-active{height:calc(100dvh - 10px);margin:5px auto 5px}#dashboard.page-scroll-active .dash-main{padding-bottom:calc(30px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -1852,7 +1861,10 @@ function showDashboard(user){
  document.getElementById("userEmail").value = user?.email || "";
  document.getElementById("menuUserEmail").textContent = user?.email || "—";
  closeAccountMenu();
- openTab("overview",document.querySelector('[data-tab="overview"]'));
+ const savedTab=sessionStorage.getItem("ukpg_last_tab");
+  const restorableTabs=["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","pin","notifications","faq"];
+  const initialTab=restorableTabs.includes(savedTab)&&document.getElementById("tab-"+savedTab)?savedTab:"overview";
+  openTab(initialTab,document.querySelector('[data-tab="'+initialTab+'"]'));
  loadPromotionalCredit();
  loadSellingPreference();
  loadProfile();
@@ -2306,6 +2318,10 @@ async function editWalletBank(account){
  message("Bank account updated securely.","success");await loadWalletBankAccounts();
 }
 function openTab(name,button){
+ const useInnerScroll=["activity","wallet"].includes(name);
+ document.getElementById("dashboard").classList.toggle("page-scroll-active",useInnerScroll);
+ document.body.classList.toggle("page-scroll-lock",useInnerScroll);
+ if(name!=="admin"&&name!=="support-admin")sessionStorage.setItem("ukpg_last_tab",name);
  ["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
@@ -3000,6 +3016,9 @@ async function updateSupportCase(id,status,note,priority){
 async function logout(){
  stopLiveUpdates();
  activeUser = null;
+ sessionStorage.removeItem("ukpg_last_tab");
+ document.getElementById("dashboard").classList.remove("page-scroll-active");
+ document.body.classList.remove("page-scroll-lock");
  await client.auth.signOut();
  document.getElementById("dashboard").style.display = "none";
  document.getElementById("auth").style.display = "block";
@@ -3018,6 +3037,31 @@ client.auth.getSession().then(({data})=>{
  if(data.session) showDashboard(data.session.user);
 });
 
+
+/* Pull down inside Transaction / Wallet to refresh only that section */
+(function setupSectionPullRefresh(){
+ let startY=0,startX=0,pulling=false;
+ function refreshCurrentSection(){
+  const active=document.querySelector('#dashboard .dash-main > section[style*="display: block"]');
+  if(!active)return;
+  if(active.id==="tab-activity"){loadPromotionalCredit();message("Transaction history refreshed.","success");}
+  else if(active.id==="tab-wallet"){loadWalletBankAccounts();message("Bank details refreshed.","success");}
+ }
+ document.addEventListener("DOMContentLoaded",()=>{
+  const scroller=document.querySelector("#dashboard .dash-main");
+  if(!scroller)return;
+  scroller.addEventListener("touchstart",event=>{
+   if(!document.getElementById("dashboard").classList.contains("page-scroll-active")||scroller.scrollTop>2)return;
+   const touch=event.touches[0];startY=touch.clientY;startX=touch.clientX;pulling=true;
+  },{passive:true});
+  scroller.addEventListener("touchend",event=>{
+   if(!pulling)return;pulling=false;
+   const touch=event.changedTouches[0],dy=touch.clientY-startY,dx=Math.abs(touch.clientX-startX);
+   if(dy>85&&dy>dx*1.3&&scroller.scrollTop<=2)refreshCurrentSection();
+  },{passive:true});
+  scroller.addEventListener("touchcancel",()=>{pulling=false;},{passive:true});
+ });
+})();
 
 // Progressive Web App installation and update handling
 let deferredInstallPrompt = null;
