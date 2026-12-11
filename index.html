@@ -3115,12 +3115,7 @@ async function loadOwnerUpiBindingConversation(requestId){
  const title=addTicketText(host,"h3","","Private chat · UID "+(profile?.uid||"—"));
  addTicketText(host,"p","admin-ticket-meta",request.app_name+" · "+request.phone_number+" · "+new Date(request.created_at).toLocaleString());
  addTicketText(host,"p","admin-ticket-meta","Account holder: "+(request.account_holder||"Not supplied")+" · UPI ID: "+(request.upi_id||"Not supplied"));
- const status=document.createElement("select");["pending","in_progress","resolved","rejected"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.replace(/_/g," ");status.appendChild(o);});status.value=request.status;host.appendChild(status);
- const save=addTicketText(host,"button","secondary","Update request status");save.type="button";save.addEventListener("click",async()=>{
-  const {error}=await client.from("upi_binding_requests").update({status:status.value,updated_at:new Date().toISOString()}).eq("id",requestId);
-  if(error)return message("Status update failed: "+error.message,"error");
-  message("Request status updated.","success");await loadOwnerUpiBindingRequests();
- });
+ addTicketText(host,"p","admin-ticket-meta","Current status: "+request.status.replace(/_/g," ")+". Use the request card actions to approve or request a retry.");
  const thread=addTicketText(host,"div","admin-list","");
  (messages||[]).forEach(m=>{
   const raw=String(m.message||"");
