@@ -1889,7 +1889,7 @@ async function loadPromotionalCredit(){
     addTicketText(row,"strong",Number(entry.amount_inr)>=0?"amount-credit":"amount-debit",(Number(entry.amount_inr)>=0?"+₹":"-₹")+Math.abs(Number(entry.amount_inr)).toFixed(2));
     const trx=addTicketText(detailsHistory,"div","activity-row","");
     addTicketText(trx,"span","","TRX ID");
-    addTicketText(trx,"span","",entry.transaction_id);
+    addTicketText(trx,"span","","Promotional Bonus");
     const type=addTicketText(detailsHistory,"div","activity-row","");
     addTicketText(type,"span","","Transaction Type");
     addTicketText(type,"span","","Promotional");
@@ -1921,7 +1921,7 @@ async function loadPromotionalCredit(){
     addTicketText(type,"span","","Promotional");
     const trx=addTicketText(list,"div","activity-row","");
     addTicketText(trx,"span","","TRX ID");
-    addTicketText(trx,"span","",entry.transaction_id);
+    addTicketText(trx,"span","","Promotional Bonus");
     if(entry.reference_code){
      const ref=addTicketText(list,"div","activity-row","");
      addTicketText(ref,"span","","Bonus Reference");
