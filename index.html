@@ -2772,10 +2772,11 @@ async function copyWalletUpiId(value,button){
  }catch(error){message("Could not copy UPI ID. Please copy it manually.","error");}
 }
 async function toggleWalletUpiSelling(button){
- if(!button||button.disabled)return;const next=button.dataset.enabled!=="true";button.disabled=true;
- const {data,error}=await client.rpc("set_my_upi_selling_enabled",{p_enabled:next});button.disabled=false;
+ if(!button||button.disabled||!button.dataset.accountId)return;
+ const next=button.dataset.enabled!=="true";button.disabled=true;
+ const {data,error}=await client.rpc("set_my_upi_account_selling_enabled",{p_account_id:button.dataset.accountId,p_enabled:next});button.disabled=false;
  if(error||!data?.success)return message(data?.message||"Could not update UPI selling preference.","error");
- message(next?"UPI selling enabled.":"UPI selling disabled.","success");await loadWalletUpiAccount();
+ message(next?"UPI selling enabled for this UPI.":"UPI selling disabled for this UPI.","success");await loadWalletUpiAccount();
 }
 function openWalletUpiDelete(){const modal=document.getElementById("walletUpiDeleteModal");if(modal){walletUpiDeletePending=true;modal.hidden=false;}}
 function closeWalletUpiDelete(){const modal=document.getElementById("walletUpiDeleteModal");if(modal)modal.hidden=true;walletUpiDeletePending=false;}
