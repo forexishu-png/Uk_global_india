@@ -1027,10 +1027,10 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 <div id="bankBonusDemoModal" role="dialog" aria-modal="true" aria-labelledby="bankBonusDemoTitle" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:18px;background:#000b">
  <div style="width:min(100%,420px);padding:22px;border:1px solid #a98743;border-radius:16px;background:linear-gradient(145deg,#282116,#111);box-shadow:0 18px 50px #000b">
   <div style="color:#d9b45b;font-size:10px;font-weight:900;letter-spacing:1.4px">PROMOTIONAL DEMO · TEST MODE</div>
-  <h3 id="bankBonusDemoTitle" style="margin:9px 0;color:#f5dfaa">Bank Bonus · ₹99</h3>
-  <p style="color:#c9bd9d;font-size:13px;line-height:1.6">This is a simulated bank-link step only. No real bank account is connected. Do not enter account numbers, IFSC, OTP, PIN or passwords. The ₹99 credit is display-only and cannot be withdrawn.</p>
+  <h3 id="bankBonusDemoTitle" style="margin:9px 0;color:#f5dfaa">Bank Bonus · ₹77</h3>
+  <p style="color:#c9bd9d;font-size:13px;line-height:1.6">This is a simulated bank-link step only. No real bank account is connected. Do not enter account numbers, IFSC, OTP, PIN or passwords. The ₹77 credit is display-only and cannot be withdrawn.</p>
   <div id="bankBonusDemoActions"><button id="simulateBankBindButton" type="button" onclick="simulateBankBonusBinding()">Simulate Bank Binding</button><button type="button" class="secondary" onclick="closeBankBonusModal()">Close</button></div>
-  <div id="bankBonusClaimActions" style="display:none;margin-top:12px"><p style="color:#78d99a;font-size:12px;font-weight:800">Demo bank step completed · ₹99 promotional credit is now claimable.</p><button id="claimBankBonusButton" type="button" onclick="claimBankBonusDemo()">Claim ₹99 Promotional Credit</button><button type="button" class="secondary" onclick="closeBankBonusModal()">Later</button></div>
+  <div id="bankBonusClaimActions" style="display:none;margin-top:12px"><p style="color:#78d99a;font-size:12px;font-weight:800">Bank verification step completed · ₹77 promotional credit is now claimable.</p><button id="claimBankBonusButton" type="button" onclick="claimBankBonusDemo()">Claim ₹77 Promotional Credit</button><button type="button" class="secondary" onclick="closeBankBonusModal()">Later</button></div>
  </div>
 </div>
 
@@ -1298,10 +1298,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <span class="new-user-bonus-copy"><strong>UK Payments Reward</strong><small>One-time promotional reward · Display only</small></span>
       <span class="new-user-bonus-amount">Claim ₹77 <span aria-hidden="true">›</span></span>
      </button>
-     <div role="button" tabindex="0" aria-label="Open Bank Bonus promotional demo" onclick="showBankBonusNotice()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showBankBonusNotice()}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006,inset 0 1px 0 #f7e4b333;cursor:pointer">
+     <div role="button" tabindex="0" aria-label="Open Bank Bonus promotional credit" onclick="showBankBonusNotice()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showBankBonusNotice()}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006,inset 0 1px 0 #f7e4b333;cursor:pointer">
       <span style="display:flex;align-items:center;gap:13px;color:#f8e9c6;font-weight:850"><span style="display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#f9e8b7,#b98a37);border:1px solid #f5d98e;box-shadow:0 0 0 3px #c59a4b2b,0 5px 16px #0008">
        <svg viewBox="0 0 32 32" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bank icon"><path d="M4 11.2 16 5l12 6.2v2H4v-2Z" fill="#493416" stroke="#493416" stroke-width="1.2"/><path d="M6.5 14.5h19M5 26.5h22M7 24.5v-8m6 8v-8m6 8v-8m6 8v-8" stroke="#493416" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 27.5h25" stroke="#493416" stroke-width="2.5" stroke-linecap="round"/></svg>
-      </span><span><span style="display:block;font-size:15px">01 · Bank Bonus</span><span id="bankBonusTaskStatus" style="display:block;margin-top:3px;color:#c8b58e;font-size:10px;font-weight:600;letter-spacing:.5px">PROMOTIONAL DEMO · TAP TO VIEW</span></span><span id="bankBonusClaimDot" class="claimable-dot" aria-label="Claimable promotional credit"></span></span><span class="task-amount-pill" aria-label="₹99 promotional display amount"><strong style="color:#9bf0ad;font-size:18px">₹99</strong></span>
+      </span><span><span style="display:block;font-size:15px">01 · Bank Bonus</span><span id="bankBonusTaskStatus" style="display:block;margin-top:3px;color:#c8b58e;font-size:10px;font-weight:600;letter-spacing:.5px">PROMOTIONAL CREDIT · TAP TO VIEW</span></span><span id="bankBonusClaimDot" class="claimable-dot" aria-label="Claimable promotional credit"></span></span><span class="task-amount-pill" aria-label="₹77 promotional display amount"><strong style="color:#9bf0ad;font-size:18px">₹77</strong></span>
      </div>
      <div style="margin:0 0 22px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px">
@@ -1327,7 +1327,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#f2f6ff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://cdn.simpleicons.org/googlepay" alt="Google Pay logo" style="width:27px;height:27px;object-fit:contain"></span>GPay Business</span><span class="task-amount-pill" aria-label="₹25 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹25</strong></span></article>
       </div>
      </div>
-     <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Promotional display only. ₹77 New User Bonus and ₹99 Bank Bonus are one-time, non-withdrawable demo credits. Other task amounts are illustrative only. No real bank or wallet is connected and no financial details are required. Never share UPI PINs, OTPs, passwords or banking credentials. Brand names and logos belong to their respective owners; their appearance does not imply affiliation, sponsorship, or endorsement.</div>
+     <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Promotional display only. ₹77 New User Bonus and ₹77 Bank Bonus are one-time, non-withdrawable demo credits. Other task amounts are illustrative only. No real bank or wallet is connected and no financial details are required. Never share UPI PINs, OTPs, passwords or banking credentials. Brand names and logos belong to their respective owners; their appearance does not imply affiliation, sponsorship, or endorsement.</div>
     </section>
    <section id="tab-balance-details" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -1480,7 +1480,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <label class="admin-label" for="bonusSandboxUid">Test UID label</label>
      <input id="bonusSandboxUid" maxlength="40" value="215905" placeholder="Enter a test UID label">
      <div class="admin-action-grid">
-      <button class="compact-details" type="button" onclick="runBonusSandboxTest()">Preview ₹77 + ₹99 claims</button>
+      <button class="compact-details" type="button" onclick="runBonusSandboxTest()">Preview ₹77 + ₹77 claims</button>
       <button class="compact-details" type="button" onclick="resetBonusSandboxTest()">Reset test preview</button>
      </div>
      <div id="bonusSandboxResult" class="admin-list" aria-live="polite"><p class="status-note">No test claims run. Use the preview button to simulate both bonus claim screens.</p></div>
@@ -1961,7 +1961,7 @@ async function simulateBankBonusBinding(){
  if(!activeUser||activeUser.id!==userId)return;
  if(error&&error.code!=="23505"){if(button)button.disabled=false;return message("Demo bank step could not be saved. Please try again.","error");}
  await refreshBankBonusTaskStatus();
- message("Demo bank step completed. ₹99 promotional credit is now claimable.","success");
+ message("Bank verification step completed. ₹77 promotional credit is now claimable.","success");
 }
 async function claimBankBonusDemo(){
  if(!activeUser)return message("Please log in to continue.","error");
@@ -1969,7 +1969,7 @@ async function claimBankBonusDemo(){
  const {error}=await client.from("bank_bonus_demo_claims").insert({user_id:userId,simulated_bank_linked:true});
  if(!activeUser||activeUser.id!==userId)return;
  if(error&&error.code!=="23505"){if(button)button.disabled=false;return message("Promotional credit could not be claimed. Please try again.","error");}
- message(error?"This promotional credit has already been claimed.":"₹99 promotional credit claimed.","success");
+ message(error?"This promotional credit has already been claimed.":"₹77 promotional credit claimed.","success");
  closeBankBonusModal();await loadPromotionalCredit();await refreshBankBonusTaskStatus();
 }
 function updateClaimableBonusIndicators(joinBonusClaimed,bankBonusClaimable){
@@ -2048,7 +2048,7 @@ async function loadPromotionalCredit(){
   return sum+(Number.isFinite(amount)?amount:0);
  },0);
  const taskCatalogTotal=listedTaskTotal+77;
- const claimedTaskValue=(joinClaim ? 77 : 0)+(bankClaim ? 99 : 0);
+ const claimedTaskValue=(joinClaim ? 77 : 0)+(bankClaim ? 77 : 0);
  const remainingTaskValue=Math.max(0,taskCatalogTotal-claimedTaskValue);
  const taskTotal=document.getElementById("taskPromotionalTotal");
  const taskCount=document.getElementById("taskPromotionalCount");
@@ -3315,7 +3315,7 @@ function runBonusSandboxTest(){
  if(!uid)return message("Enter a test UID label.","error");
  bonusSandboxPreview=[
   {title:"New User Bonus",amount:77,status:"Preview only"},
-  {title:"Bank Bonus",amount:99,status:"Preview only"}
+  {title:"Bank Bonus",amount:77,status:"Preview only"}
  ];
  renderBonusSandboxPreview();
  message("Sandbox preview generated. No account or ledger was changed.","success");
