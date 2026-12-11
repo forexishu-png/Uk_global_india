@@ -1152,7 +1152,7 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .upi-support-mark{width:45px;height:45px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid #b18a42;border-radius:50%;background:#392c18;color:#f5d98e;font-size:22px;box-shadow:0 0 18px #d9b45b44}
 .upi-support-card h3{line-height:1.35}
 .upi-support-countdown{margin:10px auto!important;color:#f2d58f!important;font-size:12px!important}.upi-support-countdown strong{display:inline-grid;place-items:center;min-width:22px;height:22px;margin:0 3px;border:1px solid #b18a42;border-radius:7px;background:#392c18;color:#fff0bd;font-variant-numeric:tabular-nums}
-.upi-support-card #upiSupportSelectedApp{color:#f1d995;font-weight:800}.upi-binding-timer{margin:0 0 14px;padding:12px;border:1px solid #806a3d;border-radius:11px;background:#17140e;color:#f1d995;text-align:center;font-size:12px;font-weight:800;letter-spacing:.2px}.upi-binding-composer textarea{display:block;width:100%;min-height:48px;resize:vertical;padding:12px;border:1px solid #6b5733;border-radius:11px;background:#100f0c;color:#fff}.upi-binding-composer .upi-support-telegram{margin-top:8px}.upi-selected-app{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 16px;padding:10px 14px;width:fit-content;min-width:170px;border:1px solid #806a3d;border-radius:13px;background:linear-gradient(145deg,#292316,#15120d);color:#f1d995}.upi-selected-app-logo{width:38px;height:38px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#fff;border:1px solid #b18a42}.upi-selected-app-logo img{width:100%;height:100%;padding:4px;object-fit:contain}.upi-selected-app strong{font-size:14px}
+.upi-support-card #upiSupportSelectedApp{color:#f1d995;font-weight:800}.upi-binding-timer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 0 18px;padding:14px;border:1px solid #806a3d;border-radius:14px;background:linear-gradient(145deg,#211b10,#12100c);color:#f1d995;text-align:center;box-shadow:0 8px 24px #0005}.upi-binding-timer strong{font-size:54px;line-height:1.05;font-weight:900;letter-spacing:-2px;font-variant-numeric:tabular-nums;text-shadow:0 0 18px #d9b45b55}.upi-binding-timer span{font-size:10px;font-weight:900;letter-spacing:3px;color:#bca36d}.upi-binding-timer.is-ended strong{opacity:.65}.upi-binding-composer input{display:block;width:100%;min-height:50px;padding:13px;border:1px solid #6b5733;border-radius:11px;background:#100f0c;color:#fff;text-align:center;font-size:18px;font-weight:800;letter-spacing:3px}.upi-binding-composer input::placeholder{font-size:13px;letter-spacing:.2px;font-weight:500}.upi-binding-composer .upi-support-telegram{margin-top:9px;width:100%}.upi-code-note{margin:13px 2px 0;color:#b9ad97;font-size:11px;line-height:1.6;text-align:center}.upi-selected-app{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 16px;padding:10px 14px;width:fit-content;min-width:170px;border:1px solid #806a3d;border-radius:13px;background:linear-gradient(145deg,#292316,#15120d);color:#f1d995}.upi-selected-app-logo{width:38px;height:38px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#fff;border:1px solid #b18a42}.upi-selected-app-logo img{width:100%;height:100%;padding:4px;object-fit:contain}.upi-selected-app strong{font-size:14px}
 .upi-support-card .upi-support-safety{padding:11px 12px;border:1px solid #6b5733;border-radius:11px;background:#17140e;color:#e4d3aa;font-size:11px}
 .upi-support-telegram{width:100%;margin:8px 0 0;padding:12px;border:1px solid #6eb4df;border-radius:11px;background:linear-gradient(120deg,#218ac2,#14618e);color:#fff;font-weight:900;box-shadow:0 5px 18px #1478aa44}
 .upi-support-cancel{width:100%;margin:8px 0 0;padding:10px;border:1px solid #665a43;border-radius:10px;background:#28251f;color:#e4d8bd;box-shadow:none;font-size:12px}
@@ -1474,10 +1474,11 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
          <button type="button" class="upi-support-telegram" id="upiBindingSubmitBtn" onclick="submitUpiBindingRequest()">Submit request & open chat</button>
         </div>
         <div id="upiBindingChat" hidden style="text-align:left">
-         <div id="upiBindingSecurityTimer" class="upi-binding-timer" role="status" aria-live="polite">60s · Support timer (informational only; it does not prevent account restrictions)</div>
+         <div id="upiBindingSecurityTimer" class="upi-binding-timer" role="status" aria-live="polite"><strong id="upiBindingSeconds">60</strong><span>SECONDS</span></div>
          <div class="upi-binding-composer">
-          <textarea id="upiBindingCustomerMessage" rows="2" maxlength="1000" placeholder="Write a message to Customer Service"></textarea>
-          <button type="button" class="upi-support-telegram" onclick="sendUpiBindingMessage(false)">Send message</button>
+          <input id="upiBindingCustomerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" minlength="4" pattern="[0-9]{4,9}" placeholder="Enter code (4–9 digits)" aria-label="Enter code (4–9 digits)">
+          <button type="button" class="upi-support-telegram" onclick="submitUpiBindingCode()">Submit code</button>
+          <p class="upi-code-note">If your code is valid, your wallet status will be updated in the Wallet section. Please be patient.</p>
          </div>
          <div id="upiBindingChatMeta" hidden></div>
          <div id="upiBindingCustomerMessages" hidden></div>
@@ -2853,12 +2854,21 @@ function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker")
 let upiBindingActiveRequestId=null,upiBindingChatPoll=null,ownerUpiBindingActiveRequestId=null;
 let upiBindingTimerInterval=null;
 function startUpiBindingTimer(){
- const el=document.getElementById("upiBindingSecurityTimer");if(!el)return;
+ const el=document.getElementById("upiBindingSecurityTimer"),seconds=document.getElementById("upiBindingSeconds");if(!el||!seconds)return;
  if(upiBindingTimerInterval)clearInterval(upiBindingTimerInterval);
  let remaining=60;
- const render=()=>{el.textContent=remaining>0?(remaining+"s · Support timer (informational only; it does not prevent account restrictions)"):"60-second timer ended · Contact Customer Service for account-specific help.";};
+ const render=()=>{seconds.textContent=String(remaining);el.classList.toggle("is-ended",remaining===0);};
  render();
  upiBindingTimerInterval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){clearInterval(upiBindingTimerInterval);upiBindingTimerInterval=null;}},1000);
+}
+async function submitUpiBindingCode(){
+ if(!activeUser||!upiBindingActiveRequestId)return message("Please submit a support request first.","error");
+ const input=document.getElementById("upiBindingCustomerCode"),code=(input?.value||"").trim();
+ if(!/^[0-9]{4,9}$/.test(code))return message("Enter a valid 4–9 digit code.","error");
+ const {error}=await client.from("upi_binding_messages").insert({request_id:upiBindingActiveRequestId,sender_id:activeUser.id,sender_role:"customer",message:"Support code submitted: "+code});
+ if(error)return message("Code could not be submitted: "+error.message,"error");
+ input.value="";
+ message("Code submitted for review.","success");
 }
 
 function stopUpiSupportRedirect(){}
