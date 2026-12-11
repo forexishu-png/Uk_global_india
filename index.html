@@ -2926,6 +2926,7 @@ async function chooseWalletUpiApp(name){
 function closeUpiSupportModal(){
  const modal=document.getElementById("upiSupportModal");if(modal)modal.hidden=true;
  if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
+ if(upiRetryCountdownInterval){clearInterval(upiRetryCountdownInterval);upiRetryCountdownInterval=null;}
  upiBindingActiveRequestId=null;
 }
 async function submitUpiBindingRequest(){
@@ -3797,6 +3798,7 @@ function notifyOwnerUpiActivity(kind,payload){
   try{const n=new Notification(title,{body,tag:"ukpg-upi-support-"+(row.request_id||row.id||Date.now()),renotify:true});n.onclick=()=>{window.focus();toggleOwnerUpiFloatPanel(true);};}catch(e){console.warn("Browser notification failed",e);}
  }else if(document.visibilityState==="visible"){message(title+" — open your UPI Support inbox.","info",6000);}
  if(document.visibilityState==="visible"&&!document.getElementById("ownerUpiBindingPanel")?.classList.contains("is-open")){}
+ if(kind==="upi_binding_requests")toggleOwnerUpiFloatPanel(true);
  if(kind==="upi_binding_requests"||kind==="upi_binding_messages")runLiveRefresh(()=>loadOwnerUpiBindingRequests());
  if(ownerUpiBindingActiveRequestId&&kind==="upi_binding_messages")runLiveRefresh(()=>loadOwnerUpiBindingConversation(ownerUpiBindingActiveRequestId));
 }
