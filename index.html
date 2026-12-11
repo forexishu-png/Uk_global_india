@@ -838,6 +838,26 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
 .wallet-info-panel strong{display:block;margin-bottom:5px;color:#f1d995;font-size:13px}
 .wallet-info-panel button{width:auto;margin:10px 0 0;padding:8px 13px;background:#352b1a;border:1px solid #725a30;color:#e7d19b;font-size:11px}
 
+.wallet-security-note{margin:12px 2px 0;color:#9e947f;font-size:11px;line-height:1.6}
+.wallet-modal-backdrop{display:none;position:fixed;inset:0;z-index:10050;background:#000c;backdrop-filter:blur(8px);padding:18px;overflow:auto;align-items:center;justify-content:center}
+.wallet-modal-backdrop.open{display:flex}
+.wallet-modal{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 36px);overflow:auto;padding:23px;border:1px solid #806536;border-radius:20px;background:linear-gradient(145deg,#211d16,#101010);box-shadow:0 24px 70px #000b}
+.wallet-modal h3{margin:8px 0;color:#f3dda2;font-size:21px}
+.wallet-modal>p{color:#b9ad97;font-size:12px;line-height:1.6;margin:0 0 14px}
+.wallet-modal-close{position:absolute;right:14px;top:12px;width:34px;height:34px;padding:0;border:1px solid #59482a;background:#292116;color:#e9d29a;border-radius:50%;font-size:22px}
+.wallet-modal label{display:block;margin:11px 0 4px;color:#d9c9a5;font-size:11px;font-weight:700}
+.wallet-modal input{margin:0;padding:12px;font-size:14px}
+.wallet-form-note{margin:12px 0;padding:10px;border:1px solid #57472b;border-radius:10px;color:#d8c38d;background:#2b2418;font-size:11px;line-height:1.5}
+.wallet-bank-item{margin-top:12px;padding:15px;border:1px solid #4d412d;border-radius:14px;background:#171612}
+.wallet-bank-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.wallet-bank-item-head strong{color:#f0dfb8;font-size:13px}
+.wallet-primary-tag{padding:4px 8px;border-radius:20px;background:#2b442f;color:#a8e4b5;font-size:9px;font-weight:900}
+.wallet-bank-meta{margin-top:7px;color:#a99e89;font-size:11px;line-height:1.7}
+.wallet-bank-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.wallet-bank-actions button{width:auto;margin:0;padding:8px 10px;border:1px solid #67542f;background:#292217;color:#e8d49f;border-radius:9px;font-size:10px}
+.wallet-bank-actions button.danger{border-color:#713b37;background:#301b1a;color:#ffb9b2}
+
+
 </style>
 </head>
 <body>
@@ -1020,15 +1040,28 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      </div>
      <div class="wallet-account-card">
       <div class="wallet-account-head">
-       <div class="wallet-account-title"><div class="wallet-bank-icon">▤</div><div><strong>Payout Account</strong><small>Bank account details</small></div></div>
-       <span class="wallet-status">NOT LINKED</span>
+       <div class="wallet-account-title"><div class="wallet-bank-icon">▤</div><div><strong>Payout Account</strong><small>Manage your saved bank accounts</small></div></div>
+       <span class="wallet-status" id="walletBankStatus">LOADING</span>
       </div>
-      <div class="wallet-empty"><div class="wallet-empty-icon">🏦</div>No payout account has been added yet.</div>
-      <button type="button" class="wallet-add-btn" onclick="toggleBankSetupInfo()">＋ Add Bank</button>
-      <div class="wallet-info-panel" id="walletBankInfo">
-       <strong>Bank account setup is not available yet</strong>
-       Please do not enter or share bank details here. Secure bank account linking is not currently enabled on this website.
-       <button type="button" onclick="toggleBankSetupInfo()">Close</button>
+      <div id="walletBankList"><div class="wallet-empty">Loading your saved bank accounts...</div></div>
+      <button type="button" class="wallet-add-btn" onclick="openBankSetupModal()">＋ Add Bank Account</button>
+      <p class="wallet-security-note">Bank details are encrypted before storage. Only your signed-in account can manage them. Saving bank details does not activate or guarantee payouts.</p>
+      <div class="wallet-modal-backdrop" id="walletBankModal" role="dialog" aria-modal="true" aria-labelledby="walletBankModalTitle">
+       <div class="wallet-modal">
+        <button class="wallet-modal-close" type="button" onclick="closeBankSetupModal()" aria-label="Close">×</button>
+        <div class="wallet-kicker">SECURE ACCOUNT LINKING</div>
+        <h3 id="walletBankModalTitle">Add Bank Account</h3>
+        <p>Enter the bank details you want associated with your account. Your 6-digit app PIN is required to save.</p>
+        <form id="walletBankForm" onsubmit="saveWalletBankAccount(event)">
+         <label for="bankHolder">Account holder name</label><input id="bankHolder" name="bankHolder" type="text" maxlength="80" autocomplete="name" required placeholder="Name as registered with bank">
+         <label for="bankName">Bank name</label><input id="bankName" name="bankName" type="text" maxlength="80" required placeholder="e.g. State Bank of India">
+         <label for="bankAccountNumber">Account number</label><input id="bankAccountNumber" name="bankAccountNumber" type="password" inputmode="numeric" maxlength="20" autocomplete="off" required placeholder="Enter account number">
+         <label for="bankIfsc">IFSC code</label><input id="bankIfsc" name="bankIfsc" type="text" maxlength="11" autocapitalize="characters" autocomplete="off" required placeholder="e.g. SBIN0001234">
+         <label for="bankPin">6-digit app PIN</label><input id="bankPin" name="bankPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required placeholder="Enter app PIN">
+         <div class="wallet-form-note">Never enter your ATM PIN, UPI PIN, OTP or card CVV here.</div>
+         <button class="wallet-add-btn" id="walletBankSaveBtn" type="submit">Save Bank Account</button>
+        </form>
+       </div>
       </div>
      </div>
     </div>
@@ -2029,9 +2062,76 @@ document.addEventListener("click",event=>{
  const wrap = document.querySelector(".account-menu-wrap");
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
-function toggleBankSetupInfo(){
- const panel=document.getElementById("walletBankInfo");
- if(panel) panel.style.display=panel.style.display==="block"?"none":"block";
+function openBankSetupModal(){
+ const modal=document.getElementById("walletBankModal");
+ if(modal) modal.classList.add("open");
+}
+function closeBankSetupModal(){
+ const modal=document.getElementById("walletBankModal");
+ if(modal) modal.classList.remove("open");
+ const form=document.getElementById("walletBankForm");
+ if(form) form.reset();
+}
+async function loadWalletBankAccounts(){
+ const list=document.getElementById("walletBankList"),status=document.getElementById("walletBankStatus");
+ if(!activeUser||!list||!status)return;
+ list.textContent="Loading your saved bank accounts...";
+ const {data,error}=await client.rpc("list_my_bank_accounts");
+ if(error){list.textContent="Bank accounts could not be loaded. Please refresh and try again.";status.textContent="UNAVAILABLE";return;}
+ list.replaceChildren();
+ const accounts=Array.isArray(data)?data:[];
+ status.textContent=accounts.length?"LINKED":"NOT LINKED";
+ if(!accounts.length){
+  const empty=document.createElement("div");empty.className="wallet-empty";
+  const icon=document.createElement("div");icon.className="wallet-empty-icon";icon.textContent="🏦";empty.append(icon,document.createTextNode("No payout account has been added yet."));list.appendChild(empty);return;
+ }
+ accounts.forEach(account=>{
+  const card=document.createElement("div");card.className="wallet-bank-item";
+  const head=document.createElement("div");head.className="wallet-bank-item-head";
+  const name=document.createElement("strong");name.textContent=account.bank_name||"Bank account";
+  head.appendChild(name);
+  if(account.is_primary){const tag=document.createElement("span");tag.className="wallet-primary-tag";tag.textContent="PRIMARY";head.appendChild(tag);}
+  const meta=document.createElement("div");meta.className="wallet-bank-meta";
+  meta.textContent=(account.account_holder||"") + " · Account ending " + account.account_last4 + " · IFSC " + account.ifsc;
+  const actions=document.createElement("div");actions.className="wallet-bank-actions";
+  if(!account.is_primary){const primary=document.createElement("button");primary.type="button";primary.textContent="Set as Primary";primary.addEventListener("click",()=>setWalletPrimaryBank(account.id));actions.appendChild(primary);}
+  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Remove";remove.addEventListener("click",()=>deleteWalletBank(account.id));actions.appendChild(remove);
+  card.append(head,meta,actions);list.appendChild(card);
+ });
+}
+async function saveWalletBankAccount(event){
+ event.preventDefault();
+ if(!activeUser)return message("Please sign in again.","error");
+ const form=document.getElementById("walletBankForm"),btn=document.getElementById("walletBankSaveBtn");
+ const accountHolder=document.getElementById("bankHolder").value.trim();
+ const bankName=document.getElementById("bankName").value.trim();
+ const accountNumber=document.getElementById("bankAccountNumber").value.trim();
+ const ifsc=document.getElementById("bankIfsc").value.trim().toUpperCase();
+ const pin=document.getElementById("bankPin").value.trim();
+ if(!/^[0-9]{6,20}$/.test(accountNumber.replace(/\\s/g,"")))return message("Enter a valid account number.","error");
+ if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc.replace(/\\s/g,"")))return message("Enter a valid 11-character IFSC code.","error");
+ if(!/^[0-9]{6}$/.test(pin))return message("Enter your 6-digit app PIN.","error");
+ btn.disabled=true;btn.textContent="Saving securely...";
+ try{
+  const {data,error}=await client.rpc("add_my_bank_account",{p_account_holder:accountHolder,p_account_number:accountNumber,p_ifsc:ifsc,p_bank_name:bankName,p_pin:pin});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.message||"Bank account could not be saved.");
+  form.reset();closeBankSetupModal();message("Bank account saved securely.","success",4500);await loadWalletBankAccounts();
+ }catch(error){message(error.message||"Bank account could not be saved.","error",5500);}
+ finally{btn.disabled=false;btn.textContent="Save Bank Account";}
+}
+async function setWalletPrimaryBank(id){
+ const {data,error}=await client.rpc("set_my_primary_bank_account",{p_account_id:id});
+ if(error)return message("Could not update primary account.","error");
+ if(!data?.success)return message(data?.message||"Could not update primary account.","error");
+ message("Primary payout account updated.","success");await loadWalletBankAccounts();
+}
+async function deleteWalletBank(id){
+ if(!confirm("Remove this saved bank account?"))return;
+ const {data,error}=await client.rpc("delete_my_bank_account",{p_account_id:id});
+ if(error)return message("Could not remove bank account.","error");
+ if(!data?.success)return message(data?.message||"Could not remove bank account.","error");
+ message("Bank account removed.","success");await loadWalletBankAccounts();
 }
 function openTab(name,button){
  ["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
@@ -2047,6 +2147,7 @@ function openTab(name,button){
  if(name === "security") loadSecurityCenter();
  if(name === "activity") loadPromotionalCredit();
  if(name === "pin") loadAppPinStatus();
+ if(name === "wallet") loadWalletBankAccounts();
  if(name === "team") updateReferralLink();
  if(name === "support") loadMySupportCases();
  if(name === "support-admin") loadAdminCases();
