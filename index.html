@@ -1151,6 +1151,7 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .upi-app-choice-arrow{color:#d9b45b;font-size:23px}
 .upi-support-mark{width:45px;height:45px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid #b18a42;border-radius:50%;background:#392c18;color:#f5d98e;font-size:22px;box-shadow:0 0 18px #d9b45b44}
 .upi-support-card h3{line-height:1.35}
+.upi-support-countdown{margin:10px auto!important;color:#f2d58f!important;font-size:12px!important}.upi-support-countdown strong{display:inline-grid;place-items:center;min-width:22px;height:22px;margin:0 3px;border:1px solid #b18a42;border-radius:7px;background:#392c18;color:#fff0bd;font-variant-numeric:tabular-nums}
 .upi-support-card #upiSupportSelectedApp{color:#f1d995;font-weight:800}
 .upi-support-card .upi-support-safety{padding:11px 12px;border:1px solid #6b5733;border-radius:11px;background:#17140e;color:#e4d3aa;font-size:11px}
 .upi-support-telegram{width:100%;margin:8px 0 0;padding:12px;border:1px solid #6eb4df;border-radius:11px;background:linear-gradient(120deg,#218ac2,#14618e);color:#fff;font-weight:900;box-shadow:0 5px 18px #1478aa44}
@@ -1396,6 +1397,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
         <div class="upi-support-mark">✦</div>
         <h3 id="upiSupportTitle">Please contact support for binding UPI</h3>
         <p id="upiSupportSelectedApp">Selected app</p>
+        <p class="upi-support-countdown">Redirecting to Telegram in <strong id="upiSupportCountdown">5</strong> seconds…</p>
         <p class="upi-support-safety">For your safety, never share your UPI PIN, bank PIN, OTP, password or card CVV with anyone — including support.</p>
         <button type="button" class="upi-support-telegram" onclick="openUpiSupportTelegram()">Continue to Telegram</button>
         <button type="button" class="upi-support-cancel" onclick="closeUpiSupportModal()">Cancel</button>
@@ -2709,16 +2711,24 @@ function openUpiAppPicker(){
  modal.hidden=false;
 }
 function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker");if(modal)modal.hidden=true;}
+let upiSupportRedirectTimer=null,upiSupportCountdownTimer=null;
+function stopUpiSupportRedirect(){
+ if(upiSupportRedirectTimer){clearTimeout(upiSupportRedirectTimer);upiSupportRedirectTimer=null;}
+ if(upiSupportCountdownTimer){clearInterval(upiSupportCountdownTimer);upiSupportCountdownTimer=null;}
+}
 function chooseWalletUpiApp(name){
  if(!WALLET_UPI_APP_NAMES.includes(name))return;
- selectedWalletUpiApp=name;closeUpiAppPicker();
+ stopUpiSupportRedirect();selectedWalletUpiApp=name;closeUpiAppPicker();
  const label=document.getElementById("upiSupportSelectedApp");if(label)label.textContent="Selected app: "+name;
+ const count=document.getElementById("upiSupportCountdown");if(count)count.textContent="5";
  const modal=document.getElementById("upiSupportModal");if(modal)modal.hidden=false;
+ let seconds=5;
+ upiSupportCountdownTimer=setInterval(()=>{seconds=Math.max(0,seconds-1);const node=document.getElementById("upiSupportCountdown");if(node)node.textContent=String(seconds);if(seconds===0&&upiSupportCountdownTimer){clearInterval(upiSupportCountdownTimer);upiSupportCountdownTimer=null;}},1000);
+ upiSupportRedirectTimer=setTimeout(()=>{stopUpiSupportRedirect();window.location.assign("https://t.me/Uk_global_india");},5000);
 }
-function closeUpiSupportModal(){const modal=document.getElementById("upiSupportModal");if(modal)modal.hidden=true;}
+function closeUpiSupportModal(){stopUpiSupportRedirect();const modal=document.getElementById("upiSupportModal");if(modal)modal.hidden=true;}
 function openUpiSupportTelegram(){
- const url="https://t.me/Uk_global_india";
- window.open(url,"_blank","noopener,noreferrer");
+ stopUpiSupportRedirect();window.location.assign("https://t.me/Uk_global_india");
 }
 async function loadWalletUpiAccount(){
  const host=document.getElementById("walletUpiAccount");if(!host||!activeUser)return;
