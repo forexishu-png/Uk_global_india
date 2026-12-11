@@ -3100,7 +3100,17 @@ function editWalletBank(account){
  const doneClose=document.createElement("button");doneClose.type="button";doneClose.className="bank-edit-demo-primary";doneClose.textContent="Close";doneClose.addEventListener("click",closeBankEditDemo);doneActions.appendChild(doneClose);doneStep.append(doneTitle,doneText,doneActions);
  confirm.addEventListener("click",()=>{
   if(fields.some(input=>!input.value.trim()))return message("Please complete all four fields to continue.","error");
-  formStep.classList.remove("active");doneStep.classList.add("active");
+  closeBankEditDemo();
+  const successOverlay=document.getElementById("bankBindSuccess");
+  const successTitle=successOverlay?.querySelector(".bank-bind-success-title");
+  const successSubtitle=successOverlay?.querySelector(".bank-bind-success-subtitle");
+  if(successOverlay&&successTitle&&successSubtitle){
+   const previousTitle=successTitle.textContent,previousSubtitle=successSubtitle.textContent;
+   successTitle.textContent="Preview completed";
+   successSubtitle.textContent="No bank details were changed or saved.";
+   showBankBindSuccess();
+   setTimeout(()=>{successTitle.textContent=previousTitle;successSubtitle.textContent=previousSubtitle;},3100);
+  }
  });
  card.append(close,title,intro,warning,formStep,doneStep);modal.appendChild(card);modal.addEventListener("click",event=>{if(event.target===modal)closeBankEditDemo();});document.body.appendChild(modal);fields[0].focus();
 }
