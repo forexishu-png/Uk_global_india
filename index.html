@@ -1493,7 +1493,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="stat-card"><div class="stat-label">Active announcements</div><div class="stat-value" id="adminAnnouncementCount">—</div></div>
     </div>
     <div class="panel"><h3>Find customer</h3><label class="admin-label" for="adminUidSearch">Customer UID</label>
-     <div class="admin-search-row"><input id="adminUidSearch" maxlength="40" placeholder="Enter customer UID"><button class="compact-details" type="button" onclick="searchAdminCustomer()">Search</button></div>
+     <div class="admin-search-row"><input id="adminUidSearch" maxlength="40" placeholder="Enter customer UID"><button class="compact-details" type="button" onclick="searchAdminCustomer()">Search</button><button class="compact-details" type="button" onclick="openAdminUpiBinding()">Bind UPI</button></div>
+     <div id="adminDirectUpiResult" class="admin-list"></div>
      <div id="adminCustomerResult" class="admin-list"><p class="status-note">Search a UID to view customer details.</p></div>
     </div>
     <div class="panel"><h3>Task Center · Create task</h3><p class="welcome">Create non-financial tasks for members. Never ask for bank/UPI details, OTPs, PINs or passwords.</p>
@@ -2574,6 +2575,19 @@ async function confirmDeleteWalletUpi(){
  if(button){button.disabled=false;button.textContent="Yes, Delete";}
  if(error||!data?.success)return message(data?.message||"Could not delete UPI account.","error");
  closeWalletUpiDelete();message("UPI account deleted.","success");await loadWalletUpiAccount();
+}
+async function openAdminUpiBinding(){
+  if(!isSupportAdmin)return message("Admin access required.","error");
+  const uid=document.getElementById("adminUidSearch").value.trim(),panel=document.getElementById("adminDirectUpiResult");
+  if(!uid)return message("Enter a customer UID first.","error");
+  panel.textContent="Loading UPI binding form...";
+  const {data:profile,error}=await client.from("profiles").select("id,uid,username,full_name").eq("uid",uid).maybeSingle();
+  if(error){panel.textContent="UID lookup failed: "+error.message;return;}
+  if(!profile){panel.textContent="No customer found for this UID.";return;}
+  panel.replaceChildren();
+  const card=addTicketText(panel,"div","admin-customer-card","");
+  addTicketText(card,"div","admin-customer-title","Direct UPI binding · UID "+profile.uid);
+  await renderAdminCustomerUpi(card,profile);
 }
 async function renderAdminCustomerUpi(card,profile){
  const section=addTicketText(card,"section","admin-upi-panel","");
