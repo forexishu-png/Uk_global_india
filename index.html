@@ -1084,6 +1084,40 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
  .admin-upi-actions{grid-template-columns:1fr}
 }
 
+
+/* UK Payments Global — compact royal UPI card */
+.wallet-upi-card{
+ position:relative;overflow:hidden;margin:12px auto 0;max-width:540px;padding:15px 16px 13px;
+ border:1px solid #806536;border-radius:18px;
+ background:radial-gradient(ellipse at 100% 0%,#b68b3a22,transparent 38%),linear-gradient(145deg,#242016 0%,#15130f 58%,#100f0d 100%);
+ box-shadow:0 13px 30px #0008,inset 0 1px 0 #fff1;text-align:left
+}
+.wallet-upi-card:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,#f3d99a,#8d672e 55%,transparent)}
+.wallet-upi-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px}
+.wallet-upi-app{display:flex;align-items:center;gap:10px;margin:0;min-width:0}
+.wallet-upi-brand{
+ width:39px;height:39px;flex:0 0 39px;position:relative;display:grid;place-items:center;overflow:hidden;
+ border-radius:50%;border:1px solid #d2b36e;padding:3px;
+ background:radial-gradient(circle at 30% 25%,#fff 0%,#f7f4ed 58%,#e7dfd0 100%);
+ box-shadow:0 0 0 3px #c6a45a20,0 3px 12px #0009,inset 0 0 0 1px #fff9
+}
+.wallet-upi-brand img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+.wallet-upi-brand.logo-fallback{background:linear-gradient(145deg,#3b2e18,#15120c);color:#f6d991;font-size:15px;font-weight:900}
+.wallet-upi-app strong{display:block;color:#f4dda5;font-size:13px;font-weight:850;line-height:1.2}
+.wallet-upi-app small{display:block;margin-top:3px;color:#988b73;font-size:9px;font-weight:800;letter-spacing:1px}
+.wallet-upi-holder{margin:0 0 9px;color:#cbb98f;font-size:11px;font-weight:650;letter-spacing:.2px}
+.wallet-upi-id-label{margin:0 0 5px;color:#a99d87;font-size:9px;font-weight:850;letter-spacing:1.15px}
+.wallet-upi-id-row{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid #5d4a2c;border-radius:10px;background:linear-gradient(100deg,#0c0b09,#17140f);box-shadow:inset 0 1px 5px #0008}
+.wallet-upi-id{min-width:0;flex:1;color:#f6e8c5;font-size:12px;font-weight:750;overflow-wrap:anywhere}
+.wallet-upi-copy{flex:0 0 29px;width:29px;height:29px;padding:0;border:1px solid #a78649;border-radius:50%;background:linear-gradient(145deg,#45351c,#21190e);color:#f5d990;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 8px #0006}
+.wallet-upi-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding-top:10px;border-top:1px solid #ffffff16}
+.wallet-upi-selling-label{color:#cdbb91;font-size:9px;font-weight:900;letter-spacing:1.1px}
+.wallet-upi-user-actions{display:flex;align-items:center;gap:8px}
+.wallet-upi-toggle{min-width:66px!important;padding:5px 8px!important;border-radius:20px!important;gap:5px!important}
+.wallet-upi-toggle .selling-switch-text{font-size:9px;font-weight:900;letter-spacing:.6px}
+.wallet-upi-delete{padding:6px 9px;border:1px solid #78503c;border-radius:9px;background:linear-gradient(145deg,#321b16,#21110f);color:#e7b7a5;font-size:10px;font-weight:800}
+@media(max-width:420px){.wallet-upi-card{padding:13px}.wallet-upi-brand{width:36px;height:36px;flex-basis:36px}.wallet-upi-id{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -2591,7 +2625,14 @@ function closeBankSetupModal(){
 }
 let walletUpiDeletePending=false;
 function upiBrandClass(app){const v=String(app||"").toLowerCase();return v.includes("phonepe")?"phonepe":v.includes("mobikwik")?"mobikwik":v.includes("navi")?"navi":"paytm";}
-function upiBrandLetter(app){const v=String(app||"").toLowerCase();return v.includes("mobikwik")?"M":v.includes("navi")?"N":"P";}
+function upiBrandLetter(app){const v=String(app||"").toLowerCase();return v.includes("mobikwik")?"M":v.includes("navi")?"N":v.includes("phonepe")?"P":"P";}
+function upiBrandLogoUrl(app){
+ const v=String(app||"").toLowerCase();
+ if(v.includes("phonepe"))return "https://cdn.simpleicons.org/phonepe/5F259F";
+ if(v.includes("mobikwik"))return "https://icons.chambalfox.com/mobikwik";
+ if(v.includes("navi"))return "https://icons.chambalfox.com/navi";
+ return "https://cdn.simpleicons.org/paytm/00BAF0";
+}
 async function loadWalletUpiAccount(){
  const host=document.getElementById("walletUpiAccount");if(!host||!activeUser)return;
  host.textContent="Loading your UPI details...";
@@ -2601,23 +2642,27 @@ async function loadWalletUpiAccount(){
  if(!account){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
  const card=addTicketText(host,"article","wallet-upi-card","");
  const head=addTicketText(card,"div","wallet-upi-card-head","");
- addTicketText(head,"div","wallet-upi-holder",account.account_holder||"Account holder");
- const app=addTicketText(card,"div","wallet-upi-app","");
- const logo=addTicketText(app,"span","wallet-upi-brand "+upiBrandClass(account.app_name),upiBrandLetter(account.app_name));logo.setAttribute("aria-hidden","true");
- const appText=addTicketText(app,"div","","");addTicketText(appText,"strong","",account.app_name||"UPI App");addTicketText(appText,"small","","Selected UPI app");
+ const app=addTicketText(head,"div","wallet-upi-app","");
+ const logo=addTicketText(app,"span","wallet-upi-brand "+upiBrandClass(account.app_name),"");
+ logo.setAttribute("aria-hidden","true");
+ const logoImage=document.createElement("img");logoImage.src=upiBrandLogoUrl(account.app_name);logoImage.alt="";logoImage.loading="lazy";logoImage.decoding="async";
+ logoImage.addEventListener("error",()=>{logo.classList.add("logo-fallback");logo.textContent=upiBrandLetter(account.app_name);},{once:true});
+ logo.appendChild(logoImage);
+ const appText=addTicketText(app,"div","","");addTicketText(appText,"strong","",account.app_name||"UPI App");addTicketText(appText,"small","","LINKED APP");
+ const holder=addTicketText(card,"div","wallet-upi-holder",account.account_holder||"Account holder");
  addTicketText(card,"div","wallet-upi-id-label","UPI ID");
  const idRow=addTicketText(card,"div","wallet-upi-id-row","");
  addTicketText(idRow,"span","wallet-upi-id",account.upi_id);
  const copy=addTicketText(idRow,"button","wallet-upi-copy","⧉");copy.type="button";copy.title="Copy UPI ID";copy.setAttribute("aria-label","Copy UPI ID");copy.addEventListener("click",()=>copyWalletUpiId(account.upi_id,copy));
  const foot=addTicketText(card,"div","wallet-upi-card-foot","");
- addTicketText(foot,"span","wallet-upi-selling-label","Selling preference");
+ addTicketText(foot,"span","wallet-upi-selling-label","SELLING");
  const actions=addTicketText(foot,"div","wallet-upi-user-actions","");
  const enabled=account.selling_enabled!==false;
- const toggle=addTicketText(actions,"button","selling-switch wallet-selling-mini "+(enabled?"is-on":"is-off"),"");
+ const toggle=addTicketText(actions,"button","selling-switch wallet-selling-mini wallet-upi-toggle "+(enabled?"is-on":"is-off"),"");
  toggle.type="button";toggle.dataset.enabled=String(enabled);toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(enabled));toggle.setAttribute("aria-label",enabled?"Turn UPI selling off":"Turn UPI selling on");
  toggle.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(enabled?"ON":"OFF")+'</span>';
  toggle.addEventListener("click",()=>toggleWalletUpiSelling(toggle));
- const remove=addTicketText(actions,"button","wallet-upi-delete","Delete UPI");remove.type="button";remove.addEventListener("click",openWalletUpiDelete);
+ const remove=addTicketText(actions,"button","wallet-upi-delete","Delete");remove.type="button";remove.addEventListener("click",openWalletUpiDelete);
 }
 async function copyWalletUpiId(value,button){
  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else{const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();if(!document.execCommand("copy"))throw new Error("Copy failed");field.remove();}
