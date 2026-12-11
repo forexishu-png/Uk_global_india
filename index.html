@@ -1221,9 +1221,13 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-activity" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div class="dash-heading"><div><h2>Activity history</h2><p class="welcome">Your account activity.</p></div></div>
-    <div class="panel"><div class="transactions-heading"><h3>Recent records</h3><select aria-label="Filter transactions" style="width:auto;min-width:120px;padding:9px" onchange="setActivityFilter(this.value)"><option value="all">All activity</option><option value="credit">Credits</option><option value="debit">Debits</option></select></div>
+    <div class="dash-heading"><div><h2>Transaction History</h2><p class="welcome">Promotional ledger and demo-only account activity.</p></div></div>
+    <div class="panel"><div class="transactions-heading"><h3>Promotional credits & debits</h3><select aria-label="Filter promotional entries" style="width:auto;min-width:120px;padding:9px" onchange="setActivityFilter(this.value)"><option value="all">All entries</option><option value="credit">Credits</option><option value="debit">Debits</option></select></div>
      <div id="activityRecords"><p class="status-note">Loading promotional history...</p></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><div class="transactions-heading"><h3>Demo activity log</h3><span class="wallet-upi-status">DEMO ONLY</span></div>
+     <p class="welcome">Request/status records only. These are not bank transfers or live payment confirmations.</p>
+     <div id="demoActivityRecords"><p class="status-note">Loading demo activity...</p></div>
     </div>
    </section>
    <section id="tab-profile" style="display:none">
@@ -1751,13 +1755,16 @@ function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 
 async function loadPromotionalCredit(){
  if(!activeUser) return;
- const [{data:base,error:baseError},{data:bonuses,error:bonusError}]=await Promise.all([
+ const [{data:base,error:baseError},{data:bonuses,error:bonusError},{data:demoHistory,error:demoHistoryError}]=await Promise.all([
   client.from("promotional_credits")
    .select("transaction_id,description,amount_inr,status,withdrawable,created_at")
    .eq("user_id",activeUser.id).maybeSingle(),
   client.from("promotional_credit_adjustments")
    .select("transaction_id,description,amount_inr,status,withdrawable,reference_code,created_at")
-   .eq("user_id",activeUser.id).order("created_at",{ascending:false})
+   .eq("user_id",activeUser.id).order("created_at",{ascending:false}),
+  client.from("transaction_history_demo")
+   .select("id,record_type,description,amount_inr,status,demo_only,created_at")
+   .eq("user_id",activeUser.id).eq("demo_only",true).order("created_at",{ascending:false}).limit(100)
  ]);
  if(baseError || bonusError){
   const error=baseError || bonusError;
@@ -1833,6 +1840,29 @@ async function loadPromotionalCredit(){
     addTicketText(state,"span","",entry.status);
    });
    addTicketText(list,"p","status-note","Promotional display credit only. Not withdrawable and not cash.");
+  }
+ }
+ const demoList=document.getElementById("demoActivityRecords");
+ if(demoList){
+  demoList.replaceChildren();
+  if(demoHistoryError){
+   console.warn("Demo activity could not be loaded:",demoHistoryError.message);
+   addTicketText(demoList,"p","status-note","Demo activity is temporarily unavailable.");
+  }else if(!demoHistory?.length){
+   addTicketText(demoList,"p","status-note","No demo activity records yet.");
+  }else{
+   demoHistory.forEach(item=>{
+    const card=addTicketText(demoList,"article","admin-activity-row","");
+    const head=addTicketText(card,"div","transactions-heading","");
+    addTicketText(head,"strong","",""+(item.description||item.record_type||"Account activity"));
+    addTicketText(head,"span","wallet-upi-status","DEMO");
+    const meta=[String(item.record_type||"Activity").replace(/_/g," "),item.status||"Recorded",item.created_at?new Date(item.created_at).toLocaleString():""].filter(Boolean).join(" · ");
+    addTicketText(card,"div","status-note",meta);
+    if(item.amount_inr!==null&&item.amount_inr!==undefined){
+     addTicketText(card,"div","home-transaction-amount","₹"+Math.abs(Number(item.amount_inr)).toFixed(2)+" · Demo record");
+    }
+   });
+   addTicketText(demoList,"p","status-note","Demo-only records. They do not confirm or process a real payment.");
   }
  }
  const homeList=document.getElementById("homeTransactions");
