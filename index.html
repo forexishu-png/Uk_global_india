@@ -3091,27 +3091,18 @@ function editWalletBank(account){
  addField("Account number","","Enter an 8–10 digit sample number");
  const formActions=document.createElement("div");formActions.className="bank-edit-demo-actions";
  const cancel=document.createElement("button");cancel.type="button";cancel.className="bank-edit-demo-cancel";cancel.textContent="Cancel";cancel.addEventListener("click",closeBankEditDemo);
- const confirm=document.createElement("button");confirm.type="button";confirm.className="bank-edit-demo-primary";confirm.textContent="Confirm changes";
+ const confirm=document.createElement("button");confirm.type="button";confirm.className="bank-edit-demo-primary";confirm.textContent="Save changes";
  formActions.append(cancel,confirm);formStep.appendChild(formActions);
- const pinStep=document.createElement("div");pinStep.className="bank-edit-demo-step";pinStep.id="bankEditDemoPinStep";
- const pinTitle=document.createElement("h3");pinTitle.textContent="Verification preview";
- const pinText=document.createElement("p");pinText.textContent="A secure system would verify the user's 6-digit app PIN on the server. This preview does not ask for or collect a PIN.";
- const pinDots=document.createElement("div");pinDots.className="bank-edit-demo-pin";for(let i=0;i<6;i++){const dot=document.createElement("span");dot.textContent="•";pinDots.appendChild(dot);}
- const pinActions=document.createElement("div");pinActions.className="bank-edit-demo-actions";
- const back=document.createElement("button");back.type="button";back.className="bank-edit-demo-cancel";back.textContent="Back";back.addEventListener("click",()=>{pinStep.classList.remove("active");formStep.classList.add("active");});
- const verify=document.createElement("button");verify.type="button";verify.className="bank-edit-demo-primary";verify.textContent="Continue";
- pinActions.append(back,verify);pinStep.append(pinTitle,pinText,pinDots,pinActions);
  const doneStep=document.createElement("div");doneStep.className="bank-edit-demo-step";doneStep.id="bankEditDemoDoneStep";
  const doneTitle=document.createElement("h3");doneTitle.textContent="Request completed";
  const doneText=document.createElement("p");doneText.textContent="Your request flow is complete. Display only — no bank details were changed or saved.";
  const doneActions=document.createElement("div");doneActions.className="bank-edit-demo-actions";
  const doneClose=document.createElement("button");doneClose.type="button";doneClose.className="bank-edit-demo-primary";doneClose.textContent="Close";doneClose.addEventListener("click",closeBankEditDemo);doneActions.appendChild(doneClose);doneStep.append(doneTitle,doneText,doneActions);
  confirm.addEventListener("click",()=>{
-  if(fields.some(input=>!input.value.trim()))return message("Fill all four demo fields to preview the flow.","error");
-  formStep.classList.remove("active");pinStep.classList.add("active");
+  if(fields.some(input=>!input.value.trim()))return message("Please complete all four fields to continue.","error");
+  formStep.classList.remove("active");doneStep.classList.add("active");
  });
- verify.addEventListener("click",()=>{pinStep.classList.remove("active");doneStep.classList.add("active");});
- card.append(close,title,intro,warning,formStep,pinStep,doneStep);modal.appendChild(card);modal.addEventListener("click",event=>{if(event.target===modal)closeBankEditDemo();});document.body.appendChild(modal);fields[0].focus();
+ card.append(close,title,intro,warning,formStep,doneStep);modal.appendChild(card);modal.addEventListener("click",event=>{if(event.target===modal)closeBankEditDemo();});document.body.appendChild(modal);fields[0].focus();
 }
 
 async function loadTaskCenter(){
