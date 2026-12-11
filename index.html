@@ -2751,7 +2751,7 @@ async function loadWalletUpiAccount(){
   addTicketText(card,"div","wallet-upi-id-label","UPI ID");
   const idRow=addTicketText(card,"div","wallet-upi-id-row","");addTicketText(idRow,"span","wallet-upi-id",account.upi_id);
   const copy=addTicketText(idRow,"button","wallet-upi-copy","⧉");copy.type="button";copy.title="Copy UPI ID";copy.setAttribute("aria-label","Copy UPI ID");copy.addEventListener("click",()=>copyWalletUpiId(account.upi_id,copy));
-  const foot=addTicketText(card,"div","wallet-upi-card-foot","");addTicketText(foot,"span","wallet-upi-selling-label","SELLING");
+  const foot=addTicketText(card,"div","wallet-upi-card-foot","");
   const actions=addTicketText(foot,"div","wallet-upi-user-actions","");const enabled=account.selling_enabled===true;
   const sellingStatus=addTicketText(actions,"span","wallet-upi-selling-status "+(enabled?"is-active":"is-stopped"),enabled?"Selling active":"Selling stopped");
   sellingStatus.dataset.accountId=account.id;
