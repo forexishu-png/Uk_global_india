@@ -2583,18 +2583,20 @@ async function renderAdminCustomerUpi(card,profile){
  const current=Array.isArray(data)?data[0]:null;
  const fields=addTicketText(section,"div","admin-upi-fields","");
  const makeField=(label,id,type,value,placeholder)=>{const wrap=addTicketText(fields,"div","","");const l=addTicketText(wrap,"label","",label);l.htmlFor=id;const input=document.createElement("input");input.id=id;input.type=type;input.value=value||"";input.placeholder=placeholder||"";input.maxLength=type==="text"?100:20;wrap.appendChild(input);return input;};
- const holder=makeField("Account holder name","adminUpiHolder","text",current?.account_holder,"Full name");
+ const holder=makeField("Name","adminUpiHolder","text",current?.account_holder,"Account holder full name");
  const upi=makeField("UPI ID","adminUpiId","text",current?.upi_id,"name@bank");
- const appWrap=addTicketText(fields,"div","","");addTicketText(appWrap,"label","","UPI app");
+ const appWrap=addTicketText(fields,"div","","");addTicketText(appWrap,"label","","App name");
  const app=document.createElement("select");app.id="adminUpiApp";
  ["Paytm","PhonePe","MobiKwik","Navi","Paytm Business","PhonePe Business"].forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;app.appendChild(option);});app.value=current?.app_name||"Paytm";appWrap.appendChild(app);
- const sellingWrap=addTicketText(fields,"div","","");addTicketText(sellingWrap,"label","","Selling status");
- const selling=document.createElement("select");selling.id="adminUpiSelling";[["true","ON"],["false","OFF"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;selling.appendChild(o);});selling.value=String(current?.selling_enabled!==false);sellingWrap.appendChild(selling);
+ const sellingWrap=addTicketText(fields,"div","","");addTicketText(sellingWrap,"label","","Selling On");
+ const selling=document.createElement("select");selling.id="adminUpiSelling";[["false","OFF"],["true","ON"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;selling.appendChild(o);});selling.value=String(current ? current.selling_enabled!==false : false);sellingWrap.appendChild(selling);
  const actions=addTicketText(section,"div","admin-upi-actions","");
  adminButton(actions,current?"Save UPI changes":"Add UPI for customer",async()=>{
+  if(!holder.value.trim()||!upi.value.trim())return message("Enter the account holder name and UPI ID.","error");
+  if(!confirm("Confirm the user has authorized this UPI binding and the UPI ID has been checked with them."))return;
   const {data:result,error:saveError}=await client.rpc("admin_save_customer_upi",{p_target_uid:profile.uid,p_account_holder:holder.value.trim(),p_upi_id:upi.value.trim(),p_app_name:app.value,p_selling_enabled:selling.value==="true"});
   if(saveError||!result?.success)return message(result?.message||saveError?.message||"UPI could not be saved.","error");
-  message(current?"Customer UPI updated.":"Customer UPI added.","success");await searchAdminCustomer();
+  message("Success · UPI binding saved. Selling "+(selling.value==="true"?"ON":"OFF")+".","success");await searchAdminCustomer();
  });
  if(current)adminButton(actions,"Delete UPI",async()=>{
   if(!confirm("Delete this customer's UPI binding?"))return;
