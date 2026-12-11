@@ -3102,8 +3102,8 @@ function editWalletBank(account){
  const verify=document.createElement("button");verify.type="button";verify.className="bank-edit-demo-primary";verify.textContent="Simulate PIN verification";
  pinActions.append(back,verify);pinStep.append(pinTitle,pinText,pinDots,pinActions);
  const doneStep=document.createElement("div");doneStep.className="bank-edit-demo-step";doneStep.id="bankEditDemoDoneStep";
- const doneTitle=document.createElement("h3");doneTitle.textContent="Demo completed";
- const doneText=document.createElement("p");doneText.textContent="The sample edit and verification flow was previewed successfully. No bank details were changed or saved.";
+ const doneTitle=document.createElement("h3");doneTitle.textContent="Request completed";
+ const doneText=document.createElement("p");doneText.textContent="Your request flow is complete. Display only — no bank details were changed or saved.";
  const doneActions=document.createElement("div");doneActions.className="bank-edit-demo-actions";
  const doneClose=document.createElement("button");doneClose.type="button";doneClose.className="bank-edit-demo-primary";doneClose.textContent="Close";doneClose.addEventListener("click",closeBankEditDemo);doneActions.appendChild(doneClose);doneStep.append(doneTitle,doneText,doneActions);
  confirm.addEventListener("click",()=>{
