@@ -3035,7 +3035,7 @@ async function approveUpiBindingRequest(requestId,button){
  if(!isUpiSupportOwner||!requestId)return;
  button.disabled=true;button.textContent="Saving review...";
  const {data,error}=await client.rpc("owner_approve_upi_binding_request",{p_request_id:requestId});
- if(error||!data?.success){button.disabled=false;button.textContent="Mark reviewed";return message(error?.message||"Could not save the review.","error");}
+ if(error||!data?.success){button.disabled=false;button.textContent="Successful (Reviewed)";return message(error?.message||"Could not save the review.","error");}
  message("Support request marked as reviewed. No wallet changes were made.","success");
  await loadOwnerUpiBindingRequests();
  if(ownerUpiBindingActiveRequestId===requestId)await loadOwnerUpiBindingConversation(requestId);
@@ -3080,7 +3080,7 @@ async function loadOwnerUpiBindingRequests(){
   if(p.uid){let uidCopy;uidCopy=adminButton(uidRow,"Copy UID",()=>copyOwnerUpiValue(p.uid,uidCopy,"UID"));}
   addTicketText(card,"div","admin-ticket-meta",new Date(r.created_at).toLocaleString());
   if(r.status==="pending"||r.status==="in_progress"){
-   adminButton(card,"Mark reviewed",function(){approveUpiBindingRequest(r.id,this);});
+   adminButton(card,"Successful (Reviewed)",function(){approveUpiBindingRequest(r.id,this);});
    adminButton(card,"Try again (60s)",function(){requestUpiRetry(r.id,this);});
   }else if(r.status==="rejected"&&r.retry_after){
    const timer=addTicketText(card,"div","admin-ticket-meta upi-admin-retry-timer","");
