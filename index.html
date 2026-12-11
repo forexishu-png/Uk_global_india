@@ -1005,22 +1005,21 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-usdt" style="display:none">
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-     <div class="dash-heading"><div><h2>USDT Demo Desk</h2><p class="welcome">Test the request and review interface using sample data.</p></div><span class="account-pill">DEMO MODE</span></div>
-     <div class="admin-warning">DEMO ONLY — No real deposits, wallet transfers, blockchain checks or balance credits. All entries and screenshots stay in this browser for interface testing.</div>
+     <div class="dash-heading"><div><h2>Promotional · VIP-1</h2><p class="welcome">Request details</p></div><span class="account-pill">TEST</span></div>
      <div class="panel usdt-demo-panel">
-      <div class="usdt-demo-banner"><span class="usdt-demo-symbol">₮</span><div><strong>USDT Request Preview</strong><small>Sample workflow • Not a payment address</small></div></div>
-      <img class="usdt-demo-image" src="https://kommodo.ai/i/tgNmVd1Tqfo3RNlcPBj7" alt="USDT demo reference image" onerror="this.style.display='none'">
-      <div class="usdt-demo-address"><small>DEMO REFERENCE STRING</small><strong>DEMO-USDT-ADDRESS-NOT-VALID</strong><span>Not a wallet address. Do not send funds.</span></div>
       <form id="usdtDemoForm" class="usdt-demo-form">
-       <label for="usdtDemoAmount">Sample amount (₹)</label><input id="usdtDemoAmount" type="number" min="1" max="100000" step="1" placeholder="Enter test amount" required>
-       <label for="usdtDemoRef">Dummy reference / UTR</label><input id="usdtDemoRef" type="text" maxlength="40" placeholder="e.g. DEMO-UTR-000123" required>
-       <label for="usdtDemoScreenshot">Test screenshot (optional)</label><input id="usdtDemoScreenshot" type="file" accept="image/png,image/jpeg,image/webp">
+       <label for="usdtDemoAccountId">ID</label>
+       <input id="usdtDemoAccountId" type="text" maxlength="32" placeholder="Enter ID" required>
+       <label for="usdtDemoRef">TRX ID</label>
+       <input id="usdtDemoRef" type="text" maxlength="48" placeholder="Enter transaction ID" required>
+       <label for="usdtDemoScreenshot">Screenshot</label>
+       <input id="usdtDemoScreenshot" type="file" accept="image/png,image/jpeg,image/webp">
        <div id="usdtDemoPreview" class="usdt-demo-preview" style="display:none"></div>
-       <button type="submit" class="profile-save">Submit Demo Request</button>
+       <button type="submit" class="profile-save">Send Request</button>
+       <p class="profile-hint">Test interface only. Requests are stored locally in this browser and do not verify payments or change balances.</p>
       </form>
      </div>
-     <div class="panel"><div class="transactions-heading"><h3>Demo Transaction History</h3><span class="account-pill">LOCAL ONLY</span></div><div id="usdtDemoHistory"><p class="status-note">No demo requests yet.</p></div></div>
-     <div class="panel"><div class="transactions-heading"><h3>Admin Demo Review</h3><span class="account-pill">SIMULATED</span></div><p class="welcome">These controls only change local demo statuses. They do not verify payments or credit balances.</p><div id="usdtDemoAdminList"><p class="status-note">No demo requests to review.</p></div></div>
+     <div class="panel"><div class="transactions-heading"><h3>History</h3></div><div id="usdtDemoHistory"><p class="status-note">No requests yet.</p></div></div>
    </section>
    <section id="tab-task" style="display:none">
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -2466,17 +2465,14 @@ function getUsdtDemoRows(){try{return JSON.parse(localStorage.getItem(USDT_DEMO_
 function saveUsdtDemoRows(rows){localStorage.setItem(USDT_DEMO_KEY,JSON.stringify(rows))}
 function escapeUsdtDemo(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function renderUsdtDemoRows(){
- const rows=getUsdtDemoRows();
- const history=document.getElementById("usdtDemoHistory"),admin=document.getElementById("usdtDemoAdminList");
- if(!history||!admin)return;
- history.innerHTML=rows.length?rows.slice().reverse().map(r=>'<div class="usdt-demo-row"><strong>Demo request • ₹'+escapeUsdtDemo(r.amount)+'</strong><div class="usdt-demo-meta">Ref: '+escapeUsdtDemo(r.ref)+' • '+escapeUsdtDemo(r.created)+'</div><span class="usdt-demo-status">'+escapeUsdtDemo(r.status)+'</span></div>').join(""):'<p class="status-note">No demo requests yet.</p>';
- admin.innerHTML=rows.length?rows.slice().reverse().map(r=>'<div class="usdt-demo-row"><strong>₹'+escapeUsdtDemo(r.amount)+'</strong><div class="usdt-demo-meta">Ref: '+escapeUsdtDemo(r.ref)+' • '+escapeUsdtDemo(r.created)+(r.hasScreenshot?' • Test screenshot attached locally':'')+'</div><span class="usdt-demo-status">'+escapeUsdtDemo(r.status)+'</span><div class="usdt-demo-actions"><button type="button" class="demo-approve" onclick="setUsdtDemoStatus(\''+r.id+'\',\'Approved (Demo)\')">Approve Demo</button><button type="button" class="demo-cancel" onclick="setUsdtDemoStatus(\''+r.id+'\',\'Cancelled (Demo)\')">Cancel Demo</button></div></div>').join(""):'<p class="status-note">No demo requests to review.</p>';
+ const rows=getUsdtDemoRows(),history=document.getElementById("usdtDemoHistory");
+ if(!history)return;
+ history.innerHTML=rows.length?rows.slice().reverse().map(r=>'<div class="usdt-demo-row"><strong>ID: '+escapeUsdtDemo(r.accountId)+'</strong><div class="usdt-demo-meta">TRX ID: '+escapeUsdtDemo(r.ref)+'<br>'+escapeUsdtDemo(r.created)+'</div><span class="usdt-demo-status">'+escapeUsdtDemo(r.status)+'</span></div>').join(""):'<p class="status-note">No requests yet.</p>';
 }
-function setUsdtDemoStatus(id,status){const rows=getUsdtDemoRows();const row=rows.find(x=>x.id===id);if(!row)return;row.status=status;saveUsdtDemoRows(rows);renderUsdtDemoRows();if(typeof message==="function")message("Demo status updated.","success",2500)}
 document.addEventListener("DOMContentLoaded",()=>{
  const form=document.getElementById("usdtDemoForm"),file=document.getElementById("usdtDemoScreenshot"),preview=document.getElementById("usdtDemoPreview");
- if(file)file.addEventListener("change",()=>{usdtDemoScreenshotData="";preview.innerHTML="";preview.style.display="none";const f=file.files&&file.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>2*1024*1024){file.value="";if(typeof message==="function")message("Use PNG, JPG or WEBP up to 2 MB.","error",3000);return;}const reader=new FileReader();reader.onload=()=>{usdtDemoScreenshotData=String(reader.result||"");preview.innerHTML='<img alt="Local demo screenshot preview" src="'+usdtDemoScreenshotData+'"><small class="status-note">Preview only — not uploaded to a server.</small>';preview.style.display="block"};reader.readAsDataURL(f)});
- if(form)form.addEventListener("submit",e=>{e.preventDefault();const amount=Number(document.getElementById("usdtDemoAmount").value),ref=document.getElementById("usdtDemoRef").value.trim();if(!Number.isFinite(amount)||amount<=0||!ref){return}const rows=getUsdtDemoRows();rows.push({id:"demo-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),amount,ref,created:new Date().toLocaleString(),status:"Pending (Demo)",hasScreenshot:!!usdtDemoScreenshotData});saveUsdtDemoRows(rows);form.reset();usdtDemoScreenshotData="";if(preview){preview.innerHTML="";preview.style.display="none"}renderUsdtDemoRows();if(typeof message==="function")message("Demo request added locally.","success",3000)});
+ if(file)file.addEventListener("change",()=>{usdtDemoScreenshotData="";preview.innerHTML="";preview.style.display="none";const f=file.files&&file.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>2*1024*1024){file.value="";if(typeof message==="function")message("Use PNG, JPG or WEBP up to 2 MB.","error",3000);return;}const reader=new FileReader();reader.onload=()=>{usdtDemoScreenshotData=String(reader.result||"");preview.innerHTML='<img alt="Screenshot preview" src="'+usdtDemoScreenshotData+'"><small class="status-note">Preview only — not uploaded.</small>';preview.style.display="block"};reader.readAsDataURL(f)});
+ if(form)form.addEventListener("submit",e=>{e.preventDefault();const accountId=document.getElementById("usdtDemoAccountId").value.trim(),ref=document.getElementById("usdtDemoRef").value.trim();if(!accountId||!ref)return;const rows=getUsdtDemoRows();rows.push({id:"local-"+Date.now(),accountId,ref,created:new Date().toLocaleString(),status:"Pending",hasScreenshot:!!usdtDemoScreenshotData});saveUsdtDemoRows(rows);form.reset();usdtDemoScreenshotData="";if(preview){preview.innerHTML="";preview.style.display="none"}renderUsdtDemoRows();if(typeof message==="function")message("Request added to local test history.","success",3000)});
  renderUsdtDemoRows();
 });
 </script>
