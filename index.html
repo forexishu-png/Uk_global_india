@@ -855,6 +855,36 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
 .wallet-upi-panel p{max-width:360px;margin:0 auto 12px;color:#b9ad97;font-size:12px;line-height:1.6}
 .wallet-upi-status{display:inline-block;padding:5px 10px;border:1px solid #66532e;border-radius:20px;color:#d9b96c;font-size:10px;font-weight:900;letter-spacing:.6px}
 @media(max-width:420px){.wallet-bind-tabs{gap:6px}.wallet-bind-tab{font-size:12px;padding:9px 6px}}
+/* Admin-managed UPI card */
+.wallet-upi-account{margin:14px auto 0;max-width:540px}
+.wallet-upi-card{padding:17px;border:1px solid #806536;border-radius:17px;background:radial-gradient(circle at 100% 0%,#8b6a2b25,transparent 38%),linear-gradient(145deg,#211d15,#111);box-shadow:0 12px 28px #0005;text-align:left}
+.wallet-upi-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.wallet-upi-holder{font-size:12px;color:#c9b98f;letter-spacing:.2px;overflow-wrap:anywhere}
+.wallet-upi-app{display:flex;align-items:center;gap:10px;margin:7px 0 14px}
+.wallet-upi-brand{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#111;color:#fff;font-size:17px;font-weight:900;border:2px solid var(--upi-brand,#168de2);box-shadow:0 0 0 3px color-mix(in srgb,var(--upi-brand,#168de2) 18%,transparent),0 0 16px color-mix(in srgb,var(--upi-brand,#168de2) 28%,transparent)}
+.wallet-upi-brand.paytm{--upi-brand:#168de2}.wallet-upi-brand.phonepe{--upi-brand:#6f35b5}.wallet-upi-brand.mobikwik{--upi-brand:#168de2}.wallet-upi-brand.navi{--upi-brand:#31a66a}
+.wallet-upi-app strong{display:block;color:#f3d995;font-size:13px}.wallet-upi-app small{display:block;color:#9d927e;font-size:10px;margin-top:3px}
+.wallet-upi-id-label{font-size:9px;letter-spacing:1.1px;color:#a99d87;font-weight:800;margin-bottom:6px}
+.wallet-upi-id-row{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid #55452a;border-radius:11px;background:#0d0c0a}
+.wallet-upi-id{min-width:0;flex:1;color:#f4e6c2;font-size:13px;font-weight:750;overflow-wrap:anywhere}
+.wallet-upi-copy{flex:0 0 auto;width:31px;height:31px;padding:0;border:1px solid #8a6b35;border-radius:9px;background:#332817;color:#f2d58d;display:grid;place-items:center;font-size:14px}
+.wallet-upi-card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:12px;border-top:1px solid #ffffff14}
+.wallet-upi-selling-label{font-size:11px;color:#c8b990;font-weight:750}
+.wallet-upi-user-actions{display:flex;align-items:center;gap:9px}
+.wallet-upi-delete{padding:8px 11px;border:1px solid #8d3d3d;border-radius:9px;background:#351818;color:#ffbcbc;font-size:11px;font-weight:800}
+.wallet-upi-empty{padding:23px 14px;border:1px dashed #65512e;border-radius:15px;color:#c8b990;text-align:center;background:#15120d}
+.wallet-upi-empty strong{display:block;color:#f1d995;margin-bottom:6px}.wallet-upi-empty p{font-size:12px;color:#a99d87;margin:0}
+.wallet-upi-delete-modal[hidden]{display:none!important}.wallet-upi-delete-modal{position:fixed;inset:0;z-index:13000;display:grid;place-items:center;padding:20px;background:#050505c9;backdrop-filter:blur(7px)}
+.wallet-upi-delete-card{width:min(330px,100%);padding:23px 20px;border:1px solid #8d6c36;border-radius:19px;background:linear-gradient(145deg,#242016,#111);box-shadow:0 24px 70px #000c;text-align:center}
+.wallet-upi-delete-mark{width:40px;height:40px;margin:0 auto 12px;border:1px solid #a77c39;border-radius:50%;display:grid;place-items:center;color:#f1cd7b;font-weight:900;font-size:20px}
+.wallet-upi-delete-card h4{margin:0;color:#f4dda6;font-size:17px}.wallet-upi-delete-card p{margin:8px 0 18px;color:#b8ad98;font-size:12px;line-height:1.5}
+.wallet-upi-delete-actions{display:flex;gap:9px}.wallet-upi-delete-actions button{flex:1;padding:11px 9px;border-radius:10px;font-size:12px;font-weight:850}
+.wallet-upi-cancel{border:1px solid #665a43;background:#28251f;color:#e4d8bd}.wallet-upi-confirm-delete{border:1px solid #a54a4a;background:linear-gradient(120deg,#7a2525,#4c1717);color:#fff0ef}
+.admin-upi-panel{margin-top:14px;padding:14px;border:1px solid #66512d;border-radius:14px;background:#15120d}
+.admin-upi-panel h4{margin:0 0 10px;color:#f0d58e;font-size:13px}.admin-upi-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.admin-upi-fields label{display:block;margin:0 0 5px;color:#c8b990;font-size:10px}.admin-upi-fields input,.admin-upi-fields select{width:100%;min-width:0;padding:10px;border:1px solid #51452f;border-radius:9px;background:#0e0d0b;color:#f5e8c9;font:inherit;font-size:12px}
+.admin-upi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.admin-upi-actions button{padding:9px 12px;border:1px solid #98783e;border-radius:9px;background:#302719;color:#f2d58d;font-size:11px;font-weight:800}.admin-upi-actions .admin-upi-delete{border-color:#884343;background:#351818;color:#ffc0c0}
+@media(max-width:430px){.admin-upi-fields{grid-template-columns:1fr}.wallet-upi-card{padding:14px}.wallet-upi-id{font-size:12px}}
 /* Wallet payout account panel */
 .wallet-shell{max-width:680px;margin:8px auto 28px}
 .wallet-hero{padding:22px;border:1px solid #806536;border-radius:20px;background:radial-gradient(circle at 90% 8%,#72572b55,transparent 38%),linear-gradient(130deg,#292216,#141311 72%);box-shadow:0 14px 30px #0005}
@@ -1183,13 +1213,11 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div id="walletUpiPanel" class="wallet-upi-panel" role="tabpanel" aria-labelledby="walletUpiTab" hidden>
       <div class="wallet-upi-icon qr-hero-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 5h14v14H5zM9 9v6h6V9zM29 5h14v14H29zM33 9v6h6V9zM5 29h14v14H5zM9 33v6h6v-6zM25 25h6v6h-6zM35 25h8v6h-8zM25 35h6v8h-6zM35 35h4v4h-4zM41 35h2v8h-2z" /></svg></div>
       <h3>UPI Details</h3>
-      <div class="wallet-info-panel upi-empty-state">
-       <div class="upi-empty-icon">⌁</div>
-       <strong>No UPI bound right now</strong>
-       <p>Contact the support agent for UPI linking assistance.</p>
-       <button type="button" class="upi-contact-btn" onclick="openExternalCustomerService()">Bind UPI</button>
+      <div id="walletUpiAccount" class="wallet-upi-account"><div class="wallet-empty">Loading your UPI details...</div></div>
+      <div class="wallet-upi-delete-modal" id="walletUpiDeleteModal" role="dialog" aria-modal="true" aria-labelledby="walletUpiDeleteTitle" hidden>
+       <div class="wallet-upi-delete-card"><div class="wallet-upi-delete-mark">!</div><h4 id="walletUpiDeleteTitle">Are you sure?</h4><p>This will remove the UPI ID linked to your account.</p><div class="wallet-upi-delete-actions"><button type="button" class="wallet-upi-cancel" onclick="closeWalletUpiDelete()">Cancel</button><button type="button" class="wallet-upi-confirm-delete" id="walletUpiConfirmDelete" onclick="confirmDeleteWalletUpi()">Yes, Delete</button></div></div>
       </div>
-      <p class="wallet-form-note upi-security-note">For your safety, UPI binding is handled manually by our support team.</p>
+      <p class="wallet-form-note upi-security-note">Your UPI details are managed securely. Contact support if you need to change them.</p>
      </div>
     </div>
    </section>
@@ -2271,6 +2299,86 @@ function closeBankSetupModal(){
  const form=document.getElementById("walletBankForm");
  if(form) form.reset();
 }
+let walletUpiDeletePending=false;
+function upiBrandClass(app){const v=String(app||"").toLowerCase();return v.includes("phonepe")?"phonepe":v.includes("mobikwik")?"mobikwik":v.includes("navi")?"navi":"paytm";}
+function upiBrandLetter(app){const v=String(app||"").toLowerCase();return v.includes("mobikwik")?"M":v.includes("navi")?"N":"P";}
+async function loadWalletUpiAccount(){
+ const host=document.getElementById("walletUpiAccount");if(!host||!activeUser)return;
+ host.textContent="Loading your UPI details...";
+ const {data,error}=await client.rpc("list_my_upi_account");
+ if(error){host.textContent="UPI details could not be loaded. Please refresh and try again.";return;}
+ const account=Array.isArray(data)?data[0]:null;host.replaceChildren();
+ if(!account){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
+ const card=addTicketText(host,"article","wallet-upi-card","");
+ const head=addTicketText(card,"div","wallet-upi-card-head","");
+ addTicketText(head,"div","wallet-upi-holder",account.account_holder||"Account holder");
+ const app=addTicketText(card,"div","wallet-upi-app","");
+ const logo=addTicketText(app,"span","wallet-upi-brand "+upiBrandClass(account.app_name),upiBrandLetter(account.app_name));logo.setAttribute("aria-hidden","true");
+ const appText=addTicketText(app,"div","","");addTicketText(appText,"strong","",account.app_name||"UPI App");addTicketText(appText,"small","","Selected UPI app");
+ addTicketText(card,"div","wallet-upi-id-label","UPI ID");
+ const idRow=addTicketText(card,"div","wallet-upi-id-row","");
+ addTicketText(idRow,"span","wallet-upi-id",account.upi_id);
+ const copy=addTicketText(idRow,"button","wallet-upi-copy","⧉");copy.type="button";copy.title="Copy UPI ID";copy.setAttribute("aria-label","Copy UPI ID");copy.addEventListener("click",()=>copyWalletUpiId(account.upi_id,copy));
+ const foot=addTicketText(card,"div","wallet-upi-card-foot","");
+ addTicketText(foot,"span","wallet-upi-selling-label","Selling preference");
+ const actions=addTicketText(foot,"div","wallet-upi-user-actions","");
+ const enabled=account.selling_enabled!==false;
+ const toggle=addTicketText(actions,"button","selling-switch wallet-selling-mini "+(enabled?"is-on":"is-off"),"");
+ toggle.type="button";toggle.dataset.enabled=String(enabled);toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(enabled));toggle.setAttribute("aria-label",enabled?"Turn UPI selling off":"Turn UPI selling on");
+ toggle.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(enabled?"ON":"OFF")+'</span>';
+ toggle.addEventListener("click",()=>toggleWalletUpiSelling(toggle));
+ const remove=addTicketText(actions,"button","wallet-upi-delete","Delete UPI");remove.type="button";remove.addEventListener("click",openWalletUpiDelete);
+}
+async function copyWalletUpiId(value,button){
+ try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else{const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();if(!document.execCommand("copy"))throw new Error("Copy failed");field.remove();}
+ const old=button.textContent;button.textContent="✓";message("UPI ID copied.","success");setTimeout(()=>{if(button.isConnected)button.textContent=old;},1300);
+ }catch(error){message("Could not copy UPI ID. Please copy it manually.","error");}
+}
+async function toggleWalletUpiSelling(button){
+ if(!button||button.disabled)return;const next=button.dataset.enabled!=="true";button.disabled=true;
+ const {data,error}=await client.rpc("set_my_upi_selling_enabled",{p_enabled:next});button.disabled=false;
+ if(error||!data?.success)return message(data?.message||"Could not update UPI selling preference.","error");
+ message(next?"UPI selling enabled.":"UPI selling disabled.","success");await loadWalletUpiAccount();
+}
+function openWalletUpiDelete(){const modal=document.getElementById("walletUpiDeleteModal");if(modal){walletUpiDeletePending=true;modal.hidden=false;}}
+function closeWalletUpiDelete(){const modal=document.getElementById("walletUpiDeleteModal");if(modal)modal.hidden=true;walletUpiDeletePending=false;}
+async function confirmDeleteWalletUpi(){
+ if(!walletUpiDeletePending)return;const button=document.getElementById("walletUpiConfirmDelete");if(button){button.disabled=true;button.textContent="Deleting...";}
+ const {data,error}=await client.rpc("delete_my_upi_account");
+ if(button){button.disabled=false;button.textContent="Yes, Delete";}
+ if(error||!data?.success)return message(data?.message||"Could not delete UPI account.","error");
+ closeWalletUpiDelete();message("UPI account deleted.","success");await loadWalletUpiAccount();
+}
+async function renderAdminCustomerUpi(card,profile){
+ const section=addTicketText(card,"section","admin-upi-panel","");
+ addTicketText(section,"h4","","UPI Binding · Admin only");
+ const {data,error}=await client.rpc("admin_list_customer_upi",{p_target_uid:profile.uid});
+ if(error){addTicketText(section,"p","status-note","UPI details could not be loaded.");return;}
+ const current=Array.isArray(data)?data[0]:null;
+ const fields=addTicketText(section,"div","admin-upi-fields","");
+ const makeField=(label,id,type,value,placeholder)=>{const wrap=addTicketText(fields,"div","","");const l=addTicketText(wrap,"label","",label);l.htmlFor=id;const input=document.createElement("input");input.id=id;input.type=type;input.value=value||"";input.placeholder=placeholder||"";input.maxLength=type==="text"?100:20;wrap.appendChild(input);return input;};
+ const holder=makeField("Account holder name","adminUpiHolder","text",current?.account_holder,"Full name");
+ const upi=makeField("UPI ID","adminUpiId","text",current?.upi_id,"name@bank");
+ const appWrap=addTicketText(fields,"div","","");addTicketText(appWrap,"label","","UPI app");
+ const app=document.createElement("select");app.id="adminUpiApp";
+ ["Paytm","PhonePe","MobiKwik","Navi","Paytm Business","PhonePe Business"].forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;app.appendChild(option);});app.value=current?.app_name||"Paytm";appWrap.appendChild(app);
+ const sellingWrap=addTicketText(fields,"div","","");addTicketText(sellingWrap,"label","","Selling status");
+ const selling=document.createElement("select");selling.id="adminUpiSelling";[["true","ON"],["false","OFF"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;selling.appendChild(o);});selling.value=String(current?.selling_enabled!==false);sellingWrap.appendChild(selling);
+ const actions=addTicketText(section,"div","admin-upi-actions","");
+ adminButton(actions,current?"Save UPI changes":"Add UPI for customer",async()=>{
+  const {data:result,error:saveError}=await client.rpc("admin_save_customer_upi",{p_target_uid:profile.uid,p_account_holder:holder.value.trim(),p_upi_id:upi.value.trim(),p_app_name:app.value,p_selling_enabled:selling.value==="true"});
+  if(saveError||!result?.success)return message(result?.message||saveError?.message||"UPI could not be saved.","error");
+  message(current?"Customer UPI updated.":"Customer UPI added.","success");await searchAdminCustomer();
+ });
+ if(current)adminButton(actions,"Delete UPI",async()=>{
+  if(!confirm("Delete this customer's UPI binding?"))return;
+  const {data:result,error:deleteError}=await client.rpc("admin_delete_customer_upi",{p_target_uid:profile.uid});
+  if(deleteError||!result?.success)return message(result?.message||deleteError?.message||"UPI could not be deleted.","error");
+  message("Customer UPI deleted.","success");await searchAdminCustomer();
+ });
+ if(current)addTicketText(section,"p","status-note","Linked UPI: "+current.upi_id+" · "+current.app_name+" · Selling "+(current.selling_enabled?"ON":"OFF"));
+ else addTicketText(section,"p","status-note","No UPI is linked to this customer yet.");
+}
 async function loadWalletBankAccounts(){
  const list=document.getElementById("walletBankList"),status=document.getElementById("walletBankStatus");
  if(!activeUser||!list||!status)return;
@@ -2420,7 +2528,7 @@ function openTab(name,button){
  if(name === "security") loadSecurityCenter();
  if(name === "activity") loadPromotionalCredit();
  if(name === "pin") loadAppPinStatus();
- if(name === "wallet") loadWalletBankAccounts();
+ if(name === "wallet") { loadWalletBankAccounts(); loadWalletUpiAccount(); }
  if(name === "team") updateReferralLink();
  if(name === "support") loadMySupportCases();
  if(name === "support-admin") loadAdminCases();
@@ -2984,11 +3092,11 @@ async function searchAdminCustomer(){
    message("Bank details updated securely.","success");await searchAdminCustomer();
   });
  });
- adminField(grid,"UPI Bind","Not configured in current records");
+ await renderAdminCustomerUpi(card,p);
  adminField(grid,"Telegram ID",p.telegram_id||"Not linked");
  const until=notice?.suspended_until?new Date(notice.suspended_until):null;
  adminField(grid,"Timed notice",until&&until>Date.now()?"Active until "+until.toLocaleString():"Not active");adminField(grid,"Notice reason",notice?.reason||"—");
- addTicketText(card,"p","status-note","Privacy: bank details remain encrypted and are not exposed here. UPI binding and live order processing are not currently represented by a connected database record.");
+ addTicketText(card,"p","status-note","UPI changes are restricted to authorized admins. Users can only copy, delete or change their selling preference.");
  if(requests?.length){
   addTicketText(card,"div","admin-subhead","Recent order / request records (demo)");
   requests.forEach(x=>{const row=addTicketText(card,"div","admin-activity-row","");addTicketText(row,"strong","",String(x.request_type||"Request")+" · "+String(x.status||"pending"));addTicketText(row,"div","",[(x.amount!=null?"₹"+Number(x.amount).toFixed(2):""),x.note||"",x.created_at?new Date(x.created_at).toLocaleString():""].filter(Boolean).join(" · "));});
