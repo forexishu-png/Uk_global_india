@@ -1762,6 +1762,7 @@ function showDashboard(user){
  closeAccountMenu();
  openTab("overview",document.querySelector('[data-tab="overview"]'));
  loadPromotionalCredit();
+ loadSellingPreference();
  loadProfile();
  checkAdminAccess();
  checkTimedAccountNotice(user);
@@ -2156,7 +2157,9 @@ async function editWalletBank(account){
  const number=prompt("Enter the complete account number to replace the saved number:");if(number===null)return;
  const ifsc=prompt("IFSC code:",account.ifsc||"");if(ifsc===null)return;
  const pin=prompt("Enter your 6-digit app PIN:");if(pin===null)return;
- const {data,error}=await client.rpc("admin_edit_customer_bank_account",{p_target_uid:activeProfile?.uid||"",p_account_id:account.id,p_account_holder:holder,p_bank_name:bank,p_account_number:number,p_ifsc:ifsc,p_pin:pin});
+ const {data:profile}=await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
+ if(!profile?.uid)return message("Could not verify your account UID.","error");
+ const {data,error}=await client.rpc("admin_edit_customer_bank_account",{p_target_uid:profile.uid,p_account_id:account.id,p_account_holder:holder,p_bank_name:bank,p_account_number:number,p_ifsc:ifsc,p_pin:pin});
  if(error||!data?.success)return message(data?.message||"Bank account could not be edited.","error");
  message("Bank account updated securely.","success");await loadWalletBankAccounts();
 }
@@ -2386,7 +2389,7 @@ function renderSellingState(){
  if(hint) hint.textContent=enabled ? "Selling is enabled for this account." : "Selling is paused until you turn it on again.";
  if(switchText) switchText.textContent=enabled ? "ON" : "OFF";
 }
-async function toggleSellingState(){
+async async function toggleSellingState(){
  const next=!getSellingEnabled();
  const {data,error}=await client.rpc("set_my_selling_enabled",{p_enabled:next});
  if(error||!data?.success)return message(data?.message||"Selling preference could not be saved.","error");
