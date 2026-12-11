@@ -2181,6 +2181,7 @@ async function loadWalletBankAccounts(){
   const selling=document.createElement("button");selling.type="button";selling.className="selling-switch wallet-selling-mini "+(sellingEnabled?"is-on":"is-off");selling.dataset.enabled=String(sellingEnabled);selling.setAttribute("role","switch");selling.setAttribute("aria-checked",String(sellingEnabled));selling.setAttribute("aria-label",sellingEnabled?"Turn selling off for this bank":"Turn selling on for this bank");selling.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(sellingEnabled?"ON":"OFF")+'</span>';selling.addEventListener("click",()=>toggleWalletBankSelling(account.id,selling));head.appendChild(selling);
   const actions=document.createElement("div");actions.className="wallet-bank-actions";
   const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editWalletBank(account));actions.appendChild(edit);
+  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Delete";remove.addEventListener("click",()=>deleteWalletBank(account.id));actions.appendChild(remove);
   card.append(head,meta,actions);list.appendChild(card);
  });
 }
@@ -2215,7 +2216,7 @@ async function saveWalletBankAccount(event){
  try{
   const {data,error}=await client.rpc("add_my_bank_account",{p_account_holder:accountHolder,p_account_number:accountNumber,p_ifsc:ifsc,p_bank_name:bankName,p_pin:pin});
   if(error)throw error;
-  if(!data?.success)throw new Error(data?.message||"Bank account could not be saved.");
+  if(!data?.success){if(data?.code==="BANK_ACCOUNT_EXISTS")message("This account already exists.","error",5000);throw new Error(data?.message||"Bank account could not be saved.");}
   form.reset();closeBankSetupModal();showBankBindSuccess();await loadWalletBankAccounts();
  }catch(error){message(error.message||"Bank account could not be saved.","error",5500);}
  finally{btn.disabled=false;btn.textContent="Save Bank Account";}
