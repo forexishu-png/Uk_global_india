@@ -2979,10 +2979,8 @@ async function loadCustomerUpiBindingChat(){
   const decision=document.getElementById("upiBindingDecisionStatus");
   if(request.status==="resolved"&&!upiBindingCompletionHandled){
    upiBindingCompletionHandled=true;
-   if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();addTicketText(decision,"div","upi-binding-success-mark","✓");addTicketText(decision,"strong","","UPI account added successfully");addTicketText(decision,"p","","Your UPI account is now available in your wallet.");}
-   await loadWalletUpiAccount();
+   if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();addTicketText(decision,"div","upi-binding-success-mark","✓");addTicketText(decision,"strong","","Request reviewed successfully");addTicketText(decision,"p","","Your support request has been reviewed. This support-only action does not add or activate a UPI account.");}
    if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
-   setTimeout(()=>{closeUpiSupportModal();openTab("wallet",null);},2200);
   }else if(request.status==="rejected"&&request.retry_after){
    showCustomerUpiRetryCountdown(request.retry_after);
   }else if((request.status==="pending"||request.status==="in_progress")&&decision&&!upiBindingCompletionHandled){
@@ -3035,10 +3033,10 @@ async function copyOwnerUpiValue(value,button,label){
 }
 async function approveUpiBindingRequest(requestId,button){
  if(!isUpiSupportOwner||!requestId)return;
- button.disabled=true;button.textContent="Adding...";
+ button.disabled=true;button.textContent="Saving review...";
  const {data,error}=await client.rpc("owner_approve_upi_binding_request",{p_request_id:requestId});
- if(error||!data?.success){button.disabled=false;button.textContent="Approve & add UPI";return message(error?.message||"Could not add this UPI account.","error");}
- message("UPI account added to the customer's wallet.","success");
+ if(error||!data?.success){button.disabled=false;button.textContent="Mark reviewed";return message(error?.message||"Could not save the review.","error");}
+ message("Support request marked as reviewed. No wallet changes were made.","success");
  await loadOwnerUpiBindingRequests();
  if(ownerUpiBindingActiveRequestId===requestId)await loadOwnerUpiBindingConversation(requestId);
 }
@@ -3082,13 +3080,13 @@ async function loadOwnerUpiBindingRequests(){
   if(p.uid){let uidCopy;uidCopy=adminButton(uidRow,"Copy UID",()=>copyOwnerUpiValue(p.uid,uidCopy,"UID"));}
   addTicketText(card,"div","admin-ticket-meta",new Date(r.created_at).toLocaleString());
   if(r.status==="pending"||r.status==="in_progress"){
-   adminButton(card,"Approve & add UPI",function(){approveUpiBindingRequest(r.id,this);});
+   adminButton(card,"Mark reviewed",function(){approveUpiBindingRequest(r.id,this);});
    adminButton(card,"Try again (60s)",function(){requestUpiRetry(r.id,this);});
   }else if(r.status==="rejected"&&r.retry_after){
    const timer=addTicketText(card,"div","admin-ticket-meta upi-admin-retry-timer","");
    timer.dataset.retryAfter=r.retry_after;
   }else if(r.status==="resolved"){
-   addTicketText(card,"div","admin-ticket-meta","UPI account added to customer wallet.");
+   addTicketText(card,"div","admin-ticket-meta","Support request reviewed · No wallet changes made.");
   }
   adminButton(card,"Open private chat",()=>loadOwnerUpiBindingConversation(r.id));
  });
