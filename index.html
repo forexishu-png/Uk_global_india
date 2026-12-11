@@ -827,7 +827,7 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
   <h2 id="usdtInfoTitle">USDT Information</h2>
   <p>Please contact official customer support for information about available services.</p>
   <p class="usdt-info-note">For your security, never share your OTP, password, wallet recovery phrase or private keys.</p>
-  <button type="button" onclick="openUsdtUnavailablePage()">Contact Customer Support</button>
+  <button type="button" onclick="openExternalCustomerService()">Contact Customer Support</button>
   <button type="button" class="usdt-info-close" onclick="closeUsdtInfo()">Close</button>
  </div>
 </div>
@@ -1113,17 +1113,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <p class="pin-warning">Your PIN is stored as a hash. It is not currently used to unlock the website or authorize transactions.</p>
     </div>
    </section>
-   <section id="tab-usdt-unavailable" style="display:none">
-    <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div class="dash-heading"><div><h2>USDT Selling</h2><p class="welcome">Service availability update</p></div></div>
-    <div class="panel" style="max-width:560px;margin:18px auto;text-align:center;padding:26px 20px">
-     <div style="font-size:38px;margin-bottom:12px">₮</div>
-     <div class="usdt-info-tag">PROMOTIONAL · VIP-1</div>
-     <h3 style="color:#f3d58d;margin:8px 0 12px">USDT Selling Is Currently Unavailable</h3>
-     <p style="color:#c9bea7;line-height:1.7;font-size:13px">USDT selling is not available at the moment. Please check this page later for service updates.</p>
-     <p class="status-note" style="margin-top:16px">Please do not send USDT or money to anyone claiming they can activate this service.</p>
-    </div>
-   </section>
    <section id="tab-support" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
     <div class="dash-heading"><div><h2>Customer Support</h2><p class="welcome">Create a support ticket for account or technical help.</p></div></div>
@@ -1314,10 +1303,6 @@ function showSecurityNotice(){
  document.getElementById("securityNotice").classList.add("open");
 }
 
-function openUsdtUnavailablePage(){
- closeUsdtInfo();
- openTab("usdt-unavailable",null);
-}
 function openUsdtInfo(){
  const modal=document.getElementById("usdtInfoNotice");
  if(modal) modal.classList.add("open");
@@ -2004,7 +1989,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","usdt-unavailable","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
+ ["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
