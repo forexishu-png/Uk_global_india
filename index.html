@@ -1875,19 +1875,23 @@ function applyDemoBalance(){
  loadPromotionalCredit();
 }
 
-async function refreshNewUserBonusButton(){
+function resetNewUserBonusButton(){
  const button=document.getElementById("newUserBonusButton");
- if(!button||!activeUser)return;
- const userId=activeUser.id;
+ if(!button)return;
+ button.disabled=false;
  const title=button.querySelector(".new-user-bonus-copy strong");
  const subtitle=button.querySelector(".new-user-bonus-copy small");
  const amount=button.querySelector(".new-user-bonus-amount");
- // Always restore the default claimable state before checking this user's record.
- // This prevents a previous user's claimed UI from carrying into a new session.
- button.disabled=false;
  if(title)title.textContent="UK Payments Reward";
  if(subtitle)subtitle.textContent="One-time promotional reward · Display only";
  if(amount)amount.innerHTML='Claim ₹77 <span aria-hidden="true">›</span>';
+}
+async function refreshNewUserBonusButton(){
+ const button=document.getElementById("newUserBonusButton");
+ if(!button)return;
+ const userId=activeUser?.id;
+ resetNewUserBonusButton();
+ if(!userId)return;
  const {data,error}=await client.from("user_join_bonus_claims")
   .select("user_id").eq("user_id",userId).maybeSingle();
  // Ignore a stale response if another account logged in while the query was running.
@@ -1898,6 +1902,9 @@ async function refreshNewUserBonusButton(){
  }
  if(data){
   button.disabled=true;
+  const title=button.querySelector(".new-user-bonus-copy strong");
+  const subtitle=button.querySelector(".new-user-bonus-copy small");
+  const amount=button.querySelector(".new-user-bonus-amount");
   if(title)title.textContent="Bonus Already Claimed";
   if(subtitle)subtitle.textContent="One-time promotional bonus";
   if(amount)amount.textContent="Claimed ✓";
@@ -2071,6 +2078,7 @@ async function loadPromotionalCredit(){
 
 function showDashboard(user){
  activeUser = user;
+ resetNewUserBonusButton();
  startLiveUpdates();
  document.getElementById("auth").style.display = "none";
  document.getElementById("resetBox").style.display = "none";
@@ -3378,6 +3386,7 @@ async function updateSupportCase(id,status,note,priority){
 async function logout(){
  stopLiveUpdates();
  activeUser = null;
+ resetNewUserBonusButton();
  sessionStorage.removeItem("ukpg_last_tab");
  document.getElementById("dashboard").classList.remove("page-scroll-active");
  document.body.classList.remove("page-scroll-lock");
