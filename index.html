@@ -2703,7 +2703,9 @@ function openUpiAppPicker(){
  grid.replaceChildren();
  WALLET_UPI_APP_NAMES.forEach(name=>{
   const button=document.createElement("button");button.type="button";button.className="upi-app-choice "+upiBrandClass(name);
-  const mark=document.createElement("span");mark.className="upi-app-choice-mark";\n  const logo=document.createElement("img");logo.alt=name+" logo";logo.loading="eager";logo.referrerPolicy="no-referrer";logo.src=upiBrandLogoUrl(name);\n  logo.addEventListener("error",()=>{mark.classList.add("logo-fallback");mark.textContent=upiBrandLetter(name);},{once:true});mark.appendChild(logo);
+  const mark=document.createElement("span");mark.className="upi-app-choice-mark";
+  const logo=document.createElement("img");logo.alt=name+" logo";logo.loading="eager";logo.referrerPolicy="no-referrer";logo.src=upiBrandLogoUrl(name);
+  logo.addEventListener("error",()=>{mark.classList.add("logo-fallback");mark.textContent=upiBrandLetter(name);},{once:true});mark.appendChild(logo);
   const label=document.createElement("strong");label.textContent=name;
   const arrow=document.createElement("span");arrow.className="upi-app-choice-arrow";arrow.textContent="›";
   button.append(mark,label,arrow);button.addEventListener("click",()=>chooseWalletUpiApp(name));grid.appendChild(button);
