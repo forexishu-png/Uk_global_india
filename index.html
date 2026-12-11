@@ -1152,7 +1152,7 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .upi-support-mark{width:45px;height:45px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid #b18a42;border-radius:50%;background:#392c18;color:#f5d98e;font-size:22px;box-shadow:0 0 18px #d9b45b44}
 .upi-support-card h3{line-height:1.35}
 .upi-support-countdown{margin:10px auto!important;color:#f2d58f!important;font-size:12px!important}.upi-support-countdown strong{display:inline-grid;place-items:center;min-width:22px;height:22px;margin:0 3px;border:1px solid #b18a42;border-radius:7px;background:#392c18;color:#fff0bd;font-variant-numeric:tabular-nums}
-.upi-support-card #upiSupportSelectedApp{color:#f1d995;font-weight:800}
+.upi-support-card #upiSupportSelectedApp{color:#f1d995;font-weight:800}.upi-selected-app{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 16px;padding:10px 14px;width:fit-content;min-width:170px;border:1px solid #806a3d;border-radius:13px;background:linear-gradient(145deg,#292316,#15120d);color:#f1d995}.upi-selected-app-logo{width:38px;height:38px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#fff;border:1px solid #b18a42}.upi-selected-app-logo img{width:100%;height:100%;padding:4px;object-fit:contain}.upi-selected-app strong{font-size:14px}
 .upi-support-card .upi-support-safety{padding:11px 12px;border:1px solid #6b5733;border-radius:11px;background:#17140e;color:#e4d3aa;font-size:11px}
 .upi-support-telegram{width:100%;margin:8px 0 0;padding:12px;border:1px solid #6eb4df;border-radius:11px;background:linear-gradient(120deg,#218ac2,#14618e);color:#fff;font-weight:900;box-shadow:0 5px 18px #1478aa44}
 .upi-support-cancel{width:100%;margin:8px 0 0;padding:10px;border:1px solid #665a43;border-radius:10px;background:#28251f;color:#e4d8bd;box-shadow:none;font-size:12px}
@@ -1465,7 +1465,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
         <div class="upi-support-mark">✦</div>
         <h3 id="upiSupportTitle">UPI Binding Assistance</h3>
         <div id="upiBindingRequestForm">
-         <p id="upiSupportSelectedApp">Selected app</p>
+         <div id="upiSupportSelectedApp" class="upi-selected-app"><span class="upi-selected-app-logo"><img id="upiSupportSelectedAppLogo" alt="" src="" /></span><strong id="upiSupportSelectedAppName">Selected app</strong></div>
          <label class="admin-label" for="upiBindingUid">Your UID</label>
          <input id="upiBindingUid" readonly aria-readonly="true" placeholder="Loading account UID">
          <label class="admin-label" for="upiBindingPhone">Mobile number</label>
@@ -2853,7 +2853,7 @@ function stopUpiSupportRedirect(){}
 async function chooseWalletUpiApp(name){
  if(!WALLET_UPI_APP_NAMES.includes(name))return;
  selectedWalletUpiApp=name;closeUpiAppPicker();
- const label=document.getElementById("upiSupportSelectedApp");if(label)label.textContent="Selected app: "+name;
+ const logo=document.getElementById("upiSupportSelectedAppLogo"),appName=document.getElementById("upiSupportSelectedAppName");if(logo){logo.src=upiBrandLogoUrl(name);logo.alt=name+" logo";}if(appName)appName.textContent=name;
  const form=document.getElementById("upiBindingRequestForm"),chat=document.getElementById("upiBindingChat");
  if(form)form.hidden=false;if(chat)chat.hidden=true;
  const phone=document.getElementById("upiBindingPhone");if(phone)phone.value="";
