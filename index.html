@@ -858,6 +858,13 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
 .wallet-bank-item{margin-top:12px;padding:15px;border:1px solid #4d412d;border-radius:14px;background:#171612}
 .wallet-bank-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .wallet-bank-item-head strong{color:#f0dfb8;font-size:13px}
+.wallet-selling-mini{min-width:64px!important;width:64px!important;padding:5px 6px!important;gap:5px!important;flex:0 0 64px!important;font-size:9px!important}
+.wallet-selling-mini .selling-switch-track{width:28px;height:16px;flex-basis:28px}
+.wallet-selling-mini .selling-switch-knob{width:12px;height:12px;top:2px;left:14px}
+.wallet-selling-mini.is-off .selling-switch-knob{left:2px}
+.wallet-selling-mini .selling-switch-text{font-size:9px}
+.wallet-bank-item-head{min-width:0}
+.wallet-bank-item-head>strong{min-width:0;overflow-wrap:anywhere}
 .wallet-primary-tag{padding:4px 8px;border-radius:20px;background:#2b442f;color:#a8e4b5;font-size:9px;font-weight:900}
 .wallet-bank-meta{margin-top:7px;color:#a99e89;font-size:11px;line-height:1.7}
 .wallet-bank-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -1034,17 +1041,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <h2>Wallet</h2>
       <p>Manage the account details associated with your profile.</p>
      </div>
-     <section class="selling-control" aria-label="Selling availability">
-      <div class="selling-copy">
-       <span class="selling-eyebrow">SELLING PREFERENCE</span>
-       <strong id="sellingStateLabel">Selling on</strong>
-       <small id="sellingStateHint">Selling is enabled for this account.</small>
-      </div>
-      <button id="sellingToggle" class="selling-switch is-on" type="button" role="switch" aria-checked="true" onclick="toggleSellingState()">
-       <span class="selling-switch-track"><span class="selling-switch-knob"></span></span>
-       <span class="selling-switch-text" id="sellingSwitchText">ON</span>
-      </button>
-     </section>
      <div class="wallet-account-card">
       <div class="wallet-account-head">
        <div class="wallet-account-title"><div class="wallet-bank-icon">▤</div><div><strong>Payout Account</strong><small>Manage your saved bank accounts</small></div></div>
@@ -2112,11 +2108,9 @@ async function loadWalletBankAccounts(){
   if(account.is_primary){const tag=document.createElement("span");tag.className="wallet-primary-tag";tag.textContent="PRIMARY";head.appendChild(tag);}
   const meta=document.createElement("div");meta.className="wallet-bank-meta";
   meta.textContent=(account.account_holder||"") + " · Account ending " + account.account_last4 + " · IFSC " + account.ifsc;
+  const selling=document.createElement("button");selling.type="button";selling.className="selling-switch wallet-selling-mini";selling.dataset.sellingToggle="true";selling.setAttribute("role","switch");selling.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text"></span>';selling.addEventListener("click",toggleSellingState);head.appendChild(selling);
   const actions=document.createElement("div");actions.className="wallet-bank-actions";
-  const enabled=document.createElement("button");enabled.type="button";enabled.textContent=account.is_enabled===false?"Turn ON":"Turn OFF";enabled.addEventListener("click",()=>toggleWalletBank(account.id,account.is_enabled!==false));actions.appendChild(enabled);
   const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editWalletBank(account));actions.appendChild(edit);
-  if(!account.is_primary){const primary=document.createElement("button");primary.type="button";primary.textContent="Set as Primary";primary.addEventListener("click",()=>setWalletPrimaryBank(account.id));actions.appendChild(primary);}
-  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Remove";remove.addEventListener("click",()=>deleteWalletBank(account.id));actions.appendChild(remove);
   card.append(head,meta,actions);list.appendChild(card);
  });
 }
@@ -2384,18 +2378,14 @@ function getSellingEnabled(){
 }
 function renderSellingState(){
  const enabled=getSellingEnabled();
- const toggle=document.getElementById("sellingToggle");
- const label=document.getElementById("sellingStateLabel");
- const hint=document.getElementById("sellingStateHint");
- const switchText=document.getElementById("sellingSwitchText");
- if(!toggle) return;
- toggle.classList.toggle("is-on",enabled);
- toggle.classList.toggle("is-off",!enabled);
- toggle.setAttribute("aria-checked",String(enabled));
- toggle.setAttribute("aria-label",enabled ? "Turn selling off" : "Turn selling on");
- if(label) label.textContent=enabled ? "Selling on" : "Selling off";
- if(hint) hint.textContent=enabled ? "Selling is enabled for this account." : "Selling is paused until you turn it on again.";
- if(switchText) switchText.textContent=enabled ? "ON" : "OFF";
+ document.querySelectorAll("[data-selling-toggle]").forEach(toggle=>{
+  toggle.classList.toggle("is-on",enabled);
+  toggle.classList.toggle("is-off",!enabled);
+  toggle.setAttribute("aria-checked",String(enabled));
+  toggle.setAttribute("aria-label",enabled ? "Turn selling off" : "Turn selling on");
+  const switchText=toggle.querySelector(".selling-switch-text");
+  if(switchText) switchText.textContent=enabled ? "ON" : "OFF";
+ });
 }
 async function toggleSellingState(){
  const next=!getSellingEnabled();
