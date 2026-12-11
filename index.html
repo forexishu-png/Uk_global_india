@@ -1017,7 +1017,7 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .task-center-copy strong{display:block;color:#f0dfb8;font-size:14px}
 .task-center-copy small{display:block;margin-top:5px;color:#958b77;font-size:11px;line-height:1.45}
 .task-center-open{width:auto;min-width:74px;margin:0;padding:9px 12px;border-radius:8px;font-size:11px;box-shadow:0 3px 0 #68491a,0 5px 12px #d9b45b20}
-.task-center-footer{margin:16px 2px 0;color:#77705f;font-size:10px;line-height:1.5}
+.task-center-footer{margin:16px 2px 0;color:#77705f;font-size:10px;line-height:1.5} .task-center-action{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:78px}.task-status{display:inline-block;padding:6px 8px;border-radius:7px;font-size:10px;font-weight:800}.task-status.pending{background:#332b18;color:#f1cf73}.task-status.approved{background:#173522;color:#78d99a}.task-status.rejected{background:#3a2020;color:#f09a9a}.task-review-note{max-width:140px;color:#a99d85;font-size:10px;text-align:right}.task-review-card{margin:8px 0;padding:12px}.task-review-card>strong,.task-review-card>small{display:block;margin-bottom:7px}.task-review-card input{margin:8px 0}.task-review-card button{width:auto;display:inline-block;margin:4px 6px 0 0;padding:9px 12px}
 @media(max-width:520px){.task-center-item{gap:10px;padding:12px}.task-center-icon{width:40px;height:40px;flex-basis:40px}.task-center-open{min-width:64px;padding:8px 9px}.task-center-copy strong{font-size:13px}}
 
 </style>
@@ -1276,21 +1276,12 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    
    <section id="tab-task" style="display:none">
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-     <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Useful steps to explore and secure your account.</p></div><span class="account-pill">MEMBER GUIDE</span></div>
-     <div class="task-center-hero">
-      <div class="task-center-kicker">UK Payments Global · Member tasks</div>
-      <h3>Make your account experience better</h3>
-      <p>Explore the available guides, understand your account settings and learn how to contact support when you need help.</p>
-     </div>
-     <div class="task-center-note"><span>🛡️</span><span><b>Security first:</b> These are informational tasks only. Never share an OTP, UPI PIN, card PIN, password or banking login with anyone.</span></div>
-     <div class="task-center-list">
-      <article class="task-center-item"><span class="task-center-icon">📘</span><span class="task-center-copy"><strong>Explore the app tutorial</strong><small>Learn where to find the main account features and settings.</small></span><button class="task-center-open" type="button" onclick="openTab('tutorial',null)">Open</button></article>
-      <article class="task-center-item"><span class="task-center-icon">🔐</span><span class="task-center-copy"><strong>Review account security</strong><small>Check your sign-in options and learn basic account-protection practices.</small></span><button class="task-center-open" type="button" onclick="openTab('security',null)">Open</button></article>
-      <article class="task-center-item"><span class="task-center-icon">👤</span><span class="task-center-copy"><strong>Review your profile</strong><small>Check the details you have chosen to add to your profile.</small></span><button class="task-center-open" type="button" onclick="openTab('profile',null)">Open</button></article>
-      <article class="task-center-item"><span class="task-center-icon">🎧</span><span class="task-center-copy"><strong>Visit customer support</strong><small>Find the support area if you have a question or need assistance.</small></span><button class="task-center-open" type="button" onclick="openTab('support',null)">Open</button></article>
-     </div>
-     <p class="task-center-footer">No payment account linking is required. These tasks do not generate cash, promotional credit or withdrawable rewards.</p>
-   </section>
+     <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Complete available tasks and submit them for admin review.</p></div><span class="account-pill">MEMBER TASKS</span></div>
+     <div class="task-center-hero"><div class="task-center-kicker">UK Payments Global · Task Center</div><h3>Available tasks</h3><p>Choose a task, complete the stated activity and submit it for manual review. Your status will appear here.</p></div>
+     <div class="task-center-note"><span>🛡️</span><span><b>Safety notice:</b> Tasks never require OTPs, UPI PINs, card PINs, passwords, bank logins or linking a payment account. No cash or promotional balance is issued through this task area.</span></div>
+     <div id="memberTaskList" class="task-center-list"><p class="status-note">Loading tasks...</p></div>
+     <p class="task-center-footer">Submissions are reviewed manually. Approval confirms task completion only and does not create a payment or withdrawable balance.</p>
+    </section>
    <section id="tab-balance-details" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><h2>Balance Details</h2><p class="welcome">Information about your available balance.</p></div><button class="balance-details compact-details" type="button" onclick="openBalanceDetails()" aria-label="Current page: Details">Details</button></div>
@@ -1446,7 +1437,15 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="admin-search-row"><input id="adminUidSearch" maxlength="40" placeholder="Enter customer UID"><button class="compact-details" type="button" onclick="searchAdminCustomer()">Search</button></div>
      <div id="adminCustomerResult" class="admin-list"><p class="status-note">Search a UID to view customer details.</p></div>
     </div>
-    <div class="panel"><h3>Global announcement</h3><p class="welcome">Publish a service update visible to signed-in customers. Avoid including personal or sensitive customer information.</p>
+    <div class="panel"><h3>Task Center · Create task</h3><p class="welcome">Create non-financial tasks for members. Never ask for bank/UPI details, OTPs, PINs or passwords.</p>
+      <label class="admin-label" for="taskAdminTitle">Task title</label><input id="taskAdminTitle" maxlength="100" placeholder="e.g. Read the account safety guide">
+      <label class="admin-label" for="taskAdminDescription">Task instructions</label><textarea id="taskAdminDescription" maxlength="500" rows="3" placeholder="Explain what the member needs to do"></textarea>
+      <label class="admin-label" for="taskAdminIcon">Icon (emoji)</label><input id="taskAdminIcon" maxlength="8" value="📋">
+      <button type="button" onclick="createAdminTask()">Publish task</button>
+      <div class="admin-subhead">Published tasks</div><div id="adminTaskList" class="admin-list">Loading...</div>
+      <div class="admin-subhead">Member submissions · Manual review</div><div id="adminTaskSubmissions" class="admin-list">Loading...</div>
+     </div>
+     <div class="panel"><h3>Global announcement</h3><p class="welcome">Publish a service update visible to signed-in customers. Avoid including personal or sensitive customer information.</p>
      <label class="admin-label" for="announcementTitle">Title</label><input id="announcementTitle" maxlength="100" placeholder="e.g. Scheduled service update">
      <label class="admin-label" for="announcementMessage">Message</label><textarea id="announcementMessage" maxlength="1000" rows="3" placeholder="Write a clear announcement (10–1000 characters)"></textarea>
      <label class="admin-label" for="announcementSeverity">Style</label><select id="announcementSeverity"><option value="info">Information</option><option value="success">Positive update</option><option value="warning">Important notice</option></select>
@@ -2539,6 +2538,66 @@ async function editWalletBank(account){
  if(error||!data?.success)return message(data?.message||"Bank account could not be edited.","error");
  message("Bank account updated securely.","success");await loadWalletBankAccounts();
 }
+async function loadTaskCenter(){
+ const host=document.getElementById("memberTaskList");if(!host||!activeUser)return;host.replaceChildren();
+ const [{data:tasks,error:te},{data:subs,error:se}]=await Promise.all([
+  client.from("task_center_tasks").select("id,title,description,icon").eq("is_active",true).order("created_at",{ascending:false}),
+  client.from("task_center_submissions").select("id,task_id,status,admin_note").eq("user_id",activeUser.id)]);
+ if(te||se){host.textContent="Tasks could not be loaded. Please refresh and try again.";return;}
+ const map=new Map((subs||[]).map(s=>[s.task_id,s]));
+ if(!tasks?.length){host.textContent="No tasks are currently available.";return;}
+ tasks.forEach(t=>{const s=map.get(t.id),card=document.createElement("article");card.className="task-center-item";
+  const icon=document.createElement("span");icon.className="task-center-icon";icon.textContent=t.icon||"📋";
+  const copy=document.createElement("span");copy.className="task-center-copy";const title=document.createElement("strong");title.textContent=t.title;
+  const desc=document.createElement("small");desc.textContent=t.description;copy.append(title,desc);
+  const action=document.createElement("div");action.className="task-center-action";
+  if(s){const st=document.createElement("span");st.className="task-status "+s.status;st.textContent=s.status.toUpperCase();action.append(st);
+   if(s.admin_note){const n=document.createElement("small");n.className="task-review-note";n.textContent=s.admin_note;action.append(n);}
+  }else{const btn=document.createElement("button");btn.type="button";btn.className="task-center-open";btn.textContent="Submit";btn.onclick=()=>submitMemberTask(t.id);action.append(btn);}
+  card.append(icon,copy,action);host.append(card);});
+}
+async function submitMemberTask(taskId){
+ if(!activeUser)return message("Please sign in again.","error");
+ const note=prompt("Optional note for the reviewer. Do not enter financial or login information:","");if(note===null)return;
+ const {error}=await client.from("task_center_submissions").insert({task_id:taskId,user_id:activeUser.id,member_note:note.trim(),status:"pending"});
+ if(error)return message(error.code==="23505"?"You have already submitted this task.":"Submission failed: "+error.message,"error");
+ message("Task submitted for review.","success");await loadTaskCenter();
+}
+async function createAdminTask(){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const title=document.getElementById("taskAdminTitle").value.trim(),description=document.getElementById("taskAdminDescription").value.trim(),icon=document.getElementById("taskAdminIcon").value.trim()||"📋";
+ if(title.length<3||!description)return message("Enter a title and clear task instructions.","error");
+ const {error}=await client.from("task_center_tasks").insert({title,description,icon,is_active:true,created_by:activeUser.id});
+ if(error)return message("Could not publish task: "+error.message,"error");
+ document.getElementById("taskAdminTitle").value="";document.getElementById("taskAdminDescription").value="";
+ message("Task published.","success");await loadAdminTasks();await loadTaskCenter();
+}
+async function loadAdminTasks(){
+ if(!isSupportAdmin)return;const host=document.getElementById("adminTaskList"),reviews=document.getElementById("adminTaskSubmissions");if(!host||!reviews)return;
+ const [{data:tasks,error},{data:subs,error:se}]=await Promise.all([
+  client.from("task_center_tasks").select("id,title,is_active").order("created_at",{ascending:false}),
+  client.from("task_center_submissions").select("id,task_id,user_id,status,member_note,admin_note").order("created_at",{ascending:false}).limit(100)]);
+ host.replaceChildren();reviews.replaceChildren();if(error){host.textContent="Could not load tasks: "+error.message;return;}
+ (tasks||[]).forEach(t=>{const row=document.createElement("div");row.className="activity-row";const label=document.createElement("span");label.textContent=t.title+" · "+(t.is_active?"Active":"Paused");
+  const btn=document.createElement("button");btn.type="button";btn.className="compact-details";btn.textContent=t.is_active?"Pause":"Activate";
+  btn.onclick=async()=>{const {error:e}=await client.from("task_center_tasks").update({is_active:!t.is_active,updated_at:new Date().toISOString()}).eq("id",t.id);if(e)return message("Update failed: "+e.message,"error");await loadAdminTasks();};
+  row.append(label,btn);host.append(row);});
+ if(!tasks?.length)host.textContent="No tasks published yet.";if(se){reviews.textContent="Could not load submissions: "+se.message;return;}
+ const names=new Map((tasks||[]).map(t=>[t.id,t.title]));
+ (subs||[]).forEach(s=>{const card=document.createElement("div");card.className="panel task-review-card";const h=document.createElement("strong");h.textContent=(names.get(s.task_id)||"Task")+" · "+s.status.toUpperCase();
+  const u=document.createElement("small");u.textContent="Member ID: "+s.user_id;const n=document.createElement("p");n.textContent=s.member_note||"No member note.";card.append(h,u,n);
+  if(s.admin_note){const an=document.createElement("small");an.textContent="Review note: "+s.admin_note;card.append(an);}
+  if(s.status==="pending"){const input=document.createElement("input");input.maxLength=500;input.placeholder="Optional review note";
+   const ok=document.createElement("button");ok.type="button";ok.textContent="Approve";ok.onclick=()=>reviewMemberTask(s.id,"approved",input.value);
+   const no=document.createElement("button");no.type="button";no.className="secondary";no.textContent="Reject";no.onclick=()=>reviewMemberTask(s.id,"rejected",input.value);card.append(input,ok,no);}
+  reviews.append(card);});
+ if(!subs?.length)reviews.textContent="No member submissions yet.";
+}
+async function reviewMemberTask(id,status,note){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const {error}=await client.from("task_center_submissions").update({status,admin_note:(note||"").trim(),reviewed_by:activeUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);
+ if(error)return message("Review update failed: "+error.message,"error");message("Submission marked "+status+".","success");await loadAdminTasks();
+}
 function openTab(name,button){
  // Use normal document scrolling for every dashboard tab. Reset scroll when
  // switching pages so Wallet / Transaction History never opens below its content.
@@ -2565,8 +2624,9 @@ function openTab(name,button){
  if(name === "wallet") { loadWalletBankAccounts(); loadWalletUpiAccount(); }
  if(name === "team") updateReferralLink();
  if(name === "support") loadMySupportCases();
+  if(name === "task") loadTaskCenter();
  if(name === "support-admin") loadAdminCases();
- if(name === "admin") { loadAdminDashboard(); loadAdminCases(); }
+ if(name === "admin") { loadAdminDashboard(); loadAdminCases(); loadAdminTasks(); }
  if(name === "notifications") loadNotifications();
  if(name === "faq") closeAccountMenu();
  if(name === "admin") { loadAdminAnnouncements(); loadAdminAudit(); }
