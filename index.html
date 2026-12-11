@@ -2478,16 +2478,16 @@ function refreshLiveSections(changes){
 
  if(changes.has("admin_access")) runLiveRefresh(()=>checkAdminAccess());
  if(changes.has("profiles")){
-  if(tab==="profile" && touchesOwn("profiles")) runLiveRefresh(()=>loadProfile());
+  if(touchesOwn("profiles")) runLiveRefresh(()=>loadProfile());
   if(tab==="admin") runLiveRefresh(()=>loadAdminDashboard());
  }
  if(["promotional_credits","promotional_credit_adjustments","transaction_history_demo"].some(t=>changes.has(t))){
   if(touchesOwn("promotional_credits") || touchesOwn("promotional_credit_adjustments") || touchesOwn("transaction_history_demo")){
-   if(["overview","balance-details","activity"].includes(tab)) runLiveRefresh(()=>loadPromotionalCredit());
+   runLiveRefresh(()=>loadPromotionalCredit());
   }
  }
  if(changes.has("site_announcements")){
-  if(tab==="overview") runLiveRefresh(()=>loadAnnouncements());
+  runLiveRefresh(()=>loadAnnouncements());
   if(tab==="notifications") runLiveRefresh(()=>loadNotifications());
   if(tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminAnnouncements());
   if(tab==="admin") runLiveRefresh(()=>loadAdminDashboard());
