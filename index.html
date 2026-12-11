@@ -2012,11 +2012,13 @@ async function loadPromotionalCredit(){
   client.from("user_join_bonus_claims")
    .select("user_id").eq("user_id",userId).maybeSingle(),
   client.from("bank_bonus_demo_claims")
+   .select("user_id").eq("user_id",userId).maybeSingle(),
+  client.from("bank_bonus_demo_bindings")
    .select("user_id").eq("user_id",userId).maybeSingle()
  ]);
  if(!activeUser || activeUser.id!==userId)return;
- if(baseError || bonusError || joinClaimError || bankClaimError){
-  const error=baseError || bonusError || joinClaimError || bankClaimError;
+ if(baseError || bonusError || joinClaimError || bankClaimError || bankBindingError){
+  const error=baseError || bonusError || joinClaimError || bankClaimError || bankBindingError;
   console.error("Promotional credit could not be loaded:",error.message);
   message("Promotional credit could not be loaded. Please refresh.","error");
   return;
@@ -2041,8 +2043,10 @@ async function loadPromotionalCredit(){
  const bankStatus=document.getElementById("bankBonusTaskStatus");
  if(taskTotal)taskTotal.textContent="₹"+remainingTaskValue.toFixed(2);
  if(taskCount)taskCount.textContent="₹"+taskCatalogTotal.toFixed(2)+" total listed tasks · ₹"+claimedTaskValue.toFixed(2)+" claimed by this UID · Display only";
- if(bankStatus)bankStatus.textContent=bankClaim?"PROMOTIONAL REWARD · CLAIMED":"DEMO ONLY · NOT CLAIMABLE";
- updateClaimableBonusIndicators(!!joinClaim);
+ if(bankStatus)bankStatus.textContent=bankClaim?"PROMOTIONAL REWARD · CLAIMED":bankBinding?"PROMOTIONAL CREDIT · CLAIMABLE":"PROMOTIONAL DEMO · TAP TO VIEW";
+ const bankDot=document.getElementById("bankBonusClaimDot");
+ if(bankDot)bankDot.classList.toggle("is-visible",!!bankBinding&&!bankClaim);
+ updateClaimableBonusIndicators(!!joinClaim,!!bankBinding&&!bankClaim);
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
