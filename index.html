@@ -1327,7 +1327,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#f2f6ff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://cdn.simpleicons.org/googlepay" alt="Google Pay logo" style="width:27px;height:27px;object-fit:contain"></span>GPay Business</span><span class="task-amount-pill" aria-label="₹25 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹25</strong></span></article>
       </div>
      </div>
-     <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Promotional display only. These amounts are illustrative labels, not guaranteed or withdrawable rewards. This page does not connect wallets or bank accounts, collect financial details, or provide a claim/submission flow. Never share UPI PINs, OTPs, passwords or banking credentials. Brand names and logos belong to their respective owners; their appearance does not imply affiliation, sponsorship, or endorsement.</div>
+     <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Promotional display only. ₹77 New User Bonus and ₹99 Bank Bonus are one-time, non-withdrawable demo credits. Other task amounts are illustrative only. No real bank or wallet is connected and no financial details are required. Never share UPI PINs, OTPs, passwords or banking credentials. Brand names and logos belong to their respective owners; their appearance does not imply affiliation, sponsorship, or endorsement.</div>
     </section>
    <section id="tab-balance-details" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -1923,9 +1923,7 @@ async function refreshNewUserBonusButton(){
 }
 function showBankBonusNotice(){
  if(!activeUser)return message("Please log in to continue.","error");
- const modal=document.getElementById("bankBonusDemoModal");
- if(modal)modal.style.display="flex";
- refreshBankBonusTaskStatus();
+ claimBankBonusDemo();
 }
 function closeBankBonusModal(){const modal=document.getElementById("bankBonusDemoModal");if(modal)modal.style.display="none";}
 async function refreshBankBonusTaskStatus(){
@@ -1937,12 +1935,12 @@ async function refreshBankBonusTaskStatus(){
  ]);
  if(!activeUser||activeUser.id!==userId)return;
  if(be||ce){console.error("Bank bonus status refresh failed:",be||ce);return;}
- status.textContent=claim?"PROMOTIONAL REWARD · CLAIMED":binding?"PROMOTIONAL CREDIT · CLAIMABLE":"PROMOTIONAL DEMO · TAP TO VIEW";
- const dot=document.getElementById("bankBonusClaimDot");if(dot)dot.classList.toggle("is-visible",!!binding&&!claim);
+ status.textContent=claim?"PROMOTIONAL REWARD · CLAIMED":"PROMOTIONAL CREDIT · TAP TO CLAIM";
+ const dot=document.getElementById("bankBonusClaimDot");if(dot)dot.classList.toggle("is-visible",!claim);
  updateClaimableBonusIndicators(false,!!binding&&!claim);
  const ba=document.getElementById("bankBonusDemoActions"),ca=document.getElementById("bankBonusClaimActions");
- if(ba)ba.style.display=binding||claim?"none":"block";
- if(ca)ca.style.display=binding&&!claim?"block":"none";
+ if(ba)ba.style.display="none";
+ if(ca)ca.style.display="none";
 }
 async function simulateBankBonusBinding(){
  if(!activeUser)return message("Please log in to continue.","error");
@@ -2045,10 +2043,10 @@ async function loadPromotionalCredit(){
  const bankStatus=document.getElementById("bankBonusTaskStatus");
  if(taskTotal)taskTotal.textContent="₹"+remainingTaskValue.toFixed(2);
  if(taskCount)taskCount.textContent="₹"+taskCatalogTotal.toFixed(2)+" total listed tasks · ₹"+claimedTaskValue.toFixed(2)+" claimed by this UID · Display only";
- if(bankStatus)bankStatus.textContent=bankClaim?"PROMOTIONAL REWARD · CLAIMED":bankBinding?"PROMOTIONAL CREDIT · CLAIMABLE":"PROMOTIONAL DEMO · TAP TO VIEW";
+ if(bankStatus)bankStatus.textContent=bankClaim?"PROMOTIONAL REWARD · CLAIMED":"PROMOTIONAL CREDIT · TAP TO CLAIM";
  const bankDot=document.getElementById("bankBonusClaimDot");
- if(bankDot)bankDot.classList.toggle("is-visible",!!bankBinding&&!bankClaim);
- updateClaimableBonusIndicators(!!joinClaim,!!bankBinding&&!bankClaim);
+ if(bankDot)bankDot.classList.toggle("is-visible",!bankClaim);
+ updateClaimableBonusIndicators(!!joinClaim,!bankClaim);
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
