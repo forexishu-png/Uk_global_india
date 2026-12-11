@@ -1962,8 +1962,10 @@ async function claimBankBonusDemo(){
  message(error?"This promotional credit has already been claimed.":"₹99 promotional credit claimed. Display only; not withdrawable.","success");
  closeBankBonusModal();await loadPromotionalCredit();await refreshBankBonusTaskStatus();
 }
-function updateClaimableBonusIndicators(joinBonusClaimed,bankBonusClaimable=false){
- const joinAvailable=!!activeUser&&!joinBonusClaimed,anyAvailable=joinAvailable||!!bankBonusClaimable;
+function updateClaimableBonusIndicators(joinBonusClaimed,bankBonusClaimable){
+ const bankDot=document.getElementById("bankBonusClaimDot");
+ const bankAvailable=typeof bankBonusClaimable==="boolean"?bankBonusClaimable:!!bankDot&&bankDot.classList.contains("is-visible");
+ const joinAvailable=!!activeUser&&!joinBonusClaimed,anyAvailable=joinAvailable||bankAvailable;
  const home=document.getElementById("homeTaskClaimDot"),join=document.getElementById("joinBonusClaimDot");
  if(home)home.classList.toggle("is-visible",anyAvailable);
  if(join)join.classList.toggle("is-visible",joinAvailable);
