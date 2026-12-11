@@ -1473,6 +1473,18 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><h2>Admin Dashboard</h2><p class="welcome">Customer lookup, promotional ledger and account notices.</p></div><span class="account-pill">ADMIN ACCESS</span></div>
     <div class="admin-warning">Promotional credits are display-only and non-withdrawable. This panel does not receive, hold or transfer customer funds. Temporary notices do not block login.</div>
+    <div class="panel" id="bonusSandboxPanel">
+     <h3>Bonus Claim Test Sandbox</h3>
+     <p class="welcome">Isolated preview only. No customer account, promotional balance, claim record or transaction history is changed.</p>
+     <span class="account-pill">LOCAL TEST · NOT CONNECTED TO LEDGER</span>
+     <label class="admin-label" for="bonusSandboxUid">Test UID label</label>
+     <input id="bonusSandboxUid" maxlength="40" value="215905" placeholder="Enter a test UID label">
+     <div class="admin-action-grid">
+      <button class="compact-details" type="button" onclick="runBonusSandboxTest()">Preview ₹77 + ₹99 claims</button>
+      <button class="compact-details" type="button" onclick="resetBonusSandboxTest()">Reset test preview</button>
+     </div>
+     <div id="bonusSandboxResult" class="admin-list" aria-live="polite"><p class="status-note">No test claims run. Use the preview button to simulate both bonus claim screens.</p></div>
+    </div>
     <div class="stats-grid">
      <div class="stat-card"><div class="stat-label">Registered customers</div><div class="stat-value" id="adminCustomerCount">—</div></div>
      <div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="adminTotal">—</div></div>
@@ -3281,6 +3293,38 @@ async function loadAdminDashboard(){
   document.getElementById("adminResolved").textContent=tickets.filter(x=>x.status==="resolved").length;
  }
  if(!announcementResult.error)document.getElementById("adminAnnouncementCount").textContent=(announcementResult.data||[]).length;
+}
+let bonusSandboxPreview = [];
+function renderBonusSandboxPreview(){
+ const host=document.getElementById("bonusSandboxResult");if(!host)return;
+ host.replaceChildren();
+ if(!bonusSandboxPreview.length){addTicketText(host,"p","status-note","Test preview cleared. No database records were changed.");return;}
+ const uid=(document.getElementById("bonusSandboxUid")?.value||"TEST-USER").trim()||"TEST-USER";
+ addTicketText(host,"p","status-note","Preview for UID label: "+uid+" · Local-only simulation");
+ bonusSandboxPreview.forEach(item=>{
+  const row=addTicketText(host,"div","admin-activity-row","");
+  addTicketText(row,"strong","",item.title+" · ₹"+item.amount);
+  addTicketText(row,"div","","SIMULATED CLAIM · NOT POSTED · "+item.status);
+ });
+ const total=bonusSandboxPreview.reduce((sum,x)=>sum+x.amount,0);
+ addTicketText(host,"p","status-note","Simulated total: ₹"+total.toFixed(2)+" · This amount is not added to any balance.");
+}
+function runBonusSandboxTest(){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const uid=(document.getElementById("bonusSandboxUid")?.value||"").trim();
+ if(!uid)return message("Enter a test UID label.","error");
+ bonusSandboxPreview=[
+  {title:"New User Bonus",amount:77,status:"Preview only"},
+  {title:"Bank Bonus",amount:99,status:"Preview only"}
+ ];
+ renderBonusSandboxPreview();
+ message("Sandbox preview generated. No account or ledger was changed.","success");
+}
+function resetBonusSandboxTest(){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ bonusSandboxPreview=[];
+ renderBonusSandboxPreview();
+ message("Sandbox preview reset. Production claims remain unchanged.","info");
 }
 async function searchAdminCustomer(){
  if(!isSupportAdmin)return message("Admin access required.","error");
