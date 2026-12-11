@@ -1278,16 +1278,16 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-task" style="display:none">
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
      <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Wallet and bank promotional information.</p></div><span class="account-pill">PROMOTIONAL DISPLAY</span></div>
-    <button id="newUserBonusButton" class="new-user-bonus-btn" type="button" onclick="claimNewUserBonus()">
-     <span class="new-user-bonus-icon" aria-hidden="true">🎁</span>
-     <span class="new-user-bonus-copy"><strong>New User Join Bonus</strong><small>One-time promotional bonus</small></span>
-     <span class="new-user-bonus-amount">₹77 <span aria-hidden="true">›</span></span>
-    </button>
      <div style="position:relative;overflow:hidden;margin:0 0 22px;padding:22px 20px;border:1px solid #a98743;border-radius:18px;background:radial-gradient(circle at 90% 0%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005">
       <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">TOTAL PROMOTIONAL REWARD</div>
       <div style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹371</div>
       <div style="margin-top:5px;color:#bdb19a;font-size:11px">9 promotional display entries · Not withdrawable or claimable</div>
      </div>
+     <button id="newUserBonusButton" class="new-user-bonus-btn" type="button" style="width:100%;max-width:none;margin:0 0 22px;cursor:pointer" onclick="claimNewUserBonus()">
+      <span class="new-user-bonus-icon" aria-hidden="true">🎁</span>
+      <span class="new-user-bonus-copy"><strong>New User Join Bonus</strong><small>Tap below to claim your one-time display-only reward</small></span>
+      <span class="new-user-bonus-amount">Claim ₹77 <span aria-hidden="true">›</span></span>
+     </button>
      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006,inset 0 1px 0 #f7e4b333">
       <span style="display:flex;align-items:center;gap:13px;color:#f8e9c6;font-weight:850"><span style="display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#f9e8b7,#b98a37);border:1px solid #f5d98e;box-shadow:0 0 0 3px #c59a4b2b,0 5px 16px #0008">
        <svg viewBox="0 0 32 32" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bank icon"><path d="M4 11.2 16 5l12 6.2v2H4v-2Z" fill="#493416" stroke="#493416" stroke-width="1.2"/><path d="M6.5 14.5h19M5 26.5h22M7 24.5v-8m6 8v-8m6 8v-8m6 8v-8" stroke="#493416" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 27.5h25" stroke="#493416" stroke-width="2.5" stroke-linecap="round"/></svg>
@@ -1907,7 +1907,7 @@ async function claimNewUserBonus(){
  }
  await loadPromotionalCredit();
  await refreshNewUserBonusButton();
- message("₹77 promotional bonus added to your promotional balance.","success");
+ message("₹77 promotional reward claimed successfully! Added to your display-only promotional balance; it is not withdrawable.","success");
 }
 
 let activityFilter = "all";
