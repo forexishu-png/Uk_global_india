@@ -3077,7 +3077,7 @@ function editWalletBank(account){
  const close=document.createElement("button");close.type="button";close.className="bank-edit-demo-close";close.textContent="×";close.setAttribute("aria-label","Close");close.addEventListener("click",closeBankEditDemo);
  const title=document.createElement("h3");title.id="bankEditDemoTitle";title.textContent="Edit bank details";
  const intro=document.createElement("p");intro.textContent="Review the bank-details update process using sample values only.";
- const warning=document.createElement("div");warning.className="bank-edit-demo-warning";warning.textContent="PREVIEW ONLY — Do not enter real bank details, account numbers, IFSC codes or any real PIN. No bank account is connected, and changes are not saved.";
+ const warning=document.createElement("div");warning.className="bank-edit-demo-warning";warning.textContent="Please double-check your sample details before continuing. No bank account is connected, and changes are not saved.";
  const formStep=document.createElement("div");formStep.className="bank-edit-demo-step active";formStep.id="bankEditDemoFormStep";
  const fields=[];
  const addField=(labelText,value,placeholder)=>{
@@ -3087,8 +3087,8 @@ function editWalletBank(account){
  };
  addField("Account holder name","","Sample name only");
  addField("Bank name","","Sample bank only");
- addField("IFSC code","","DEMO0000000");
- addField("Account number","","DEMO-000000");
+ addField("IFSC code","","Example: SBIN0013766");
+ addField("Account number","","Enter an 8–10 digit sample number");
  const formActions=document.createElement("div");formActions.className="bank-edit-demo-actions";
  const cancel=document.createElement("button");cancel.type="button";cancel.className="bank-edit-demo-cancel";cancel.textContent="Cancel";cancel.addEventListener("click",closeBankEditDemo);
  const confirm=document.createElement("button");confirm.type="button";confirm.className="bank-edit-demo-primary";confirm.textContent="Confirm changes";
