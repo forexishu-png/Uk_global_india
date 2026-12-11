@@ -1288,10 +1288,23 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <span class="new-user-bonus-copy"><strong>UK Payments Reward</strong><small>One-time promotional reward · Display only</small></span>
       <span class="new-user-bonus-amount">Claim ₹77 <span aria-hidden="true">›</span></span>
      </button>
-     <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006,inset 0 1px 0 #f7e4b333">
+     <div role="button" tabindex="0" aria-label="Open Bank Bonus promotional demo" onclick="openBankBonusModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBankBonusModal()}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006,inset 0 1px 0 #f7e4b333;cursor:pointer">
       <span style="display:flex;align-items:center;gap:13px;color:#f8e9c6;font-weight:850"><span style="display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#f9e8b7,#b98a37);border:1px solid #f5d98e;box-shadow:0 0 0 3px #c59a4b2b,0 5px 16px #0008">
        <svg viewBox="0 0 32 32" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bank icon"><path d="M4 11.2 16 5l12 6.2v2H4v-2Z" fill="#493416" stroke="#493416" stroke-width="1.2"/><path d="M6.5 14.5h19M5 26.5h22M7 24.5v-8m6 8v-8m6 8v-8m6 8v-8" stroke="#493416" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 27.5h25" stroke="#493416" stroke-width="2.5" stroke-linecap="round"/></svg>
-      </span><span><span style="display:block;font-size:15px">01 · Bank Bonus</span><span style="display:block;margin-top:3px;color:#c8b58e;font-size:10px;font-weight:600;letter-spacing:.5px">PROMOTIONAL DISPLAY</span></span></span><span class="task-amount-pill" aria-label="₹99 promotional display amount"><strong style="color:#9bf0ad;font-size:18px">₹99</strong></span>
+      </span><span><span style="display:block;font-size:15px">01 · Bank Bonus</span><span id="bankBonusTaskStatus" style="display:block;margin-top:3px;color:#c8b58e;font-size:10px;font-weight:600;letter-spacing:.5px">PROMOTIONAL DEMO · TAP TO VIEW</span></span></span><span class="task-amount-pill" aria-label="₹99 promotional display amount"><strong style="color:#9bf0ad;font-size:18px">₹99</strong></span>
+     </div>
+     <div id="bankBonusModal" role="dialog" aria-modal="true" aria-labelledby="bankBonusModalTitle" style="display:none;position:fixed;inset:0;z-index:10020;align-items:center;justify-content:center;padding:18px;background:#000c">
+      <div style="width:min(100%,420px);padding:22px;border:1px solid #a98743;border-radius:18px;background:linear-gradient(145deg,#211d15,#10100e);box-shadow:0 20px 60px #000b">
+       <div style="color:#d9b45b;font-size:10px;font-weight:900;letter-spacing:1.4px">BANK BONUS · PROMOTIONAL DEMO</div>
+       <h3 id="bankBonusModalTitle" style="margin:9px 0;color:#f4dfaa;font-size:21px">₹99 Bank Bonus</h3>
+       <p id="bankBonusModalMessage" style="color:#d4c7a8;font-size:13px;line-height:1.6">Please complete the simulated bank-link step first to claim this promotional reward.</p>
+       <div style="margin:12px 0;padding:11px;border:1px solid #705a30;border-radius:10px;background:#15120d;color:#c9bda4;font-size:11px;line-height:1.55">TEST MODE ONLY: this does not connect to a real bank. Do not enter account numbers, IFSC codes, OTPs, PINs or passwords. The ₹99 is a non-withdrawable display-only promotional credit.</div>
+       <div id="bankBonusModalActions">
+        <button id="bankBonusSimulateButton" type="button" onclick="simulateBankBonusLink()">Simulate Bank Linking</button>
+        <button id="bankBonusClaimButton" type="button" onclick="claimBankBonusDemo()" style="display:none">Claim ₹99 Promotional Reward</button>
+       </div>
+       <button type="button" onclick="closeBankBonusModal()" style="margin-top:9px;background:#211c12;color:#f3d98e;border:1px solid #705a30;box-shadow:none">Close</button>
+      </div>
      </div>
      <div style="margin:0 0 22px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px">
@@ -1910,6 +1923,81 @@ async function refreshNewUserBonusButton(){
   if(amount)amount.textContent="Claimed ✓";
  }
 }
+let bankBonusDemoLinked = false;
+let bankBonusDemoClaimed = false;
+
+async function openBankBonusModal(){
+ if(!activeUser)return message("Please log in to continue.","error");
+ const modal=document.getElementById("bankBonusModal");
+ const messageNode=document.getElementById("bankBonusModalMessage");
+ const simulate=document.getElementById("bankBonusSimulateButton");
+ const claim=document.getElementById("bankBonusClaimButton");
+ bankBonusDemoLinked=false;
+ const userId=activeUser.id;
+ const {data,error}=await client.from("bank_bonus_demo_claims")
+  .select("user_id").eq("user_id",userId).maybeSingle();
+ if(!activeUser||activeUser.id!==userId)return;
+ if(error){console.error("Bank bonus status unavailable:",error.message);return message("Bank bonus status could not be checked. Refresh and try again.","error");}
+ bankBonusDemoClaimed=!!data;
+ if(bankBonusDemoClaimed){
+  messageNode.textContent="This ₹99 promotional demo reward has already been claimed on this account.";
+  simulate.style.display="none";claim.style.display="none";
+ }else{
+  messageNode.textContent="Please complete the simulated bank-link step first to claim this promotional reward.";
+  simulate.style.display="block";claim.style.display="none";
+ }
+ modal.style.display="flex";
+}
+function closeBankBonusModal(){
+ const modal=document.getElementById("bankBonusModal");
+ if(modal)modal.style.display="none";
+}
+function simulateBankBonusLink(){
+ if(!activeUser)return message("Please log in to continue.","error");
+ bankBonusDemoLinked=true;
+ const messageNode=document.getElementById("bankBonusModalMessage");
+ const simulate=document.getElementById("bankBonusSimulateButton");
+ const claim=document.getElementById("bankBonusClaimButton");
+ messageNode.textContent="Demo bank-link step completed. No real bank account was connected. You can now claim the ₹99 promotional display reward.";
+ simulate.style.display="none";
+ claim.style.display="block";
+}
+async function claimBankBonusDemo(){
+ if(!activeUser)return message("Please log in to continue.","error");
+ if(!bankBonusDemoLinked)return message("Complete the simulated bank-link step first.","info");
+ const claim=document.getElementById("bankBonusClaimButton");
+ if(!claim||claim.disabled||bankBonusDemoClaimed)return;
+ const userId=activeUser.id;
+ claim.disabled=true;
+ const {error}=await client.from("bank_bonus_demo_claims").insert({user_id:userId,simulated_bank_linked:true});
+ if(!activeUser||activeUser.id!==userId)return;
+ if(error){
+  if(error.code==="23505"){
+   bankBonusDemoClaimed=true;
+   message("This Bank Bonus promotional reward has already been claimed.","info");
+  }else{
+   console.error("Bank bonus demo claim failed:",error.message);
+   claim.disabled=false;
+   return message("Promotional demo reward could not be claimed. Please try again.","error");
+  }
+ }else{
+  bankBonusDemoClaimed=true;
+  message("₹99 promotional demo reward claimed. It is display-only and not withdrawable.","success");
+ }
+ closeBankBonusModal();
+ await loadPromotionalCredit();
+ refreshBankBonusTaskStatus();
+}
+async function refreshBankBonusTaskStatus(){
+ const status=document.getElementById("bankBonusTaskStatus");
+ if(!status||!activeUser)return;
+ const userId=activeUser.id;
+ const {data,error}=await client.from("bank_bonus_demo_claims").select("user_id").eq("user_id",userId).maybeSingle();
+ if(!activeUser||activeUser.id!==userId)return;
+ if(error){console.error("Bank bonus status refresh failed:",error.message);return;}
+ status.textContent=data?"PROMOTIONAL REWARD · CLAIMED":"PROMOTIONAL DEMO · TAP TO VIEW";
+}
+
 async function claimNewUserBonus(){
  if(!activeUser)return message("Please log in to continue.","error");
  const button=document.getElementById("newUserBonusButton");
@@ -1938,7 +2026,7 @@ function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 async function loadPromotionalCredit(){
  if(!activeUser) return;
  const userId=activeUser.id;
- const [{data:base,error:baseError},{data:bonuses,error:bonusError},{data:demoHistory,error:demoHistoryError},{data:demoRequests,error:demoRequestsError},{data:joinClaim,error:joinClaimError}]=await Promise.all([
+ const [{data:base,error:baseError},{data:bonuses,error:bonusError},{data:demoHistory,error:demoHistoryError},{data:demoRequests,error:demoRequestsError},{data:joinClaim,error:joinClaimError},{data:bankClaim,error:bankClaimError}]=await Promise.all([
   client.from("promotional_credits")
    .select("transaction_id,description,amount_inr,status,withdrawable,created_at")
    .eq("user_id",userId).maybeSingle(),
@@ -1952,11 +2040,13 @@ async function loadPromotionalCredit(){
    .select("id,request_type,amount,status,note,created_at,updated_at")
    .eq("user_id",userId).order("created_at",{ascending:false}).limit(100),
   client.from("user_join_bonus_claims")
+   .select("user_id").eq("user_id",userId).maybeSingle(),
+  client.from("bank_bonus_demo_claims")
    .select("user_id").eq("user_id",userId).maybeSingle()
  ]);
  if(!activeUser || activeUser.id!==userId)return;
- if(baseError || bonusError || joinClaimError){
-  const error=baseError || bonusError || joinClaimError;
+ if(baseError || bonusError || joinClaimError || bankClaimError){
+  const error=baseError || bonusError || joinClaimError || bankClaimError;
   console.error("Promotional credit could not be loaded:",error.message);
   message("Promotional credit could not be loaded. Please refresh.","error");
   return;
@@ -1974,7 +2064,7 @@ async function loadPromotionalCredit(){
   return sum+(Number.isFinite(amount)?amount:0);
  },0);
  const taskCatalogTotal=listedTaskTotal+77;
- const claimedTaskValue=joinClaim ? 77 : 0;
+ const claimedTaskValue=(joinClaim ? 77 : 0)+(bankClaim ? 99 : 0);
  const remainingTaskValue=Math.max(0,taskCatalogTotal-claimedTaskValue);
  const taskTotal=document.getElementById("taskPromotionalTotal");
  const taskCount=document.getElementById("taskPromotionalCount");
