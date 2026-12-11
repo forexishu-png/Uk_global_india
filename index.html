@@ -2794,7 +2794,7 @@ async function toggleWalletUpiSelling(button){
  button.setAttribute("aria-label",next?"Turn UPI selling off":"Turn UPI selling on");
  if(label)label.textContent=next?"ON":"OFF";
  const status=button.parentElement?.querySelector(".wallet-upi-selling-status");
- if(status){status.textContent=next?"Selling active":"Selling stopped";status.classList.toggle("is-active",next);status.classList.toggle("is-stopped",!next);}
+ if(status){status.textContent=next?"Active":"Inactive";status.classList.toggle("is-active",next);status.classList.toggle("is-stopped",!next);}
  message(next?"UPI selling preference enabled for this UPI.":"UPI selling preference disabled for this UPI.","success");
 }
 function openWalletUpiDelete(){const modal=document.getElementById("walletUpiDeleteModal");if(modal){walletUpiDeletePending=true;modal.hidden=false;}}
@@ -2823,8 +2823,8 @@ async function renderAdminCustomerUpi(card,profile){
  const section=addTicketText(card,"section","admin-upi-panel","");addTicketText(section,"h4","","UPI Bindings · Admin only");
  const {data,error}=await client.rpc("admin_list_customer_upi",{p_target_uid:profile.uid});
  if(error){addTicketText(section,"p","status-note","UPI load failed · "+(error.code||"NO_CODE")+" · "+(error.message||"Unknown database error"));console.error("admin_list_customer_upi failed",{code:error.code,message:error.message,details:error.details,hint:error.hint});return;}
- const accounts=Array.isArray(data)?data:[];const saved=addTicketText(section,"div","admin-upi-saved-list","");
- addTicketText(saved,"p","status-note","Saved UPI accounts · "+accounts.length+"/5");
+ const accounts=Array.isArray(data)?data:[];const activeAccounts=accounts.filter(x=>x.is_available!==false);const saved=addTicketText(section,"div","admin-upi-saved-list","");
+ addTicketText(saved,"p","status-note","Saved UPI accounts · "+activeAccounts.length+"/5 available");
  if(!accounts.length)addTicketText(saved,"p","status-note","No UPI is linked to this customer yet.");
  accounts.forEach(account=>{
   const item=addTicketText(saved,"div","admin-customer-card","");
@@ -2837,7 +2837,7 @@ async function renderAdminCustomerUpi(card,profile){
    message("UPI marked unavailable.","success");await searchAdminCustomer();
   });
  });
- if(accounts.length>=5){addTicketText(section,"p","status-note","Maximum 5 UPI accounts saved. Delete one before adding another.");return;}
+ if(activeAccounts.length>=5){addTicketText(section,"p","status-note","Maximum 5 available UPI accounts saved.");return;}
  const fields=addTicketText(section,"div","admin-upi-fields","");
  const makeField=(label,id,placeholder)=>{
   const wrap=addTicketText(fields,"div","","");const l=addTicketText(wrap,"label","",label);l.htmlFor=id;
