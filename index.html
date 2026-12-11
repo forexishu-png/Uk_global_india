@@ -1280,8 +1280,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Wallet and bank promotional information.</p></div><span class="account-pill">PROMOTIONAL DISPLAY</span></div>
      <div style="position:relative;overflow:hidden;margin:0 0 22px;padding:22px 20px;border:1px solid #a98743;border-radius:18px;background:radial-gradient(circle at 90% 0%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005">
       <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">TOTAL PROMOTIONAL REWARD</div>
-      <div style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹371</div>
-      <div style="margin-top:5px;color:#bdb19a;font-size:11px">9 promotional display entries · Not withdrawable or claimable</div>
+      <div id="taskPromotionalTotal" style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹0.00</div>
+      <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">Loading your promotional entries…</div>
      </div>
      <button id="newUserBonusButton" class="new-user-bonus-btn" type="button" style="width:100%;max-width:none;margin:0 0 22px;cursor:pointer" onclick="claimNewUserBonus()">
       <span class="new-user-bonus-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="29" height="29" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 3.8 42 10v13.2c0 10.2-7.2 17.2-18 21C13.2 40.4 6 33.4 6 23.2V10L24 3.8Z" fill="#f2d58d" stroke="#ffe9b0" stroke-width="1.5"/><path d="M13 17h22M13 24h22M13 31h13" stroke="#3a2a12" stroke-width="2.6" stroke-linecap="round"/><path d="M17 12v24M23 12v24" stroke="#3a2a12" stroke-width="1.4" opacity=".45"/></svg></span>
@@ -1962,6 +1962,12 @@ async function loadPromotionalCredit(){
  (bonuses || []).forEach(entry=>{if(entry.withdrawable===false) entries.push(entry);});
  const total=entries.reduce((sum,entry)=>sum+Number(entry.amount_inr || 0),0);
  const formatted="₹"+total.toFixed(2);
+ // Task Center total is computed only from the signed display-only ledger
+ // already filtered to the currently authenticated user's UID above.
+ const taskTotal=document.getElementById("taskPromotionalTotal");
+ const taskCount=document.getElementById("taskPromotionalCount");
+ if(taskTotal)taskTotal.textContent=formatted;
+ if(taskCount)taskCount.textContent=entries.length+" promotional display entries · Display only, not cash";
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
