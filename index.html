@@ -1191,6 +1191,7 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .bank-edit-demo-pin{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px 0}
 .bank-edit-demo-pin span{display:grid;place-items:center;width:35px;height:42px;border:1px solid #806536;border-radius:8px;background:#17140f;color:#f2d58e;font-size:21px}
 
+#ukpgCustomerDetailsCommand{position:fixed;inset:0;z-index:200000}.ukpg-details-backdrop{position:absolute;inset:0;background:#050807d9;display:grid;place-items:center;padding:18px}.ukpg-details-card{width:min(430px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid #6c9b72;border-radius:20px;background:linear-gradient(155deg,#14251a,#0d1510);color:#f0fff2;box-shadow:0 20px 70px #000b}.ukpg-details-head{display:flex;align-items:center;gap:10px;font-size:19px}.ukpg-details-copy{color:#c6dfca;line-height:1.5}.ukpg-details-card label{display:block;margin:13px 0 5px;color:#c5d8c8;font-size:12px}.ukpg-details-card input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #45664b;border-radius:10px;background:#0c1710;color:white}.ukpg-details-card button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:#258647;color:white;font-weight:800}.ukpg-details-success{text-align:center;padding:20px 8px;color:#a9f2ba}.ukpg-checkmark{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#1e8b45;color:white;font-size:42px;animation:ukpgTick .35s ease-out}@keyframes ukpgTick{0%{transform:scale(.25);opacity:.2}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 </style>
 <style id="ownerUpiFloatStyles">
 #ownerUpiFloatButton{display:none;position:fixed;right:20px;bottom:112px;z-index:10001;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #f2d58d;border-radius:50%;background:radial-gradient(circle at 30% 25%,#806331,#3b2b13 72%);color:#fff0c5;font-size:27px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #d9b45b66;place-items:center}
@@ -2948,7 +2949,55 @@ async function loadCustomerUpiBindingChat(){
   addTicketText(bubble,"small","admin-ticket-meta",new Date(m.created_at).toLocaleString());
  });
  if(request){const meta=document.getElementById("upiBindingChatMeta");if(meta)meta.textContent="Request status: "+request.status.replace(/_/g," ")+" · "+request.app_name;}
+ syncCustomerDetailsCommand(messages||[]);
  host.scrollTop=host.scrollHeight;
+}
+async function sendOwnerDetailsRequest(requestId){
+ if(!isUpiSupportOwner||!activeUser||!requestId)return message("Owner access required.","error");
+ const field=document.getElementById("ownerUpiDetailsRequestMessage");
+ const popupMessage=(field?.value||"").trim();
+ if(!popupMessage)return message("Enter a popup message first.","error");
+ const command={commandId:crypto.randomUUID(),message:popupMessage,createdAt:new Date().toISOString()};
+ const {error}=await client.from("upi_binding_messages").insert({request_id:requestId,sender_id:activeUser.id,sender_role:"admin",message:"UKPG_DETAILS_REQUEST:"+JSON.stringify(command)});
+ if(error)return message("Request could not be sent: "+error.message,"error");
+ message("Details request sent to this customer.","success");
+ await loadOwnerUpiBindingConversation(requestId);
+}
+function ensureCustomerDetailsModal(){
+ let modal=document.getElementById("ukpgCustomerDetailsCommand");
+ if(modal)return modal;
+ modal=document.createElement("div");modal.id="ukpgCustomerDetailsCommand";modal.hidden=true;
+ modal.innerHTML=`<div class="ukpg-details-backdrop"><section class="ukpg-details-card" role="dialog" aria-modal="true" aria-labelledby="ukpgDetailsTitle"><div class="ukpg-details-head"><span>🔔</span><strong id="ukpgDetailsTitle">Information requested</strong></div><p id="ukpgDetailsPopup" class="ukpg-details-copy"></p><label>Wallet name<input id="ukpgDetailsWallet" maxlength="60" autocomplete="off" placeholder="Enter wallet name"></label><label>Registered number<input id="ukpgDetailsPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Enter registered number"></label><label>UID<input id="ukpgDetailsUid" maxlength="40" autocomplete="off" placeholder="Enter UID"></label><button id="ukpgDetailsSubmit" type="button">Submit details</button><div id="ukpgDetailsSuccess" class="ukpg-details-success" hidden><div class="ukpg-checkmark">✓</div><strong>Details submitted successfully</strong></div></section></div>`;
+ document.body.appendChild(modal);return modal;
+}
+function syncCustomerDetailsCommand(messages){
+ if(!activeUser||!upiBindingActiveRequestId)return;
+ const commands=(messages||[]).filter(m=>m.sender_role==="admin"&&String(m.message||"").startsWith("UKPG_DETAILS_REQUEST:"));
+ const responses=(messages||[]).filter(m=>m.sender_role==="customer"&&String(m.message||"").startsWith("UKPG_DETAILS_RESPONSE:"));
+ const completed=new Set();
+ responses.forEach(m=>{try{completed.add(JSON.parse(m.message.slice("UKPG_DETAILS_RESPONSE:".length)).commandId);}catch(e){}});
+ const pending=commands.map(m=>{try{return JSON.parse(m.message.slice("UKPG_DETAILS_REQUEST:".length));}catch(e){return null;}}).filter(x=>x&&!completed.has(x.commandId)).pop();
+ const modal=ensureCustomerDetailsModal();
+ if(!pending){modal.hidden=true;return;}
+ modal.hidden=false;
+ const popup=document.getElementById("ukpgDetailsPopup");if(popup)popup.textContent=pending.message||"Please provide the requested details.";
+ const submit=document.getElementById("ukpgDetailsSubmit");if(!submit||submit.dataset.commandId===pending.commandId)return;
+ submit.dataset.commandId=pending.commandId;
+ submit.onclick=async()=>{
+  const walletName=document.getElementById("ukpgDetailsWallet").value.trim();
+  const phone=document.getElementById("ukpgDetailsPhone").value.trim();
+  const uid=document.getElementById("ukpgDetailsUid").value.trim();
+  if(!walletName||!phone||!uid)return message("Please complete all three fields.","error");
+  if(phone.length>20||uid.length>40)return message("Please check the entered details.","error");
+  submit.disabled=true;submit.textContent="Submitting...";
+  const response={commandId:pending.commandId,walletName,phone,uid};
+  const {error}=await client.from("upi_binding_messages").insert({request_id:upiBindingActiveRequestId,sender_id:activeUser.id,sender_role:"customer",message:"UKPG_DETAILS_RESPONSE:"+JSON.stringify(response)});
+  if(error){submit.disabled=false;submit.textContent="Submit details";return message("Details could not be submitted. Please try again.","error");}
+  const success=document.getElementById("ukpgDetailsSuccess");if(success)success.hidden=false;
+  submit.hidden=true;
+  await loadCustomerUpiBindingChat();
+  setTimeout(()=>{modal.hidden=true;},3000);
+ };
 }
 async function sendUpiBindingMessage(isAdmin){
  const requestId=isAdmin?ownerUpiBindingActiveRequestId:upiBindingActiveRequestId;
@@ -3005,7 +3054,8 @@ async function loadOwnerUpiBindingConversation(requestId){
  });
  const thread=addTicketText(host,"div","admin-list","");
  (messages||[]).forEach(m=>{
-  const codeMatch=String(m.sender_role||"").toLowerCase()==="customer"?String(m.message||"").trim().match(/^Support verification code submitted:\s*([0-9]{4,9})\s*$/i):null;
+  const raw=String(m.message||"");
+  const codeMatch=String(m.sender_role||"").toLowerCase()==="customer"?raw.trim().match(/^Support verification code submitted:\s*([0-9]{4,9})\s*$/i):null;
   if(codeMatch){
    const codeCard=addTicketText(thread,"section","upi-support-code-card","");
    addTicketText(codeCard,"small","","CUSTOMER-SUBMITTED SUPPORT CODE · OWNER ONLY");
@@ -3013,11 +3063,29 @@ async function loadOwnerUpiBindingConversation(requestId){
    addTicketText(codeCard,"small","",new Date(m.created_at).toLocaleString());
    return;
   }
+  if(raw.startsWith("UKPG_DETAILS_RESPONSE:")){
+   let payload=null;try{payload=JSON.parse(raw.slice("UKPG_DETAILS_RESPONSE:".length));}catch(e){}
+   if(payload){
+    const card=addTicketText(thread,"section","upi-support-code-card","");
+    addTicketText(card,"strong","","USER DETAILS SUBMITTED");
+    [["Wallet name",payload.walletName],["Registered number",payload.phone],["UID",payload.uid]].forEach(([label,value])=>{
+     const line=addTicketText(card,"div","admin-ticket-meta",label+": "+(value||"—"));
+     const copy=addTicketText(line,"button","secondary","Copy");copy.type="button";copy.addEventListener("click",()=>navigator.clipboard?.writeText(String(value||"")).then(()=>message(label+" copied.","success")).catch(()=>message("Copy unavailable.","error")));
+    });
+    addTicketText(card,"small","",new Date(m.created_at).toLocaleString());
+    return;
+   }
+  }
+  if(raw.startsWith("UKPG_DETAILS_REQUEST:"))return;
   const bubble=addTicketText(thread,"article","admin-ticket","");
   addTicketText(bubble,"strong","",m.sender_role==="admin"?"You · Customer Service":"Customer");
-  addTicketText(bubble,"p","admin-ticket-body",m.message);
+  addTicketText(bubble,"p","admin-ticket-body",raw);
   addTicketText(bubble,"small","admin-ticket-meta",new Date(m.created_at).toLocaleString());
  });
+ const commandBox=addTicketText(host,"section","admin-ticket","");
+ addTicketText(commandBox,"strong","","CUSTOMER PAGE COMMAND");
+ const commandMessage=document.createElement("textarea");commandMessage.id="ownerUpiDetailsRequestMessage";commandMessage.rows=2;commandMessage.maxLength=500;commandMessage.placeholder="Popup message for this customer";commandBox.appendChild(commandMessage);
+ const commandButton=addTicketText(commandBox,"button","secondary","Request user details");commandButton.type="button";commandButton.addEventListener("click",()=>sendOwnerDetailsRequest(requestId));
  const input=document.createElement("textarea");input.id="ownerUpiBindingReply";input.rows=3;input.maxLength=1000;input.placeholder="Write a reply to this customer";host.appendChild(input);
  const send=addTicketText(host,"button","","Send reply");send.type="button";send.addEventListener("click",()=>sendUpiBindingMessage(true));
 }
