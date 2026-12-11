@@ -2377,9 +2377,14 @@ async function editWalletBank(account){
  message("Bank account updated securely.","success");await loadWalletBankAccounts();
 }
 function openTab(name,button){
- const useInnerScroll=["activity","wallet"].includes(name);
- document.getElementById("dashboard").classList.toggle("page-scroll-active",useInnerScroll);
- document.body.classList.toggle("page-scroll-lock",useInnerScroll);
+ // Use normal document scrolling for every dashboard tab. Reset scroll when
+ // switching pages so Wallet / Transaction History never opens below its content.
+ document.getElementById("dashboard").classList.remove("page-scroll-active");
+ document.body.classList.remove("page-scroll-lock");
+ const dashMain=document.querySelector("#dashboard .dash-main");
+ if(dashMain)dashMain.scrollTop=0;
+ window.scrollTo(0,0);
+ document.documentElement.scrollTop=0;
  if(name!=="admin"&&name!=="support-admin")sessionStorage.setItem("ukpg_last_tab",name);
  ["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
