@@ -934,9 +934,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button class="balance-details" type="button" onclick="openBalanceDetails()">Details</button>
     </div>
     <div class="quick-links">
-     <button class="quick-link-btn" type="button" onclick="openTab('usdt',null)">
-      <span class="quick-link-icon usdt-icon">₮</span><span class="quick-link-copy"><strong>USDT</strong><small>111₹</small></span>
-     </button>
      <div class="vip-level-display" aria-label="VIP Level 1">
       <span class="vip-level-icon" aria-hidden="true">♛</span><span class="vip-level-copy"><strong>VIP LEVEL</strong><small>LEVEL 1</small></span>
      </div>
@@ -1003,25 +1000,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="referral-step"><span>3</span> They can enter the code when creating an account.</div>
     </div>
    </section>
-   <section id="tab-usdt" style="display:none">
-     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-     <div class="dash-heading"><div><h2>Promotional · VIP-1</h2><p class="welcome">Request details</p></div><span class="account-pill">TEST</span></div>
-     <div class="panel usdt-demo-panel">
-      <img class="usdt-demo-image" src="https://kommodo.ai/i/tgNmVd1Tqfo3RNlcPBj7" alt="Promotional VIP-1 reference image" onerror="this.style.display='none'">
-      <form id="usdtDemoForm" class="usdt-demo-form">
-       <label for="usdtDemoAccountId">ID</label>
-       <input id="usdtDemoAccountId" type="text" maxlength="32" placeholder="Enter ID" required>
-       <label for="usdtDemoRef">TRX ID</label>
-       <input id="usdtDemoRef" type="text" maxlength="48" placeholder="Enter transaction ID" required>
-       <label for="usdtDemoScreenshot">Screenshot</label>
-       <input id="usdtDemoScreenshot" type="file" accept="image/png,image/jpeg,image/webp">
-       <div id="usdtDemoPreview" class="usdt-demo-preview" style="display:none"></div>
-       <button type="submit" class="profile-save">Send Request</button>
-       <p class="profile-hint">Test interface only. Requests are stored locally in this browser and do not verify payments or change balances.</p>
-      </form>
-     </div>
-     <div class="panel"><div class="transactions-heading"><h3>History</h3></div><div id="usdtDemoHistory"><p class="status-note">No requests yet.</p></div></div>
-   </section>
+   
    <section id="tab-task" style="display:none">
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
    </section>
@@ -1082,7 +1061,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button type="button" class="profile-app" onclick="openTab('task',null)"><span class="profile-app-icon">🏆</span><span>Reward</span></button>
      <button type="button" class="profile-app" onclick="openTab('tutorial',null)"><span class="profile-app-icon">▶</span><span>Tutorial</span></button>
      <button type="button" class="profile-app" onclick="openTab('wallet',null)"><span class="profile-app-icon">▤</span><span>Wallet</span></button>
-     <button type="button" class="profile-app" onclick="openTab('usdt',null)"><span class="profile-app-icon">₮</span><span>USDT</span></button>
     </div>
     <button type="button" class="customer-support-card" onclick="openTab('support',null)">
      <span class="support-card-icon">🎧</span>
@@ -1973,7 +1951,7 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openTab(name,button){
- ["overview","balance-details","usdt","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
+ ["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
@@ -2460,22 +2438,6 @@ client.auth.getSession().then(({data})=>{
  if(data.session) showDashboard(data.session.user);
 });
 
-const USDT_DEMO_KEY="ukpg_usdt_demo_requests_v1";
-let usdtDemoScreenshotData="";
-function getUsdtDemoRows(){try{return JSON.parse(localStorage.getItem(USDT_DEMO_KEY)||"[]")}catch(e){return []}}
-function saveUsdtDemoRows(rows){localStorage.setItem(USDT_DEMO_KEY,JSON.stringify(rows))}
-function escapeUsdtDemo(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function renderUsdtDemoRows(){
- const rows=getUsdtDemoRows(),history=document.getElementById("usdtDemoHistory");
- if(!history)return;
- history.innerHTML=rows.length?rows.slice().reverse().map(r=>'<div class="usdt-demo-row"><strong>ID: '+escapeUsdtDemo(r.accountId)+'</strong><div class="usdt-demo-meta">TRX ID: '+escapeUsdtDemo(r.ref)+'<br>'+escapeUsdtDemo(r.created)+'</div><span class="usdt-demo-status">'+escapeUsdtDemo(r.status)+'</span></div>').join(""):'<p class="status-note">No requests yet.</p>';
-}
-document.addEventListener("DOMContentLoaded",()=>{
- const form=document.getElementById("usdtDemoForm"),file=document.getElementById("usdtDemoScreenshot"),preview=document.getElementById("usdtDemoPreview");
- if(file)file.addEventListener("change",()=>{usdtDemoScreenshotData="";preview.innerHTML="";preview.style.display="none";const f=file.files&&file.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>2*1024*1024){file.value="";if(typeof message==="function")message("Use PNG, JPG or WEBP up to 2 MB.","error",3000);return;}const reader=new FileReader();reader.onload=()=>{usdtDemoScreenshotData=String(reader.result||"");preview.innerHTML='<img alt="Screenshot preview" src="'+usdtDemoScreenshotData+'"><small class="status-note">Preview only — not uploaded.</small>';preview.style.display="block"};reader.readAsDataURL(f)});
- if(form)form.addEventListener("submit",e=>{e.preventDefault();const accountId=document.getElementById("usdtDemoAccountId").value.trim(),ref=document.getElementById("usdtDemoRef").value.trim();if(!accountId||!ref)return;const rows=getUsdtDemoRows();rows.push({id:"local-"+Date.now(),accountId,ref,created:new Date().toLocaleString(),status:"Pending",hasScreenshot:!!usdtDemoScreenshotData});saveUsdtDemoRows(rows);form.reset();usdtDemoScreenshotData="";if(preview){preview.innerHTML="";preview.style.display="none"}renderUsdtDemoRows();if(typeof message==="function")message("Request added to local test history.","success",3000)});
- renderUsdtDemoRows();
-});
 </script>
 </body>
 </html>
