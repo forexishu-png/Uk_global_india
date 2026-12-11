@@ -871,7 +871,7 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
 .wallet-upi-copy{flex:0 0 auto;width:31px;height:31px;padding:0;border:1px solid #8a6b35;border-radius:9px;background:#332817;color:#f2d58d;display:grid;place-items:center;font-size:14px}
 .wallet-upi-card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:12px;border-top:1px solid #ffffff14}
 .wallet-upi-selling-label{font-size:11px;color:#c8b990;font-weight:750}
-.wallet-upi-user-actions{display:flex;align-items:center;gap:9px}
+.wallet-upi-user-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}.wallet-upi-selling-status{font-size:11px;font-weight:800;white-space:nowrap}.wallet-upi-selling-status.is-active{color:#43d98a}.wallet-upi-selling-status.is-stopped{color:#ff7777}
 .wallet-upi-delete{padding:8px 11px;border:1px solid #8d3d3d;border-radius:9px;background:#351818;color:#ffbcbc;font-size:11px;font-weight:800}
 .wallet-upi-empty{padding:23px 14px;border:1px dashed #65512e;border-radius:15px;color:#c8b990;text-align:center;background:#15120d}
 .wallet-upi-empty strong{display:block;color:#f1d995;margin-bottom:6px}.wallet-upi-empty p{font-size:12px;color:#a99d87;margin:0}
@@ -2753,6 +2753,8 @@ async function loadWalletUpiAccount(){
   const copy=addTicketText(idRow,"button","wallet-upi-copy","⧉");copy.type="button";copy.title="Copy UPI ID";copy.setAttribute("aria-label","Copy UPI ID");copy.addEventListener("click",()=>copyWalletUpiId(account.upi_id,copy));
   const foot=addTicketText(card,"div","wallet-upi-card-foot","");addTicketText(foot,"span","wallet-upi-selling-label","SELLING");
   const actions=addTicketText(foot,"div","wallet-upi-user-actions","");const enabled=account.selling_enabled===true;
+  const sellingStatus=addTicketText(actions,"span","wallet-upi-selling-status "+(enabled?"is-active":"is-stopped"),enabled?"Selling active":"Selling stopped");
+  sellingStatus.dataset.accountId=account.id;
   const toggle=addTicketText(actions,"button","selling-switch wallet-selling-mini wallet-upi-toggle "+(enabled?"is-on":"is-off"),"");
   toggle.type="button";toggle.dataset.enabled=String(enabled);toggle.dataset.accountId=account.id;toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(enabled));toggle.setAttribute("aria-label",enabled?"Turn UPI selling off":"Turn UPI selling on");
   toggle.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(enabled?"ON":"OFF")+'</span>';
@@ -2788,7 +2790,9 @@ async function toggleWalletUpiSelling(button){
  button.setAttribute("aria-checked",String(next));
  button.setAttribute("aria-label",next?"Turn UPI selling off":"Turn UPI selling on");
  if(label)label.textContent=next?"ON":"OFF";
- message(next?"UPI selling enabled for this UPI.":"UPI selling disabled for this UPI.","success");
+ const status=button.parentElement?.querySelector(".wallet-upi-selling-status");
+ if(status){status.textContent=next?"Selling active":"Selling stopped";status.classList.toggle("is-active",next);status.classList.toggle("is-stopped",!next);}
+ message(next?"UPI selling preference enabled for this UPI.":"UPI selling preference disabled for this UPI.","success");
 }
 function openWalletUpiDelete(){const modal=document.getElementById("walletUpiDeleteModal");if(modal){walletUpiDeletePending=true;modal.hidden=false;}}
 function closeWalletUpiDelete(){const modal=document.getElementById("walletUpiDeleteModal");if(modal)modal.hidden=true;walletUpiDeletePending=false;}
