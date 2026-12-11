@@ -2104,6 +2104,8 @@ async function loadWalletBankAccounts(){
   const meta=document.createElement("div");meta.className="wallet-bank-meta";
   meta.textContent=(account.account_holder||"") + " · Account ending " + account.account_last4 + " · IFSC " + account.ifsc;
   const actions=document.createElement("div");actions.className="wallet-bank-actions";
+  const enabled=document.createElement("button");enabled.type="button";enabled.textContent=account.is_enabled===false?"Turn ON":"Turn OFF";enabled.addEventListener("click",()=>toggleWalletBank(account.id,account.is_enabled!==false));actions.appendChild(enabled);
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editWalletBank(account));actions.appendChild(edit);
   if(!account.is_primary){const primary=document.createElement("button");primary.type="button";primary.textContent="Set as Primary";primary.addEventListener("click",()=>setWalletPrimaryBank(account.id));actions.appendChild(primary);}
   const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Remove";remove.addEventListener("click",()=>deleteWalletBank(account.id));actions.appendChild(remove);
   card.append(head,meta,actions);list.appendChild(card);
@@ -2142,6 +2144,21 @@ async function deleteWalletBank(id){
  if(error)return message("Could not remove bank account.","error");
  if(!data?.success)return message(data?.message||"Could not remove bank account.","error");
  message("Bank account removed.","success");await loadWalletBankAccounts();
+}
+async function toggleWalletBank(id,current){
+ const {data,error}=await client.rpc("set_my_bank_account_enabled",{p_account_id:id,p_enabled:!current});
+ if(error||!data?.success)return message(data?.message||"Could not update bank status.","error");
+ message(!current?"Bank account enabled.":"Bank account disabled.","success");await loadWalletBankAccounts();
+}
+async function editWalletBank(account){
+ const holder=prompt("Account holder name:",account.account_holder||"");if(holder===null)return;
+ const bank=prompt("Bank name:",account.bank_name||"");if(bank===null)return;
+ const number=prompt("Enter the complete account number to replace the saved number:");if(number===null)return;
+ const ifsc=prompt("IFSC code:",account.ifsc||"");if(ifsc===null)return;
+ const pin=prompt("Enter your 6-digit app PIN:");if(pin===null)return;
+ const {data,error}=await client.rpc("admin_edit_customer_bank_account",{p_target_uid:activeProfile?.uid||"",p_account_id:account.id,p_account_holder:holder,p_bank_name:bank,p_account_number:number,p_ifsc:ifsc,p_pin:pin});
+ if(error||!data?.success)return message(data?.message||"Bank account could not be edited.","error");
+ message("Bank account updated securely.","success");await loadWalletBankAccounts();
 }
 function openTab(name,button){
  ["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
@@ -2369,24 +2386,31 @@ function renderSellingState(){
  if(hint) hint.textContent=enabled ? "Selling is enabled for this account." : "Selling is paused until you turn it on again.";
  if(switchText) switchText.textContent=enabled ? "ON" : "OFF";
 }
-function toggleSellingState(){
+async function toggleSellingState(){
  const next=!getSellingEnabled();
- localStorage.setItem(SELLING_PREF_KEY,String(next));
- renderSellingState();
- message(next ? "Selling turned on." : "Selling turned off. It will stay off until you turn it on again.", "success");
+ const {data,error}=await client.rpc("set_my_selling_enabled",{p_enabled:next});
+ if(error||!data?.success)return message(data?.message||"Selling preference could not be saved.","error");
+ localStorage.setItem(SELLING_PREF_KEY,String(next));renderSellingState();
+ message(next ? "Selling turned on." : "Selling turned off.", "success");
+}
+async function loadSellingPreference(){
+ if(!activeUser)return;
+ const {data,error}=await client.from("profiles").select("selling_enabled").eq("id",activeUser.id).maybeSingle();
+ if(!error&&data){localStorage.setItem(SELLING_PREF_KEY,String(data.selling_enabled!==false));renderSellingState();}
 }
 
 
 let isSupportAdmin = false;
+let isMasterOwner = false;
 async function checkAdminAccess(){
- isSupportAdmin = false;
+ isSupportAdmin = false; isMasterOwner = false;
  const item = document.getElementById("adminMenuItem");
  if(item) item.style.display = "none";
  if(!activeUser) return;
  try{
-  const {data,error} = await client.from("admin_access").select("user_id").eq("user_id",activeUser.id).maybeSingle();
+  const {data,error} = await client.from("admin_access").select("user_id,access_role").eq("user_id",activeUser.id).maybeSingle();
   if(error) throw error;
-  isSupportAdmin = !!data;
+  isSupportAdmin = !!data; isMasterOwner = data?.access_role==="master_owner";
   if(item) item.style.display = isSupportAdmin ? "block" : "none";
  }catch(error){ console.warn("Admin access check unavailable:",error.message); }
 }
@@ -2680,6 +2704,44 @@ async function searchAdminCustomer(){
  adminField(grid,"Orders / Requests",requests===null?"Restricted":String(requests.length)+" demo request(s)");
  adminField(grid,"Balance","₹"+total.toFixed(2)+" · Promotional / display-only");
  adminField(grid,"Account Bound",bankAccounts===null?"Protected · access restricted":bankAccounts.length?bankAccounts.length+" linked · "+bankAccounts.map(x=>"•••• "+x.account_last4+(x.is_primary?" (Primary)":"")).join(", "):"No linked bank account");
+ adminField(grid,"Selling","Loading…");
+ const sellingField=grid.lastElementChild?.querySelector("strong");
+ const {data:sellData}=await client.from("profiles").select("selling_enabled").eq("id",p.id).maybeSingle();
+ const sellingOn=sellData?.selling_enabled!==false;
+ if(sellingField)sellingField.textContent=sellingOn?"ON":"OFF";
+ const sellActions=addTicketText(card,"div","admin-action-grid","");
+ adminButton(sellActions,sellingOn?"Turn selling OFF":"Turn selling ON",async()=>{
+  const {data,error}=await client.rpc("admin_set_customer_selling",{p_target_uid:p.uid,p_enabled:!sellingOn});
+  if(error||!data?.success)return message(data?.message||"Selling status update failed.","error");
+  message("Customer selling status updated.","success");await searchAdminCustomer();
+ });
+ addTicketText(card,"div","admin-subhead","Bank accounts · masked view");
+ const bankList=addTicketText(card,"div","admin-list","Loading bank details…");
+ const {data:adminBanks,error:adminBankError}=await client.rpc("admin_list_customer_bank_accounts",{p_target_uid:p.uid});
+ bankList.replaceChildren();
+ if(adminBankError)addTicketText(bankList,"p","status-note","Bank details are restricted or unavailable.");
+ else if(!adminBanks?.length)addTicketText(bankList,"p","status-note","No linked bank accounts.");
+ else adminBanks.forEach(bank=>{
+  const row=addTicketText(bankList,"div","admin-activity-row","");
+  addTicketText(row,"strong","","•••• "+bank.account_last4+(bank.is_primary?" · PRIMARY":""));
+  addTicketText(row,"div","",bank.account_holder+" · "+bank.bank_name+" · "+bank.ifsc+" · "+(bank.is_enabled?"Enabled":"Disabled"));
+  const actions=addTicketText(row,"div","wallet-bank-actions","");
+  adminButton(actions,bank.is_enabled?"Disable bank":"Enable bank",async()=>{
+   const {data,error}=await client.rpc("admin_toggle_customer_bank",{p_target_uid:p.uid,p_account_id:bank.id,p_enabled:!bank.is_enabled});
+   if(error||!data?.success)return message(data?.message||"Bank status update unavailable.","error");
+   await searchAdminCustomer();
+  });
+  adminButton(actions,"Edit bank details",async()=>{
+   const holder=prompt("Account holder name:",bank.account_holder||"");if(holder===null)return;
+   const name=prompt("Bank name:",bank.bank_name||"");if(name===null)return;
+   const number=prompt("New full account number (not displayed):");if(number===null)return;
+   const ifsc=prompt("IFSC code:",bank.ifsc||"");if(ifsc===null)return;
+   const pin=isMasterOwner?"":prompt("Admin app PIN:");if(pin===null)return;
+   const {data,error}=await client.rpc("admin_edit_customer_bank_account",{p_target_uid:p.uid,p_account_id:bank.id,p_account_holder:holder,p_bank_name:name,p_account_number:number,p_ifsc:ifsc,p_pin:pin});
+   if(error||!data?.success)return message(data?.message||"Bank edit failed.","error");
+   message("Bank details updated securely.","success");await searchAdminCustomer();
+  });
+ });
  adminField(grid,"UPI Bind","Not configured in current records");
  adminField(grid,"Telegram ID",p.telegram_id||"Not linked");
  const until=notice?.suspended_until?new Date(notice.suspended_until):null;
