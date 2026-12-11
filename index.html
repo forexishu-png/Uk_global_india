@@ -1878,14 +1878,29 @@ function applyDemoBalance(){
 async function refreshNewUserBonusButton(){
  const button=document.getElementById("newUserBonusButton");
  if(!button||!activeUser)return;
+ const userId=activeUser.id;
+ const title=button.querySelector(".new-user-bonus-copy strong");
+ const subtitle=button.querySelector(".new-user-bonus-copy small");
+ const amount=button.querySelector(".new-user-bonus-amount");
+ // Always restore the default claimable state before checking this user's record.
+ // This prevents a previous user's claimed UI from carrying into a new session.
+ button.disabled=false;
+ if(title)title.textContent="UK Payments Reward";
+ if(subtitle)subtitle.textContent="One-time promotional reward · Display only";
+ if(amount)amount.innerHTML='Claim ₹77 <span aria-hidden="true">›</span>';
  const {data,error}=await client.from("user_join_bonus_claims")
-  .select("user_id").eq("user_id",activeUser.id).maybeSingle();
- if(error){console.error("Join bonus status unavailable:",error.message);return;}
+  .select("user_id").eq("user_id",userId).maybeSingle();
+ // Ignore a stale response if another account logged in while the query was running.
+ if(!activeUser||activeUser.id!==userId)return;
+ if(error){
+  console.error("Join bonus status unavailable:",error.message);
+  return;
+ }
  if(data){
   button.disabled=true;
-  button.querySelector(".new-user-bonus-copy strong").textContent="Bonus Already Claimed";
-  button.querySelector(".new-user-bonus-copy small").textContent="One-time promotional bonus";
-  button.querySelector(".new-user-bonus-amount").textContent="Claimed ✓";
+  if(title)title.textContent="Bonus Already Claimed";
+  if(subtitle)subtitle.textContent="One-time promotional bonus";
+  if(amount)amount.textContent="Claimed ✓";
  }
 }
 async function claimNewUserBonus(){
