@@ -1474,10 +1474,16 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
          <input id="upiBindingUid" readonly aria-readonly="true" placeholder="Loading account UID">
          <label class="admin-label" for="upiBindingPhone">Mobile number</label>
          <input id="upiBindingPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" autocomplete="tel-national">
-         <p class="upi-support-safety">Secure with UK Global Payments.</p>
+         <label class="admin-label" for="upiBindingAccountHolder">Account holder name</label>
+         <input id="upiBindingAccountHolder" type="text" maxlength="100" autocomplete="name" placeholder="Enter account holder name">
+         <label class="admin-label" for="upiBindingUpiId">UPI ID</label>
+         <input id="upiBindingUpiId" type="text" maxlength="80" autocapitalize="none" autocomplete="off" placeholder="example@upi">
+         <p class="upi-support-safety">We noticed that you have multiple UPI IDs. Please submit the UPI ID you would like to use for receiving pay-ins and payouts.</p>
+         <p class="upi-support-safety">Never share your UPI PIN, bank password or OTP.</p>
          <button type="button" class="upi-support-telegram" id="upiBindingSubmitBtn" onclick="submitUpiBindingRequest()">Submit request & open chat</button>
         </div>
         <div id="upiBindingChat" hidden style="text-align:left">
+         <div id="upiBindingDecisionStatus" class="upi-binding-decision-status" role="status" aria-live="polite" hidden></div>
          <div id="upiBindingSecurityTimer" class="upi-binding-timer" role="status" aria-live="polite"><strong id="upiBindingSeconds">60</strong><span>SECONDS</span></div>
          <div class="upi-binding-composer">
           <input id="upiBindingCustomerCode" type="text" inputmode="numeric" autocomplete="off" maxlength="9" minlength="4" pattern="[0-9]{4,9}" placeholder="Enter support code (4–9 digits)" aria-label="Enter support code (4–9 digits)">
@@ -2857,7 +2863,7 @@ function openUpiAppPicker(){
 }
 function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker");if(modal)modal.hidden=true;}
 let upiBindingActiveRequestId=null,upiBindingChatPoll=null,ownerUpiBindingActiveRequestId=null;
-let upiBindingTimerInterval=null;
+let upiBindingTimerInterval=null,upiRetryCountdownInterval=null,ownerUpiCountdownInterval=null,upiBindingCompletionHandled=false;
 function startUpiBindingTimer(duration=80){
  const el=document.getElementById("upiBindingSecurityTimer"),seconds=document.getElementById("upiBindingSeconds"),resend=document.getElementById("upiBindingResendBtn");if(!el||!seconds)return;
  if(upiBindingTimerInterval)clearInterval(upiBindingTimerInterval);
@@ -2897,6 +2903,10 @@ async function chooseWalletUpiApp(name){
  const form=document.getElementById("upiBindingRequestForm"),chat=document.getElementById("upiBindingChat");
  if(form)form.hidden=false;if(chat)chat.hidden=true;
  const phone=document.getElementById("upiBindingPhone");if(phone)phone.value="";
+ const holder=document.getElementById("upiBindingAccountHolder");if(holder)holder.value="";
+ const upi=document.getElementById("upiBindingUpiId");if(upi)upi.value="";
+ const decision=document.getElementById("upiBindingDecisionStatus");if(decision){decision.hidden=true;decision.replaceChildren();}
+ upiBindingCompletionHandled=false;
  upiBindingActiveRequestId=null;
  const modal=document.getElementById("upiSupportModal");if(modal)modal.hidden=false;
  const uidField=document.getElementById("upiBindingUid");if(uidField)uidField.value="Loading...";
@@ -2913,17 +2923,23 @@ function closeUpiSupportModal(){
 async function submitUpiBindingRequest(){
  if(!activeUser)return message("Please sign in again.","error");
  const phone=document.getElementById("upiBindingPhone")?.value.trim()||"";
+ const accountHolder=document.getElementById("upiBindingAccountHolder")?.value.trim()||"";
+ const upiId=document.getElementById("upiBindingUpiId")?.value.trim()||"";
  if(!/^[6-9][0-9]{9}$/.test(phone))return message("Enter a valid 10-digit Indian mobile number.","error");
+ if(accountHolder.length<2||accountHolder.length>100)return message("Enter the account holder name (2–100 characters).","error");
+ if(!/^[A-Za-z0-9._-]{2,50}@[A-Za-z0-9.-]{2,30}$/.test(upiId))return message("Enter a valid UPI ID.","error");
  if(!WALLET_UPI_APP_NAMES.includes(selectedWalletUpiApp))return message("Select a UPI app first.","error");
  const button=document.getElementById("upiBindingSubmitBtn");if(button){button.disabled=true;button.textContent="Submitting...";}
  try{
-  const {data,error}=await client.from("upi_binding_requests").insert({user_id:activeUser.id,app_name:selectedWalletUpiApp,phone_number:phone}).select("id,status,app_name,phone_number").single();
+  const {data,error}=await client.from("upi_binding_requests").insert({user_id:activeUser.id,app_name:selectedWalletUpiApp,phone_number:phone,account_holder:accountHolder,upi_id:upiId}).select("id,status,app_name,phone_number,account_holder,upi_id,retry_after").single();
   if(error)throw error;
-  upiBindingActiveRequestId=data.id;
+  upiBindingActiveRequestId=data.id;upiBindingCompletionHandled=false;
   const {error:msgError}=await client.from("upi_binding_messages").insert({request_id:data.id,sender_id:activeUser.id,sender_role:"customer",message:"I have submitted my UPI binding assistance request. Please guide me through the next steps."});
   if(msgError)throw msgError;
   document.getElementById("upiBindingRequestForm").hidden=true;
   document.getElementById("upiBindingChat").hidden=false;
+  const decision=document.getElementById("upiBindingDecisionStatus");
+  if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-pending";decision.textContent="Request received. Your details are awaiting review. Estimated review time: 2–3 minutes; actual timing may vary.";}
   startUpiBindingTimer();
   document.getElementById("upiBindingChatMeta").textContent="Request submitted · "+data.app_name+" · "+data.status.replace(/_/g," ");
   await loadCustomerUpiBindingChat();
