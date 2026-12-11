@@ -1218,7 +1218,7 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
  #ownerUpiBindingPanel{right:10px;bottom:170px;width:calc(100vw - 20px);max-height:66vh;padding:12px}
  .owner-upi-panel-head{top:-12px;margin:-12px -12px 10px;padding:11px 12px}
 }
-.upi-binding-decision-status{margin:12px 0;padding:14px;border:1px solid #d7b86a55;border-radius:14px;background:#171a20;color:#e9e9e9;text-align:center}
+.wallet-upi-review-pill{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #d7b86a88;border-radius:999px;background:#332a18;color:#f0dba7;font-size:10px;font-weight:800;white-space:nowrap}.wallet-upi-verification-timer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:11px 12px;border:1px solid #d7b86a55;border-radius:12px;background:#171a20;color:#e9d39b;font-size:12px}.wallet-upi-verification-clock{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}.wallet-upi-verification-note{margin:9px 0 0;color:#aeb5c0;font-size:11px;line-height:1.5}.upi-binding-decision-status{margin:12px 0;padding:14px;border:1px solid #d7b86a55;border-radius:14px;background:#171a20;color:#e9e9e9;text-align:center}
 .upi-binding-decision-status.is-pending{border-color:#d7b86a88;color:#f0dba7}
 .upi-binding-decision-status.is-retry{border-color:#d88b5b88;color:#f0c4a5}
 .upi-binding-decision-status.is-success{border-color:#42b88388;background:#10251e;color:#c8f5df;animation:upiSuccessPop .45s ease-out}
@@ -2871,7 +2871,7 @@ function openUpiAppPicker(){
 }
 function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker");if(modal)modal.hidden=true;}
 let upiBindingActiveRequestId=null,upiBindingChatPoll=null,ownerUpiBindingActiveRequestId=null;
-let upiBindingTimerInterval=null,upiRetryCountdownInterval=null,ownerUpiCountdownInterval=null,upiBindingCompletionHandled=false;
+let upiBindingTimerInterval=null,upiRetryCountdownInterval=null,ownerUpiCountdownInterval=null,upiBindingCompletionHandled=false,walletPendingUpiTimer=null;
 function startUpiBindingTimer(duration=80){
  const el=document.getElementById("upiBindingSecurityTimer"),seconds=document.getElementById("upiBindingSeconds"),resend=document.getElementById("upiBindingResendBtn");if(!el||!seconds)return;
  if(upiBindingTimerInterval)clearInterval(upiBindingTimerInterval);
@@ -3140,10 +3140,15 @@ async function loadOwnerUpiBindingConversation(requestId){
 async function loadWalletUpiAccount(){
  const host=document.getElementById("walletUpiAccount");if(!host||!activeUser)return;
  host.textContent="Loading your UPI details...";
- const {data,error}=await client.rpc("list_my_upi_accounts");
+ const [{data,error},{data:latestRequest}] = await Promise.all([
+  client.rpc("list_my_upi_accounts"),
+  client.from("upi_binding_requests").select("id,account_holder,upi_id,app_name,status,updated_at,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
+ ]);
  if(error){host.textContent="UPI details could not be loaded. Please refresh and try again.";return;}
  const accounts=Array.isArray(data)?data:[];host.replaceChildren();
- if(!accounts.length){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
+ if(walletPendingUpiTimer){clearInterval(walletPendingUpiTimer);walletPendingUpiTimer=null;}
+ if(latestRequest?.status==="resolved"&&latestRequest.upi_id)renderWalletPendingUpiVerification(host,latestRequest);
+ if(!accounts.length&&!latestRequest?.status?.match(/^(resolved)$/)){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
  accounts.forEach(account=>{
   const card=addTicketText(host,"article","wallet-upi-card","");
   const available=account.is_available!==false;
@@ -3177,6 +3182,34 @@ async function loadWalletUpiAccount(){
    message("UPI account deleted.","success");await loadWalletUpiAccount();
   });
  });
+}
+function renderWalletPendingUpiVerification(host,request){
+ const card=addTicketText(host,"article","wallet-upi-card wallet-upi-pending-verification","");
+ const head=addTicketText(card,"div","wallet-upi-card-head","");
+ const app=addTicketText(head,"div","wallet-upi-app","");
+ const logo=addTicketText(app,"span","wallet-upi-brand "+upiBrandClass(request.app_name),"");logo.setAttribute("aria-hidden","true");
+ const logoImage=document.createElement("img");logoImage.src=upiBrandLogoUrl(request.app_name);logoImage.alt="";logoImage.loading="lazy";logoImage.decoding="async";
+ logoImage.addEventListener("error",()=>{logo.classList.add("logo-fallback");logo.textContent=upiBrandLetter(request.app_name);},{once:true});logo.appendChild(logoImage);
+ const appText=addTicketText(app,"div","","");addTicketText(appText,"strong","",request.app_name||"UPI App");addTicketText(appText,"small","","SUBMITTED UPI");
+ addTicketText(head,"span","wallet-upi-review-pill","Pending Verification");
+ addTicketText(card,"div","wallet-upi-holder",request.account_holder||"Account holder");
+ addTicketText(card,"div","wallet-upi-id-label","UPI ID");
+ const idRow=addTicketText(card,"div","wallet-upi-id-row","");addTicketText(idRow,"span","wallet-upi-id",request.upi_id);
+ const timer=addTicketText(card,"div","wallet-upi-verification-timer","");
+ const state=addTicketText(timer,"strong","","Preparing verification review...");
+ const clock=addTicketText(timer,"span","wallet-upi-verification-clock","02:00");
+ addTicketText(card,"p","wallet-upi-verification-note","This UPI ID is saved as a pending support review only. It is not verified, active, or enabled for transactions.");
+ const approvedAt=Date.parse(request.updated_at||request.created_at)||Date.now();
+ const render=()=>{
+  const elapsed=Math.max(0,Date.now()-approvedAt),remaining=Math.max(0,120000-elapsed);
+  if(elapsed<15000)state.textContent="Pending Verification";
+  else if(remaining>0)state.textContent="Verification review in progress";
+  else state.textContent="Awaiting manual verification";
+  const secs=Math.ceil(remaining/1000);clock.textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0");
+  if(remaining===0&&walletPendingUpiTimer){clearInterval(walletPendingUpiTimer);walletPendingUpiTimer=null;}
+ };
+ render();
+ if(Date.now()-approvedAt<120000)walletPendingUpiTimer=setInterval(render,1000);
 }
 async function copyWalletUpiId(value,button){
  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else{const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();if(!document.execCommand("copy"))throw new Error("Copy failed");field.remove();}
