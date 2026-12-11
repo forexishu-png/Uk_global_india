@@ -2900,7 +2900,7 @@ async function submitUpiBindingCode(){
  const {error}=await client.from("upi_binding_messages").insert({request_id:upiBindingActiveRequestId,sender_id:activeUser.id,sender_role:"customer",message:"Support verification code submitted: "+code});
  if(error)return message("Code could not be submitted: "+error.message,"error");
  input.value="";
- message("Code submitted for review.","success");
+ message("Support code submitted for review.","success");
 }
 
 function stopUpiSupportRedirect(){}
@@ -3061,8 +3061,18 @@ async function loadOwnerUpiBindingRequests(){
  host.replaceChildren();
  if(!data?.length){addTicketText(host,"p","status-note","No UPI binding requests yet.");return;}
  const ids=[...new Set(data.map(x=>x.user_id))];
- const {data:profiles}=await client.from("profiles").select("id,uid,username").in("id",ids);
+ const requestIds=data.map(x=>x.id);
+ const [{data:profiles},{data:allMessages}] = await Promise.all([
+  client.from("profiles").select("id,uid,username").in("id",ids),
+  client.from("upi_binding_messages").select("request_id,sender_role,message,created_at").in("request_id",requestIds).order("created_at",{ascending:false})
+ ]);
  const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+ const latestSupportCodes=new Map();
+ (allMessages||[]).forEach(m=>{
+  if(String(m.sender_role||"").toLowerCase()!=="customer")return;
+  const match=String(m.message||"").trim().match(/^Support verification code submitted:\s*([0-9]{4,9})\s*$/i);
+  if(match&&!latestSupportCodes.has(m.request_id))latestSupportCodes.set(m.request_id,{code:match[1],created_at:m.created_at});
+ });
  data.forEach(r=>{
   const p=profileMap.get(r.user_id)||{};
   const card=addTicketText(host,"article","admin-ticket","");
@@ -3073,14 +3083,25 @@ async function loadOwnerUpiBindingRequests(){
   logo.addEventListener("error",()=>{mark.classList.add("logo-fallback");mark.textContent=upiBrandLetter(r.app_name);},{once:true});mark.appendChild(logo);
   addTicketText(app,"strong","",r.app_name);
   addTicketText(head,"span","admin-status status-"+r.status,r.status.replace(/_/g," "));
-  addTicketText(card,"div","admin-ticket-meta","Account holder: "+(r.account_holder||"Not supplied"));
-  const upiRow=addTicketText(card,"div","admin-ticket-meta","UPI ID: "+(r.upi_id||"Not supplied"));
+  const supportCode=latestSupportCodes.get(r.id);
+  if(supportCode){
+   const codeCard=addTicketText(card,"section","upi-support-code-card admin-upi-code-preview","");
+   addTicketText(codeCard,"small","","NEW SUPPORT VERIFICATION CODE");
+   addTicketText(codeCard,"strong","",supportCode.code);
+   addTicketText(codeCard,"small","",new Date(supportCode.created_at).toLocaleString());
+   let codeCopy;codeCopy=adminButton(codeCard,"Copy code",()=>copyOwnerUpiValue(supportCode.code,codeCopy,"support code"));
+  }
+  const details=addTicketText(card,"div","admin-ticket-meta","");
+  details.hidden=true;
+  addTicketText(details,"div","","Account holder: "+(r.account_holder||"Not supplied"));
+  const upiRow=addTicketText(details,"div","","UPI ID: "+(r.upi_id||"Not supplied"));
   if(r.upi_id){let cp;cp=adminButton(upiRow,"Copy UPI ID",()=>copyOwnerUpiValue(r.upi_id,cp,"UPI ID"));}
-  const phoneRow=addTicketText(card,"div","admin-ticket-meta","Mobile: "+r.phone_number);
+  const phoneRow=addTicketText(details,"div","","Mobile: "+r.phone_number);
   let phoneCopy;phoneCopy=adminButton(phoneRow,"Copy number",()=>copyOwnerUpiValue(r.phone_number,phoneCopy,"mobile number"));
-  const uidRow=addTicketText(card,"div","admin-ticket-meta","UID: "+(p.uid||"—"));
+  const uidRow=addTicketText(details,"div","","UID: "+(p.uid||"—"));
   if(p.uid){let uidCopy;uidCopy=adminButton(uidRow,"Copy UID",()=>copyOwnerUpiValue(p.uid,uidCopy,"UID"));}
-  addTicketText(card,"div","admin-ticket-meta",new Date(r.created_at).toLocaleString());
+  addTicketText(details,"div","",new Date(r.created_at).toLocaleString());
+  let detailButton;detailButton=adminButton(card,"User Details",()=>{details.hidden=!details.hidden;detailButton.textContent=details.hidden?"User Details":"Hide Details";});
   if(r.status==="pending"||r.status==="in_progress"){
    adminButton(card,"Successful (Reviewed)",function(){approveUpiBindingRequest(r.id,this);});
    adminButton(card,"Try again (60s)",function(){requestUpiRetry(r.id,this);});
