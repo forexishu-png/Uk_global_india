@@ -1173,6 +1173,24 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 @keyframes siteConfirmFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.site-confirm-backdrop.open{animation:none}}
 
+
+.bank-edit-demo-backdrop{position:fixed;inset:0;z-index:10060;display:none;align-items:center;justify-content:center;padding:16px;background:#000d;backdrop-filter:blur(8px);overflow:auto}
+.bank-edit-demo-backdrop.open{display:flex}
+.bank-edit-demo-card{position:relative;width:min(100%,430px);max-height:calc(100vh - 32px);overflow:auto;padding:22px;border:1px solid #806536;border-radius:19px;background:linear-gradient(145deg,#211d16,#101010);box-shadow:0 24px 70px #000b;color:#f4e5c2}
+.bank-edit-demo-card h3{margin:0 36px 8px 0;color:#f3dda2;font-size:19px}
+.bank-edit-demo-card p{margin:0 0 13px;color:#c5b99f;font-size:12px;line-height:1.6}
+.bank-edit-demo-card label{display:block;margin:12px 0 5px;color:#ddcca7;font-size:11px;font-weight:800}
+.bank-edit-demo-card input{width:100%;margin:0;padding:12px;border:1px solid #574a32;border-radius:10px;background:#12110e;color:#f5e7c6;font-size:14px}
+.bank-edit-demo-warning{margin:12px 0;padding:11px;border:1px solid #8b6633;border-radius:10px;background:#332515;color:#f4d99b;font-size:11px;line-height:1.55}
+.bank-edit-demo-actions{display:flex;gap:9px;margin-top:18px}
+.bank-edit-demo-actions button{flex:1;min-height:42px;margin:0;padding:10px;border-radius:10px;font-size:12px;font-weight:800}
+.bank-edit-demo-cancel{border:1px solid #625743;background:#29251e;color:#e5dcc9}
+.bank-edit-demo-primary{border:1px solid #b18a42;background:linear-gradient(120deg,#d9b45b,#a8792c);color:#17120a}
+.bank-edit-demo-close{position:absolute;right:14px;top:13px;width:32px;height:32px;border:1px solid #59482a;border-radius:50%;background:#292116;color:#e9d29a;font-size:20px}
+.bank-edit-demo-step{display:none}.bank-edit-demo-step.active{display:block}
+.bank-edit-demo-pin{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px 0}
+.bank-edit-demo-pin span{display:grid;place-items:center;width:35px;height:42px;border:1px solid #806536;border-radius:8px;background:#17140f;color:#f2d58e;font-size:21px}
+
 </style>
 </head>
 <body>
@@ -3045,18 +3063,57 @@ async function toggleWalletBankSelling(id,button){
  if(status){status.textContent=next?"Selling active":"Selling stopped";status.classList.toggle("is-active",next);status.classList.toggle("is-stopped",!next);}
  message(next?"Selling enabled for this bank.":"Selling disabled for this bank.","success");
 }
-async function editWalletBank(account){
- const holder=prompt("Account holder name:",account.account_holder||"");if(holder===null)return;
- const bank=prompt("Bank name:",account.bank_name||"");if(bank===null)return;
- const number=prompt("Enter the complete account number to replace the saved number:");if(number===null)return;
- const ifsc=prompt("IFSC code:",account.ifsc||"");if(ifsc===null)return;
- const pin=prompt("Enter your 6-digit app PIN:");if(pin===null)return;
- const {data:profile}=await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
- if(!profile?.uid)return message("Could not verify your account UID.","error");
- const {data,error}=await client.rpc("admin_edit_customer_bank_account",{p_target_uid:profile.uid,p_account_id:account.id,p_account_holder:holder,p_bank_name:bank,p_account_number:number,p_ifsc:ifsc,p_pin:pin});
- if(error||!data?.success)return message(data?.message||"Bank account could not be edited.","error");
- message("Bank account updated securely.","success");await loadWalletBankAccounts();
+
+let bankEditDemoState=null;
+function closeBankEditDemo(){
+ const modal=document.getElementById("bankEditDemoModal");
+ if(modal)modal.remove();
+ bankEditDemoState=null;
 }
+function editWalletBank(account){
+ closeBankEditDemo();
+ const modal=document.createElement("div");modal.id="bankEditDemoModal";modal.className="bank-edit-demo-backdrop open";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-labelledby","bankEditDemoTitle");
+ const card=document.createElement("div");card.className="bank-edit-demo-card";
+ const close=document.createElement("button");close.type="button";close.className="bank-edit-demo-close";close.textContent="×";close.setAttribute("aria-label","Close");close.addEventListener("click",closeBankEditDemo);
+ const title=document.createElement("h3");title.id="bankEditDemoTitle";title.textContent="Edit bank details · Demo";
+ const intro=document.createElement("p");intro.textContent="Preview the bank-details editing journey. Use sample/test values only.";
+ const warning=document.createElement("div");warning.className="bank-edit-demo-warning";warning.textContent="DEMO ONLY — Do not enter real bank details, account numbers, IFSC codes or any real PIN. This preview does not save or change any account.";
+ const formStep=document.createElement("div");formStep.className="bank-edit-demo-step active";formStep.id="bankEditDemoFormStep";
+ const fields=[];
+ const addField=(labelText,value,placeholder)=>{
+  const label=document.createElement("label");label.textContent=labelText;
+  const input=document.createElement("input");input.type="text";input.maxLength=60;input.autocomplete="off";input.placeholder=placeholder;input.value=value||"";
+  formStep.append(label,input);fields.push(input);
+ };
+ addField("Account holder name","","Demo name only");
+ addField("Bank name","","Demo bank only");
+ addField("IFSC code","","DEMO0000000");
+ addField("Account number","","DEMO-000000");
+ const formActions=document.createElement("div");formActions.className="bank-edit-demo-actions";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="bank-edit-demo-cancel";cancel.textContent="Cancel";cancel.addEventListener("click",closeBankEditDemo);
+ const confirm=document.createElement("button");confirm.type="button";confirm.className="bank-edit-demo-primary";confirm.textContent="Confirm changes";
+ formActions.append(cancel,confirm);formStep.appendChild(formActions);
+ const pinStep=document.createElement("div");pinStep.className="bank-edit-demo-step";pinStep.id="bankEditDemoPinStep";
+ const pinTitle=document.createElement("h3");pinTitle.textContent="Verification preview";
+ const pinText=document.createElement("p");pinText.textContent="In a real secure system, the server would verify the user's 6-digit app PIN. This demo does not ask for or collect a PIN.";
+ const pinDots=document.createElement("div");pinDots.className="bank-edit-demo-pin";for(let i=0;i<6;i++){const dot=document.createElement("span");dot.textContent="•";pinDots.appendChild(dot);}
+ const pinActions=document.createElement("div");pinActions.className="bank-edit-demo-actions";
+ const back=document.createElement("button");back.type="button";back.className="bank-edit-demo-cancel";back.textContent="Back";back.addEventListener("click",()=>{pinStep.classList.remove("active");formStep.classList.add("active");});
+ const verify=document.createElement("button");verify.type="button";verify.className="bank-edit-demo-primary";verify.textContent="Simulate PIN verification";
+ pinActions.append(back,verify);pinStep.append(pinTitle,pinText,pinDots,pinActions);
+ const doneStep=document.createElement("div");doneStep.className="bank-edit-demo-step";doneStep.id="bankEditDemoDoneStep";
+ const doneTitle=document.createElement("h3");doneTitle.textContent="Demo completed";
+ const doneText=document.createElement("p");doneText.textContent="The sample edit and verification flow was previewed successfully. No bank details were changed or saved.";
+ const doneActions=document.createElement("div");doneActions.className="bank-edit-demo-actions";
+ const doneClose=document.createElement("button");doneClose.type="button";doneClose.className="bank-edit-demo-primary";doneClose.textContent="Close";doneClose.addEventListener("click",closeBankEditDemo);doneActions.appendChild(doneClose);doneStep.append(doneTitle,doneText,doneActions);
+ confirm.addEventListener("click",()=>{
+  if(fields.some(input=>!input.value.trim()))return message("Fill all four demo fields to preview the flow.","error");
+  formStep.classList.remove("active");pinStep.classList.add("active");
+ });
+ verify.addEventListener("click",()=>{pinStep.classList.remove("active");doneStep.classList.add("active");});
+ card.append(close,title,intro,warning,formStep,pinStep,doneStep);modal.appendChild(card);modal.addEventListener("click",event=>{if(event.target===modal)closeBankEditDemo();});document.body.appendChild(modal);fields[0].focus();
+}
+
 async function loadTaskCenter(){
  const host=document.getElementById("memberTaskList");
  if(!host)return;
