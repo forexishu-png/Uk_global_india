@@ -1753,6 +1753,7 @@ async function loadPromotionalCredit(){
 
 function showDashboard(user){
  activeUser = user;
+ startLiveUpdates();
  document.getElementById("auth").style.display = "none";
  document.getElementById("resetBox").style.display = "none";
  document.getElementById("dashboard").style.display = "block";
@@ -2389,6 +2390,139 @@ async function checkAdminAccess(){
   if(item) item.style.display = isSupportAdmin ? "block" : "none";
  }catch(error){ console.warn("Admin access check unavailable:",error.message); }
 }
+
+let liveUpdateChannel = null;
+let liveRefreshTimer = null;
+const LIVE_TABLES = [
+ "profiles","promotional_credits","promotional_credit_adjustments",
+ "transaction_history_demo","site_announcements","support_cases",
+ "account_suspension_notices","account_deletion_requests","admin_access",
+ "admin_audit_logs","login_history","demo_requests"
+];
+
+function stopLiveUpdates(){
+ if(liveRefreshTimer){clearTimeout(liveRefreshTimer);liveRefreshTimer=null;}
+ if(liveUpdateChannel){
+  const oldChannel=liveUpdateChannel;
+  liveUpdateChannel=null;
+  client.removeChannel(oldChannel);
+ }
+}
+
+function startLiveUpdates(){
+ if(!activeUser?.id) return;
+ stopLiveUpdates();
+ let channel=client.channel("ukpg-live-"+activeUser.id);
+ LIVE_TABLES.forEach(table=>{
+  channel=channel.on("postgres_changes",{event:"*",schema:"public",table},payload=>{
+   queueLiveRefresh(table,payload);
+  });
+ });
+ liveUpdateChannel=channel;
+ channel.subscribe((status,error)=>{
+  if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
+   console.warn("Live updates connection issue:",status,error?.message||"");
+  }
+ });
+}
+
+function queueLiveRefresh(table,payload){
+ if(!activeUser?.id) return;
+ if(!window.ukpgPendingLiveChanges) window.ukpgPendingLiveChanges=new Map();
+ window.ukpgPendingLiveChanges.set(table,payload);
+ if(liveRefreshTimer) clearTimeout(liveRefreshTimer);
+ liveRefreshTimer=setTimeout(()=>{
+  liveRefreshTimer=null;
+  const changes=window.ukpgPendingLiveChanges;
+  window.ukpgPendingLiveChanges=new Map();
+  refreshLiveSections(changes);
+ },180);
+}
+
+function getVisibleDashboardTab(){
+ const tabs=["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"];
+ return tabs.find(name=>{
+  const section=document.getElementById("tab-"+name);
+  return section && section.style.display!=="none";
+ })||"overview";
+}
+
+function runLiveRefresh(task){
+ try{
+  const result=task();
+  if(result && typeof result.catch==="function") result.catch(error=>console.warn("Live refresh failed:",error));
+ }catch(error){console.warn("Live refresh failed:",error);}
+}
+
+function refreshLiveSections(changes){
+ if(!activeUser?.id || !changes?.size) return;
+ const tab=getVisibleDashboardTab();
+ const ownId=activeUser.id;
+ const relevantUserIds=new Set();
+ for(const payload of changes.values()){
+  const row=payload?.new||payload?.old||{};
+  if(row.user_id) relevantUserIds.add(row.user_id);
+  if(row.id && payload?.table==="profiles") relevantUserIds.add(row.id);
+ }
+ const touchesOwn=(table)=>{
+  const payload=changes.get(table);
+  if(!payload) return false;
+  const row=payload.new||payload.old||{};
+  return row.user_id===ownId || (table==="profiles" && row.id===ownId);
+ };
+ const adminCustomerTouched=adminCurrentCustomerId && [...changes.entries()].some(([table,payload])=>{
+  const row=payload?.new||payload?.old||{};
+  return ["profiles","promotional_credits","promotional_credit_adjustments","transaction_history_demo","login_history","account_suspension_notices"].includes(table) &&
+   (row.id===adminCurrentCustomerId || row.user_id===adminCurrentCustomerId);
+ });
+
+ if(changes.has("admin_access")) runLiveRefresh(()=>checkAdminAccess());
+ if(changes.has("profiles")){
+  if(tab==="profile" && touchesOwn("profiles")) runLiveRefresh(()=>loadProfile());
+  if(tab==="admin") runLiveRefresh(()=>loadAdminDashboard());
+ }
+ if(["promotional_credits","promotional_credit_adjustments","transaction_history_demo"].some(t=>changes.has(t))){
+  if(touchesOwn("promotional_credits") || touchesOwn("promotional_credit_adjustments") || touchesOwn("transaction_history_demo")){
+   if(["overview","balance-details","activity"].includes(tab)) runLiveRefresh(()=>loadPromotionalCredit());
+  }
+ }
+ if(changes.has("site_announcements")){
+  if(tab==="overview") runLiveRefresh(()=>loadAnnouncements());
+  if(tab==="notifications") runLiveRefresh(()=>loadNotifications());
+  if(tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminAnnouncements());
+  if(tab==="admin") runLiveRefresh(()=>loadAdminDashboard());
+ }
+ if(changes.has("support_cases")){
+  if(tab==="support" && touchesOwn("support_cases")) runLiveRefresh(()=>loadMySupportCases());
+  if(tab==="notifications" && touchesOwn("support_cases")) runLiveRefresh(()=>loadNotifications());
+  if((tab==="support-admin" || tab==="admin") && isSupportAdmin) runLiveRefresh(()=>loadAdminCases());
+  if(tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminDashboard());
+ }
+ if(changes.has("account_suspension_notices")){
+  if(touchesOwn("account_suspension_notices")){
+   runLiveRefresh(()=>checkTimedAccountNotice(activeUser));
+   if(tab==="notifications") runLiveRefresh(()=>loadNotifications());
+  }
+ }
+ if(changes.has("account_deletion_requests") && tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminAudit());
+ if(changes.has("admin_audit_logs") && tab==="admin" && isSupportAdmin) runLiveRefresh(()=>loadAdminAudit());
+ if(changes.has("login_history")){
+  if(tab==="login" && touchesOwn("login_history")) runLiveRefresh(()=>loadLoginHistory());
+ }
+ if(adminCustomerTouched && tab==="admin" && isSupportAdmin){
+  runLiveRefresh(()=>searchAdminCustomer());
+ }
+}
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible" && activeUser?.id){
+  const tab=getVisibleDashboardTab();
+  const refresh=new Map();
+  ["profiles","promotional_credits","promotional_credit_adjustments","transaction_history_demo","site_announcements","support_cases","account_suspension_notices","account_deletion_requests","admin_access","admin_audit_logs","login_history"].forEach(table=>refresh.set(table,{table,new:{user_id:activeUser.id,id:activeUser.id}}));
+  refreshLiveSections(refresh);
+ }
+});
+
 async function submitSupportCase(){
  if(!activeUser) return message("Please sign in again.","error");
  const subject=document.getElementById("supportSubject").value.trim();
@@ -2613,6 +2747,8 @@ async function updateSupportCase(id,status,note,priority){
 }
 
 async function logout(){
+ stopLiveUpdates();
+ activeUser = null;
  await client.auth.signOut();
  document.getElementById("dashboard").style.display = "none";
  document.getElementById("auth").style.display = "block";
