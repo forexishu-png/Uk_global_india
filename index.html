@@ -858,11 +858,13 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
 .wallet-bank-item{margin-top:12px;padding:15px;border:1px solid #4d412d;border-radius:14px;background:#171612}
 .wallet-bank-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .wallet-bank-item-head strong{color:#f0dfb8;font-size:13px}
-.wallet-selling-mini{min-width:64px!important;width:64px!important;padding:5px 6px!important;gap:5px!important;flex:0 0 64px!important;font-size:9px!important}
-.wallet-selling-mini .selling-switch-track{width:28px;height:16px;flex-basis:28px}
-.wallet-selling-mini .selling-switch-knob{width:12px;height:12px;top:2px;left:14px}
+.wallet-selling-mini{min-width:64px!important;width:64px!important;padding:5px 6px!important;gap:5px!important;flex:0 0 64px!important;font-size:9px!important;transition:background .24s ease,border-color .24s ease,color .24s ease,filter .2s ease,transform .2s ease}
+.wallet-selling-mini .selling-switch-track{width:28px;height:16px;flex-basis:28px;transition:background-color .24s ease,box-shadow .24s ease}
+.wallet-selling-mini .selling-switch-knob{width:12px;height:12px;top:2px;left:14px;transition:left .24s cubic-bezier(.2,.8,.2,1),transform .2s ease}
 .wallet-selling-mini.is-off .selling-switch-knob{left:2px}
-.wallet-selling-mini .selling-switch-text{font-size:9px}
+.wallet-selling-mini .selling-switch-text{font-size:9px;transition:color .24s ease,opacity .18s ease}
+.wallet-selling-mini:disabled{opacity:.8;cursor:wait}
+.wallet-selling-mini.is-updating .selling-switch-knob{transform:scale(.88)}
 .wallet-bank-item-head{min-width:0}
 .wallet-bank-item-head>strong{min-width:0;overflow-wrap:anywhere}
 .wallet-primary-tag{padding:4px 8px;border-radius:20px;background:#2b442f;color:#a8e4b5;font-size:9px;font-weight:900}
@@ -2114,7 +2116,7 @@ async function loadWalletBankAccounts(){
   const meta=document.createElement("div");meta.className="wallet-bank-meta";
   meta.textContent=(account.account_holder||"") + " · Account ending " + account.account_last4 + " · IFSC " + account.ifsc;
   const sellingEnabled=sellingByAccount.get(account.id)!==false;
-  const selling=document.createElement("button");selling.type="button";selling.className="selling-switch wallet-selling-mini "+(sellingEnabled?"is-on":"is-off");selling.setAttribute("role","switch");selling.setAttribute("aria-checked",String(sellingEnabled));selling.setAttribute("aria-label",sellingEnabled?"Turn selling off for this bank":"Turn selling on for this bank");selling.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(sellingEnabled?"ON":"OFF")+'</span>';selling.addEventListener("click",()=>toggleWalletBankSelling(account.id,sellingEnabled));head.appendChild(selling);
+  const selling=document.createElement("button");selling.type="button";selling.className="selling-switch wallet-selling-mini "+(sellingEnabled?"is-on":"is-off");selling.dataset.enabled=String(sellingEnabled);selling.setAttribute("role","switch");selling.setAttribute("aria-checked",String(sellingEnabled));selling.setAttribute("aria-label",sellingEnabled?"Turn selling off for this bank":"Turn selling on for this bank");selling.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(sellingEnabled?"ON":"OFF")+'</span>';selling.addEventListener("click",()=>toggleWalletBankSelling(account.id,selling));head.appendChild(selling);
   const actions=document.createElement("div");actions.className="wallet-bank-actions";
   const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editWalletBank(account));actions.appendChild(edit);
   card.append(head,meta,actions);list.appendChild(card);
@@ -2159,11 +2161,24 @@ async function toggleWalletBank(id,current){
  if(error||!data?.success)return message(data?.message||"Could not update bank status.","error");
  message(!current?"Bank account enabled.":"Bank account disabled.","success");await loadWalletBankAccounts();
 }
-async function toggleWalletBankSelling(id,current){
- const {data,error}=await client.rpc("set_my_bank_selling_enabled",{p_account_id:id,p_enabled:!current});
+async function toggleWalletBankSelling(id,button){
+ if(!button||button.disabled)return;
+ const current=button.dataset.enabled==="true";
+ const next=!current;
+ button.disabled=true;
+ button.classList.add("is-updating");
+ const {data,error}=await client.rpc("set_my_bank_selling_enabled",{p_account_id:id,p_enabled:next});
+ button.disabled=false;
+ button.classList.remove("is-updating");
  if(error||!data?.success)return message(data?.message||"Could not update this bank's selling preference.","error");
- message(!current?"Selling enabled for this bank.":"Selling disabled for this bank.","success");
- await loadWalletBankAccounts();
+ button.dataset.enabled=String(next);
+ button.classList.toggle("is-on",next);
+ button.classList.toggle("is-off",!next);
+ button.setAttribute("aria-checked",String(next));
+ button.setAttribute("aria-label",next?"Turn selling off for this bank":"Turn selling on for this bank");
+ const text=button.querySelector(".selling-switch-text");
+ if(text)text.textContent=next?"ON":"OFF";
+ message(next?"Selling enabled for this bank.":"Selling disabled for this bank.","success");
 }
 async function editWalletBank(account){
  const holder=prompt("Account holder name:",account.account_holder||"");if(holder===null)return;
