@@ -2735,33 +2735,36 @@ function openUpiSupportTelegram(){
 async function loadWalletUpiAccount(){
  const host=document.getElementById("walletUpiAccount");if(!host||!activeUser)return;
  host.textContent="Loading your UPI details...";
- const {data,error}=await client.rpc("list_my_upi_account");
+ const {data,error}=await client.rpc("list_my_upi_accounts");
  if(error){host.textContent="UPI details could not be loaded. Please refresh and try again.";return;}
- const account=Array.isArray(data)?data[0]:null;host.replaceChildren();
- if(!account){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
- const card=addTicketText(host,"article","wallet-upi-card","");
- const head=addTicketText(card,"div","wallet-upi-card-head","");
- const app=addTicketText(head,"div","wallet-upi-app","");
- const logo=addTicketText(app,"span","wallet-upi-brand "+upiBrandClass(account.app_name),"");
- logo.setAttribute("aria-hidden","true");
- const logoImage=document.createElement("img");logoImage.src=upiBrandLogoUrl(account.app_name);logoImage.alt="";logoImage.loading="lazy";logoImage.decoding="async";
- logoImage.addEventListener("error",()=>{logo.classList.add("logo-fallback");logo.textContent=upiBrandLetter(account.app_name);},{once:true});
- logo.appendChild(logoImage);
- const appText=addTicketText(app,"div","","");addTicketText(appText,"strong","",account.app_name||"UPI App");addTicketText(appText,"small","","LINKED APP");
- const holder=addTicketText(card,"div","wallet-upi-holder",account.account_holder||"Account holder");
- addTicketText(card,"div","wallet-upi-id-label","UPI ID");
- const idRow=addTicketText(card,"div","wallet-upi-id-row","");
- addTicketText(idRow,"span","wallet-upi-id",account.upi_id);
- const copy=addTicketText(idRow,"button","wallet-upi-copy","⧉");copy.type="button";copy.title="Copy UPI ID";copy.setAttribute("aria-label","Copy UPI ID");copy.addEventListener("click",()=>copyWalletUpiId(account.upi_id,copy));
- const foot=addTicketText(card,"div","wallet-upi-card-foot","");
- addTicketText(foot,"span","wallet-upi-selling-label","SELLING");
- const actions=addTicketText(foot,"div","wallet-upi-user-actions","");
- const enabled=account.selling_enabled!==false;
- const toggle=addTicketText(actions,"button","selling-switch wallet-selling-mini wallet-upi-toggle "+(enabled?"is-on":"is-off"),"");
- toggle.type="button";toggle.dataset.enabled=String(enabled);toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(enabled));toggle.setAttribute("aria-label",enabled?"Turn UPI selling off":"Turn UPI selling on");
- toggle.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(enabled?"ON":"OFF")+'</span>';
- toggle.addEventListener("click",()=>toggleWalletUpiSelling(toggle));
- const remove=addTicketText(actions,"button","wallet-upi-delete","Delete");remove.type="button";remove.addEventListener("click",openWalletUpiDelete);
+ const accounts=Array.isArray(data)?data:[];host.replaceChildren();
+ if(!accounts.length){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
+ accounts.forEach(account=>{
+  const card=addTicketText(host,"article","wallet-upi-card","");
+  const head=addTicketText(card,"div","wallet-upi-card-head","");
+  const app=addTicketText(head,"div","wallet-upi-app","");
+  const logo=addTicketText(app,"span","wallet-upi-brand "+upiBrandClass(account.app_name),"");logo.setAttribute("aria-hidden","true");
+  const logoImage=document.createElement("img");logoImage.src=upiBrandLogoUrl(account.app_name);logoImage.alt="";logoImage.loading="lazy";logoImage.decoding="async";
+  logoImage.addEventListener("error",()=>{logo.classList.add("logo-fallback");logo.textContent=upiBrandLetter(account.app_name);},{once:true});logo.appendChild(logoImage);
+  const appText=addTicketText(app,"div","","");addTicketText(appText,"strong","",account.app_name||"UPI App");addTicketText(appText,"small","","LINKED APP");
+  addTicketText(card,"div","wallet-upi-holder",account.account_holder||"Account holder");
+  addTicketText(card,"div","wallet-upi-id-label","UPI ID");
+  const idRow=addTicketText(card,"div","wallet-upi-id-row","");addTicketText(idRow,"span","wallet-upi-id",account.upi_id);
+  const copy=addTicketText(idRow,"button","wallet-upi-copy","⧉");copy.type="button";copy.title="Copy UPI ID";copy.setAttribute("aria-label","Copy UPI ID");copy.addEventListener("click",()=>copyWalletUpiId(account.upi_id,copy));
+  const foot=addTicketText(card,"div","wallet-upi-card-foot","");addTicketText(foot,"span","wallet-upi-selling-label","SELLING");
+  const actions=addTicketText(foot,"div","wallet-upi-user-actions","");const enabled=account.selling_enabled===true;
+  const toggle=addTicketText(actions,"button","selling-switch wallet-selling-mini wallet-upi-toggle "+(enabled?"is-on":"is-off"),"");
+  toggle.type="button";toggle.dataset.enabled=String(enabled);toggle.dataset.accountId=account.id;toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(enabled));toggle.setAttribute("aria-label",enabled?"Turn UPI selling off":"Turn UPI selling on");
+  toggle.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(enabled?"ON":"OFF")+'</span>';
+  toggle.addEventListener("click",()=>toggleWalletUpiSelling(toggle));
+  const remove=addTicketText(actions,"button","wallet-upi-delete","Delete");remove.type="button";
+  remove.addEventListener("click",async()=>{
+   if(!confirm("Delete this UPI account? Other saved UPI accounts will remain unchanged."))return;
+   remove.disabled=true;const {data:result,error:deleteError}=await client.rpc("delete_my_upi_account_by_id",{p_account_id:account.id});
+   if(deleteError||!result?.success){remove.disabled=false;return message(result?.message||deleteError?.message||"Could not delete this UPI account.","error");}
+   message("UPI account deleted.","success");await loadWalletUpiAccount();
+  });
+ });
 }
 async function copyWalletUpiId(value,button){
  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else{const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();if(!document.execCommand("copy"))throw new Error("Copy failed");field.remove();}
@@ -2797,38 +2800,47 @@ async function openAdminUpiBinding(){
   await renderAdminCustomerUpi(card,profile);
 }
 async function renderAdminCustomerUpi(card,profile){
- const section=addTicketText(card,"section","admin-upi-panel","");
- addTicketText(section,"h4","","UPI Binding · Admin only");
+ const section=addTicketText(card,"section","admin-upi-panel","");addTicketText(section,"h4","","UPI Bindings · Admin only");
  const {data,error}=await client.rpc("admin_list_customer_upi",{p_target_uid:profile.uid});
  if(error){addTicketText(section,"p","status-note","UPI load failed · "+(error.code||"NO_CODE")+" · "+(error.message||"Unknown database error"));console.error("admin_list_customer_upi failed",{code:error.code,message:error.message,details:error.details,hint:error.hint});return;}
- const current=Array.isArray(data)?data[0]:null;
+ const accounts=Array.isArray(data)?data:[];const saved=addTicketText(section,"div","admin-upi-saved-list","");
+ addTicketText(saved,"p","status-note","Saved UPI accounts · "+accounts.length+"/5");
+ if(!accounts.length)addTicketText(saved,"p","status-note","No UPI is linked to this customer yet.");
+ accounts.forEach(account=>{
+  const item=addTicketText(saved,"div","admin-customer-card","");
+  addTicketText(item,"strong","",account.app_name+" · "+account.account_holder);
+  addTicketText(item,"p","status-note",account.upi_id+" · Selling "+(account.selling_enabled?"ON":"OFF"));
+  adminButton(item,"Delete this UPI",async()=>{
+   if(!confirm("Delete only "+account.upi_id+"? Other saved UPI accounts will remain unchanged."))return;
+   const {data:result,error:deleteError}=await client.rpc("admin_delete_customer_upi_by_id",{p_target_uid:profile.uid,p_account_id:account.id});
+   if(deleteError||!result?.success)return message(result?.message||deleteError?.message||"UPI could not be deleted.","error");
+   message("Selected UPI account deleted.","success");await searchAdminCustomer();
+  });
+ });
+ if(accounts.length>=5){addTicketText(section,"p","status-note","Maximum 5 UPI accounts saved. Delete one before adding another.");return;}
  const fields=addTicketText(section,"div","admin-upi-fields","");
- const makeField=(label,id,type,value,placeholder)=>{const wrap=addTicketText(fields,"div","","");const l=addTicketText(wrap,"label","",label);l.htmlFor=id;const input=document.createElement("input");input.id=id;input.type=type;input.value=value||"";input.placeholder=placeholder||"";input.maxLength=type==="text"?100:20;wrap.appendChild(input);return input;};
- const holder=makeField("Name","adminUpiHolder","text",current?.account_holder,"Account holder full name");
- const upi=makeField("UPI ID","adminUpiId","text",current?.upi_id,"name@bank");
+ const makeField=(label,id,placeholder)=>{
+  const wrap=addTicketText(fields,"div","","");const l=addTicketText(wrap,"label","",label);l.htmlFor=id;
+  const input=document.createElement("input");input.id=id;input.type="text";input.placeholder=placeholder||"";input.maxLength=100;wrap.appendChild(input);return input;
+ };
+ const holder=makeField("Account holder name","adminUpiHolder","Account holder full name");
+ const upi=makeField("UPI ID","adminUpiId","name@bank");
  const appWrap=addTicketText(fields,"div","","");addTicketText(appWrap,"label","","UPI App Name");
  const app=document.createElement("div");app.id="adminUpiApp";app.className="admin-upi-apps";
  const appNames=["Paytm","PhonePe","MobiKwik","Navi","Paytm Business","PhonePe Business"];
- let selectedApp=current?.app_name||"Paytm";
- const appButtons=[];
+ let selectedApp="Paytm";const appButtons=[];
  appNames.forEach(name=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.className=name===selectedApp?"active":"";b.addEventListener("click",()=>{selectedApp=name;appButtons.forEach(x=>x.classList.toggle("active",x===b));});appButtons.push(b);app.appendChild(b);});
  appWrap.appendChild(app);
+ const prefWrap=addTicketText(fields,"div","","");addTicketText(prefWrap,"label","","Selling preference");
+ const selling=document.createElement("select");selling.id="adminUpiSelling";selling.innerHTML='<option value="false" selected>OFF by default</option><option value="true">ON</option>';prefWrap.appendChild(selling);
  const actions=addTicketText(section,"div","admin-upi-actions","");
- adminButton(actions,current?"Save UPI changes":"Add UPI for customer",async()=>{
+ adminButton(actions,"Add another UPI account",async()=>{
   if(!holder.value.trim()||!upi.value.trim())return message("Enter the account holder name and UPI ID.","error");
-  if(!confirm("Confirm the user has authorized this UPI binding and the UPI ID has been checked with them."))return;
-  const {data:result,error:saveError}=await client.rpc("admin_save_customer_upi",{p_target_uid:profile.uid,p_account_holder:holder.value.trim(),p_upi_id:upi.value.trim(),p_app_name:selectedApp,p_selling_enabled:current?.selling_enabled??false});
+  if(!confirm("Confirm the account holder has explicitly authorized this UPI binding and the UPI ID has been verified with them. Never bind someone else's UPI without permission."))return;
+  const {data:result,error:saveError}=await client.rpc("admin_save_customer_upi",{p_target_uid:profile.uid,p_account_holder:holder.value.trim(),p_upi_id:upi.value.trim(),p_app_name:selectedApp,p_selling_enabled:selling.value==="true"});
   if(saveError||!result?.success)return message(result?.message||saveError?.message||"UPI could not be saved.","error");
-  message("Success · UPI binding saved. Selling "+(selling.value==="true"?"ON":"OFF")+".","success");await searchAdminCustomer();
+  message("New UPI account added. Existing accounts were kept.","success");await searchAdminCustomer();
  });
- if(current)adminButton(actions,"Delete UPI",async()=>{
-  if(!confirm("Delete this customer's UPI binding?"))return;
-  const {data:result,error:deleteError}=await client.rpc("admin_delete_customer_upi",{p_target_uid:profile.uid});
-  if(deleteError||!result?.success)return message(result?.message||deleteError?.message||"UPI could not be deleted.","error");
-  message("Customer UPI deleted.","success");await searchAdminCustomer();
- });
- if(current)addTicketText(section,"p","status-note","Linked UPI: "+current.upi_id+" · "+current.app_name+" · Selling "+(current.selling_enabled?"ON":"OFF"));
- else addTicketText(section,"p","status-note","No UPI is linked to this customer yet.");
 }
 async function loadWalletBankAccounts(){
  const list=document.getElementById("walletBankList"),status=document.getElementById("walletBankStatus");
