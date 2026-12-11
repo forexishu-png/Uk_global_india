@@ -1044,7 +1044,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <span class="wallet-status" id="walletBankStatus">LOADING</span>
       </div>
       <div id="walletBankList"><div class="wallet-empty">Loading your saved bank accounts...</div></div>
-      <button type="button" class="wallet-add-btn" onclick="openBankSetupModal()">＋ Add Bank Account</button>
+      <button type="button" class="wallet-add-btn" id="walletAddBankBtn" onclick="openBankSetupModal()">＋ Add Bank Account</button>
       <p class="wallet-security-note">Bank details are encrypted before storage. Only your signed-in account can manage them. Saving bank details does not activate or guarantee payouts.</p>
       <div class="wallet-modal-backdrop" id="walletBankModal" role="dialog" aria-modal="true" aria-labelledby="walletBankModalTitle">
        <div class="wallet-modal">
@@ -2063,6 +2063,8 @@ document.addEventListener("click",event=>{
  if(wrap && !wrap.contains(event.target)) closeAccountMenu();
 });
 function openBankSetupModal(){
+ const addBtn=document.getElementById("walletAddBankBtn");
+ if(addBtn?.disabled)return;
  const modal=document.getElementById("walletBankModal");
  if(modal) modal.classList.add("open");
 }
@@ -2080,7 +2082,14 @@ async function loadWalletBankAccounts(){
  if(error){list.textContent="Bank accounts could not be loaded. Please refresh and try again.";status.textContent="UNAVAILABLE";return;}
  list.replaceChildren();
  const accounts=Array.isArray(data)?data:[];
- status.textContent=accounts.length?"LINKED":"NOT LINKED";
+ status.textContent=accounts.length?`LINKED · ${accounts.length}/5`:"NOT LINKED";
+ const addBtn=document.getElementById("walletAddBankBtn");
+ if(addBtn){
+  const atLimit=accounts.length>=5;
+  addBtn.disabled=atLimit;
+  addBtn.textContent=atLimit?"✓ Maximum 5 Bank Accounts Added":(accounts.length?"＋ Add Another Bank Account":"＋ Add Bank Account");
+  addBtn.setAttribute("aria-label",atLimit?"Maximum of five bank accounts reached":"Add another bank account");
+ }
  if(!accounts.length){
   const empty=document.createElement("div");empty.className="wallet-empty";
   const icon=document.createElement("div");icon.className="wallet-empty-icon";icon.textContent="🏦";empty.append(icon,document.createTextNode("No payout account has been added yet."));list.appendChild(empty);return;
