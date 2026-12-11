@@ -2941,6 +2941,7 @@ async function submitUpiBindingRequest(){
  try{
   const {data,error}=await client.from("upi_binding_requests").insert({user_id:activeUser.id,app_name:selectedWalletUpiApp,phone_number:phone,account_holder:accountHolder,upi_id:upiId}).select("id,status,app_name,phone_number,account_holder,upi_id,retry_after").single();
   if(error)throw error;
+  if(upiRetryCountdownInterval){clearInterval(upiRetryCountdownInterval);upiRetryCountdownInterval=null;}
   upiBindingActiveRequestId=data.id;upiBindingCompletionHandled=false;
   const {error:msgError}=await client.from("upi_binding_messages").insert({request_id:data.id,sender_id:activeUser.id,sender_role:"customer",message:"I have submitted my UPI binding assistance request. Please guide me through the next steps."});
   if(msgError)throw msgError;
@@ -4065,7 +4066,7 @@ function adminField(parent,label,value){
  const box=addTicketText(parent,"div","admin-customer-field","");
  addTicketText(box,"small","",label);addTicketText(box,"strong","",value==null||value===""?"—":String(value));
 }
-function adminButton(parent,label,fn){const b=addTicketText(parent,"button","",label);b.type="button";b.addEventListener("click",fn);}
+function adminButton(parent,label,fn){const b=addTicketText(parent,"button","",label);b.type="button";b.addEventListener("click",fn);return b;}
 async function loadAdminDashboard(){
  if(!isSupportAdmin)return;
  const [customers,ticketResult,announcementResult]=await Promise.all([
