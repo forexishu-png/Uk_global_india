@@ -4,6 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="UK Payments Global account portal">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>UK Payments Global</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1155,6 +1162,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
     <div class="profile-app-grid">
      <button type="button" class="profile-app" onclick="message(&quot;You don&#39;t have any new messages.&quot;,&quot;info&quot;,3000)"><span class="profile-app-icon">✉</span><span>Message</span></button>
+     <button type="button" class="profile-app" id="installAppButton" onclick="installPwaApp()"><span class="profile-app-icon">⬇</span><span>Install App</span></button>
      <button type="button" class="profile-app" onclick="openTab('pin',null)"><span class="profile-app-icon">⌑</span><span>PIN</span></button>
      <button type="button" class="profile-app" onclick="openTab('task',null)"><span class="profile-app-icon">🏆</span><span>Reward</span></button>
      <button type="button" class="profile-app" onclick="openTab('tutorial',null)"><span class="profile-app-icon">▶</span><span>Tutorial</span></button>
@@ -2880,6 +2888,52 @@ client.auth.getSession().then(({data})=>{
  if(data.session) showDashboard(data.session.user);
 });
 
+
+// Progressive Web App installation and update handling
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+ event.preventDefault();
+ deferredInstallPrompt = event;
+ const button = document.getElementById("installAppButton");
+ if(button) button.querySelector("span:last-child").textContent = "Install Android App";
+});
+window.addEventListener("appinstalled", () => {
+ deferredInstallPrompt = null;
+ const button = document.getElementById("installAppButton");
+ if(button) button.querySelector("span:last-child").textContent = "App Installed";
+ if(typeof message === "function") message("App installed successfully.","success");
+});
+async function installPwaApp(){
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice = await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  if(choice?.outcome === "accepted" && typeof message === "function") message("App installation started.","success");
+  return;
+ }
+ const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+ if(standalone){
+  if(typeof message === "function") message("The app is already installed.","info");
+  return;
+ }
+ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+ const instructions = isIOS
+  ? "To install: tap Share, then choose Add to Home Screen."
+  : "To install on Android: open this site in Chrome, tap the ⋮ menu, then choose Install app or Add to Home screen.";
+ if(typeof message === "function") message(instructions,"info",6500);
+ else alert(instructions);
+}
+if("serviceWorker" in navigator && location.protocol === "https:"){
+ window.addEventListener("load", async () => {
+  try{
+   const registration = await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+   registration.update().catch(()=>{});
+   document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState === "visible") registration.update().catch(()=>{});
+   });
+  }catch(error){ console.warn("App offline/update support unavailable:",error); }
+ });
+}
 </script>
 </body>
 </html>
