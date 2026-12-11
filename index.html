@@ -3016,12 +3016,38 @@ async function sendUpiBindingMessage(isAdmin){
  input.value="";
  if(isAdmin)await loadOwnerUpiBindingConversation(requestId);else await loadCustomerUpiBindingChat();
 }
+async function copyOwnerUpiValue(value,button,label){
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(String(value||""));
+  else{const field=document.createElement("textarea");field.value=String(value||"");field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();if(!document.execCommand("copy"))throw new Error("Copy failed");field.remove();}
+  const old=button.textContent;button.textContent="Copied";setTimeout(()=>{if(button.isConnected)button.textContent=old;},1200);
+ }catch(e){message("Could not copy "+label+".","error");}
+}
+async function approveUpiBindingRequest(requestId,button){
+ if(!isUpiSupportOwner||!requestId)return;
+ button.disabled=true;button.textContent="Adding...";
+ const {data,error}=await client.rpc("owner_approve_upi_binding_request",{p_request_id:requestId});
+ if(error||!data?.success){button.disabled=false;button.textContent="Approve & add UPI";return message(error?.message||"Could not add this UPI account.","error");}
+ message("UPI account added to the customer's wallet.","success");
+ await loadOwnerUpiBindingRequests();
+ if(ownerUpiBindingActiveRequestId===requestId)await loadOwnerUpiBindingConversation(requestId);
+}
+async function requestUpiRetry(requestId,button){
+ if(!isUpiSupportOwner||!requestId)return;
+ button.disabled=true;button.textContent="Please wait...";
+ const {data,error}=await client.rpc("owner_request_upi_retry",{p_request_id:requestId});
+ if(error||!data?.success){button.disabled=false;button.textContent="Try again (60s)";return message(error?.message||"Could not update this request.","error");}
+ message("Customer retry timer started (60 seconds).","success");
+ await loadOwnerUpiBindingRequests();
+ if(ownerUpiBindingActiveRequestId===requestId)await loadOwnerUpiBindingConversation(requestId);
+}
 async function loadOwnerUpiBindingRequests(){
  const panel=document.getElementById("ownerUpiBindingPanel"),host=document.getElementById("ownerUpiBindingRequests");
  if(!isUpiSupportOwner||!panel||!host)return;
  host.textContent="Loading requests...";
- const {data,error}=await client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,status,created_at").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,account_holder,upi_id,status,retry_after,created_at").order("created_at",{ascending:false}).limit(100);
  if(error){host.textContent="Could not load requests: "+error.message;return;}
+ if(ownerUpiCountdownInterval){clearInterval(ownerUpiCountdownInterval);ownerUpiCountdownInterval=null;}
  host.replaceChildren();
  if(!data?.length){addTicketText(host,"p","status-note","No UPI binding requests yet.");return;}
  const ids=[...new Set(data.map(x=>x.user_id))];
@@ -3031,12 +3057,38 @@ async function loadOwnerUpiBindingRequests(){
   const p=profileMap.get(r.user_id)||{};
   const card=addTicketText(host,"article","admin-ticket","");
   const head=addTicketText(card,"div","admin-ticket-head","");
-  addTicketText(head,"strong","admin-ticket-title","UID "+(p.uid||"—")+" · "+r.app_name);
+  const app=addTicketText(head,"div","upi-selected-app","");
+  const mark=addTicketText(app,"span","upi-selected-app-logo","");
+  const logo=document.createElement("img");logo.src=upiBrandLogoUrl(r.app_name);logo.alt=r.app_name+" logo";logo.referrerPolicy="no-referrer";
+  logo.addEventListener("error",()=>{mark.classList.add("logo-fallback");mark.textContent=upiBrandLetter(r.app_name);},{once:true});mark.appendChild(logo);
+  addTicketText(app,"strong","",r.app_name);
   addTicketText(head,"span","admin-status status-"+r.status,r.status.replace(/_/g," "));
-  addTicketText(card,"div","admin-ticket-meta","Mobile: "+r.phone_number+" · "+new Date(r.created_at).toLocaleString());
-  if(p.username)addTicketText(card,"div","admin-ticket-meta","Username: "+p.username);
+  addTicketText(card,"div","admin-ticket-meta","Account holder: "+(r.account_holder||"Not supplied"));
+  const upiRow=addTicketText(card,"div","admin-ticket-meta","UPI ID: "+(r.upi_id||"Not supplied"));
+  if(r.upi_id){let cp;cp=adminButton(upiRow,"Copy UPI ID",()=>copyOwnerUpiValue(r.upi_id,cp,"UPI ID"));}
+  const phoneRow=addTicketText(card,"div","admin-ticket-meta","Mobile: "+r.phone_number);
+  let phoneCopy;phoneCopy=adminButton(phoneRow,"Copy number",()=>copyOwnerUpiValue(r.phone_number,phoneCopy,"mobile number"));
+  const uidRow=addTicketText(card,"div","admin-ticket-meta","UID: "+(p.uid||"—"));
+  if(p.uid){let uidCopy;uidCopy=adminButton(uidRow,"Copy UID",()=>copyOwnerUpiValue(p.uid,uidCopy,"UID"));}
+  addTicketText(card,"div","admin-ticket-meta",new Date(r.created_at).toLocaleString());
+  if(r.status==="pending"||r.status==="in_progress"){
+   adminButton(card,"Approve & add UPI",function(){approveUpiBindingRequest(r.id,this);});
+   adminButton(card,"Try again (60s)",function(){requestUpiRetry(r.id,this);});
+  }else if(r.status==="rejected"&&r.retry_after){
+   const timer=addTicketText(card,"div","admin-ticket-meta upi-admin-retry-timer","");
+   timer.dataset.retryAfter=r.retry_after;
+  }else if(r.status==="resolved"){
+   addTicketText(card,"div","admin-ticket-meta","UPI account added to customer wallet.");
+  }
   adminButton(card,"Open private chat",()=>loadOwnerUpiBindingConversation(r.id));
  });
+ const updateTimers=()=>{
+  host.querySelectorAll("[data-retry-after]").forEach(el=>{
+   const left=Math.max(0,Math.ceil((new Date(el.dataset.retryAfter).getTime()-Date.now())/1000));
+   el.textContent=left>0?"Customer retry available in "+left+" seconds":"Customer can submit a new request now.";
+  });
+ };
+ updateTimers();ownerUpiCountdownInterval=setInterval(updateTimers,1000);
 }
 async function loadOwnerUpiBindingConversation(requestId){
  if(!isUpiSupportOwner)return message("Owner access required.","error");
