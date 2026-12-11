@@ -1218,6 +1218,14 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
  #ownerUpiBindingPanel{right:10px;bottom:170px;width:calc(100vw - 20px);max-height:66vh;padding:12px}
  .owner-upi-panel-head{top:-12px;margin:-12px -12px 10px;padding:11px 12px}
 }
+.upi-binding-decision-status{margin:12px 0;padding:14px;border:1px solid #d7b86a55;border-radius:14px;background:#171a20;color:#e9e9e9;text-align:center}
+.upi-binding-decision-status.is-pending{border-color:#d7b86a88;color:#f0dba7}
+.upi-binding-decision-status.is-retry{border-color:#d88b5b88;color:#f0c4a5}
+.upi-binding-decision-status.is-success{border-color:#42b88388;background:#10251e;color:#c8f5df;animation:upiSuccessPop .45s ease-out}
+.upi-binding-success-mark{width:44px;height:44px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:#1f9b68;color:white;font-size:26px;font-weight:900;animation:upiSuccessPop .5s ease-out}
+.upi-binding-decision-status p{margin:7px 0;font-size:13px;line-height:1.5}
+.upi-binding-retry-countdown{margin:9px 0;font-weight:800;font-variant-numeric:tabular-nums}
+@keyframes upiSuccessPop{0%{transform:scale(.72);opacity:.25}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -3097,7 +3105,7 @@ async function loadOwnerUpiBindingConversation(requestId){
  const host=document.getElementById("ownerUpiBindingConversation");if(!host)return;
  host.textContent="Loading conversation...";
  const [{data:request,error:rError},{data:messages,error:mError}]=await Promise.all([
-  client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,status,created_at").eq("id",requestId).single(),
+  client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,account_holder,upi_id,status,retry_after,created_at").eq("id",requestId).single(),
   client.from("upi_binding_messages").select("id,sender_role,message,created_at").eq("request_id",requestId).order("created_at",{ascending:true})
  ]);
  if(rError||mError){host.textContent="Conversation could not be loaded.";return;}
@@ -3105,6 +3113,7 @@ async function loadOwnerUpiBindingConversation(requestId){
  host.replaceChildren();
  const title=addTicketText(host,"h3","","Private chat · UID "+(profile?.uid||"—"));
  addTicketText(host,"p","admin-ticket-meta",request.app_name+" · "+request.phone_number+" · "+new Date(request.created_at).toLocaleString());
+ addTicketText(host,"p","admin-ticket-meta","Account holder: "+(request.account_holder||"Not supplied")+" · UPI ID: "+(request.upi_id||"Not supplied"));
  const status=document.createElement("select");["pending","in_progress","resolved","rejected"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.replace(/_/g," ");status.appendChild(o);});status.value=request.status;host.appendChild(status);
  const save=addTicketText(host,"button","secondary","Update request status");save.type="button";save.addEventListener("click",async()=>{
   const {error}=await client.from("upi_binding_requests").update({status:status.value,updated_at:new Date().toISOString()}).eq("id",requestId);
@@ -3799,6 +3808,7 @@ function startOwnerUpiRealtime(){
  if(!isUpiSupportOwner||ownerUpiNotificationChannel)return;
  ownerUpiNotificationChannel=client.channel("ukpg-owner-upi-inbox-"+activeUser.id)
   .on("postgres_changes",{event:"INSERT",schema:"public",table:"upi_binding_requests"},payload=>notifyOwnerUpiActivity("upi_binding_requests",payload))
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"upi_binding_requests"},()=>runLiveRefresh(()=>loadOwnerUpiBindingRequests()))
   .on("postgres_changes",{event:"INSERT",schema:"public",table:"upi_binding_messages"},payload=>notifyOwnerUpiActivity("upi_binding_messages",payload))
   .subscribe((status)=>{
    const state=document.getElementById("ownerUpiNotificationState");
