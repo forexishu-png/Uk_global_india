@@ -1914,7 +1914,7 @@ async function refreshNewUserBonusButton(){
 }
 function showBankBonusNotice(){
  if(!activeUser)return message("Please log in to continue.","error");
- message("Bank was not bound yet.","info");
+ message("Bank was not detected (Promotional)","info");
 }
 async function refreshBankBonusTaskStatus(){
  const status=document.getElementById("bankBonusTaskStatus");
