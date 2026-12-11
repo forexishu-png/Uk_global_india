@@ -884,7 +884,7 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
 .admin-upi-panel{margin-top:14px;padding:14px;border:1px solid #66512d;border-radius:14px;background:#15120d}
 .admin-upi-panel h4{margin:0 0 10px;color:#f0d58e;font-size:13px}.admin-upi-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .admin-upi-fields label{display:block;margin:0 0 5px;color:#c8b990;font-size:10px}.admin-upi-fields input,.admin-upi-fields select{width:100%;min-width:0;padding:10px;border:1px solid #51452f;border-radius:9px;background:#0e0d0b;color:#f5e8c9;font:inherit;font-size:12px}
-.admin-upi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.admin-upi-actions button{padding:9px 12px;border:1px solid #98783e;border-radius:9px;background:#302719;color:#f2d58d;font-size:11px;font-weight:800}.admin-upi-actions .admin-upi-delete{border-color:#884343;background:#351818;color:#ffc0c0}
+.admin-upi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.admin-upi-actions button{padding:9px 12px;border:1px solid #98783e;border-radius:9px;background:#302719;color:#f2d58d;font-size:11px;font-weight:800}.admin-upi-apps{display:flex;gap:7px;flex-wrap:wrap}.admin-upi-apps button{padding:8px 10px;border:1px solid #51452f;border-radius:9px;background:#0e0d0b;color:#c8b990;font-size:11px;font-weight:700}.admin-upi-apps button.active{border-color:#d9b45b;background:#3a2d16;color:#ffe3a0}.admin-upi-actions .admin-upi-delete{border-color:#884343;background:#351818;color:#ffc0c0}
 @media(max-width:430px){.admin-upi-fields{grid-template-columns:1fr}.wallet-upi-card{padding:14px}.wallet-upi-id{font-size:12px}}
 /* Wallet payout account panel */
 .wallet-shell{max-width:680px;margin:8px auto 28px}
@@ -2599,16 +2599,18 @@ async function renderAdminCustomerUpi(card,profile){
  const makeField=(label,id,type,value,placeholder)=>{const wrap=addTicketText(fields,"div","","");const l=addTicketText(wrap,"label","",label);l.htmlFor=id;const input=document.createElement("input");input.id=id;input.type=type;input.value=value||"";input.placeholder=placeholder||"";input.maxLength=type==="text"?100:20;wrap.appendChild(input);return input;};
  const holder=makeField("Name","adminUpiHolder","text",current?.account_holder,"Account holder full name");
  const upi=makeField("UPI ID","adminUpiId","text",current?.upi_id,"name@bank");
- const appWrap=addTicketText(fields,"div","","");addTicketText(appWrap,"label","","App name");
- const app=document.createElement("select");app.id="adminUpiApp";
- ["Paytm","PhonePe","MobiKwik","Navi","Paytm Business","PhonePe Business"].forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;app.appendChild(option);});app.value=current?.app_name||"Paytm";appWrap.appendChild(app);
- const sellingWrap=addTicketText(fields,"div","","");addTicketText(sellingWrap,"label","","Selling On");
- const selling=document.createElement("select");selling.id="adminUpiSelling";[["false","OFF"],["true","ON"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;selling.appendChild(o);});selling.value=String(current ? current.selling_enabled!==false : false);sellingWrap.appendChild(selling);
+ const appWrap=addTicketText(fields,"div","","");addTicketText(appWrap,"label","","UPI App Name");
+ const app=document.createElement("div");app.id="adminUpiApp";app.className="admin-upi-apps";
+ const appNames=["Paytm","PhonePe","MobiKwik","Navi","Paytm Business","PhonePe Business"];
+ let selectedApp=current?.app_name||"Paytm";
+ const appButtons=[];
+ appNames.forEach(name=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.className=name===selectedApp?"active":"";b.addEventListener("click",()=>{selectedApp=name;appButtons.forEach(x=>x.classList.toggle("active",x===b));});appButtons.push(b);app.appendChild(b);});
+ appWrap.appendChild(app);
  const actions=addTicketText(section,"div","admin-upi-actions","");
  adminButton(actions,current?"Save UPI changes":"Add UPI for customer",async()=>{
   if(!holder.value.trim()||!upi.value.trim())return message("Enter the account holder name and UPI ID.","error");
   if(!confirm("Confirm the user has authorized this UPI binding and the UPI ID has been checked with them."))return;
-  const {data:result,error:saveError}=await client.rpc("admin_save_customer_upi",{p_target_uid:profile.uid,p_account_holder:holder.value.trim(),p_upi_id:upi.value.trim(),p_app_name:app.value,p_selling_enabled:selling.value==="true"});
+  const {data:result,error:saveError}=await client.rpc("admin_save_customer_upi",{p_target_uid:profile.uid,p_account_holder:holder.value.trim(),p_upi_id:upi.value.trim(),p_app_name:selectedApp,p_selling_enabled:current?.selling_enabled??false});
   if(saveError||!result?.success)return message(result?.message||saveError?.message||"UPI could not be saved.","error");
   message("Success · UPI binding saved. Selling "+(selling.value==="true"?"ON":"OFF")+".","success");await searchAdminCustomer();
  });
