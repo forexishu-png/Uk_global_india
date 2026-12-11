@@ -1276,11 +1276,14 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    
    <section id="tab-task" style="display:none">
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-     <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Complete available tasks and submit them for admin review.</p></div><span class="account-pill">MEMBER TASKS</span></div>
-     <div class="task-center-hero"><div class="task-center-kicker">UK Payments Global · Task Center</div><h3>Available tasks</h3><p>Choose a task, complete the stated activity and submit it for manual review. Your status will appear here.</p></div>
-     <div class="task-center-note"><span>🛡️</span><span><b>Safety notice:</b> Tasks never require OTPs, UPI PINs, card PINs, passwords, bank logins or linking a payment account. No cash or promotional balance is issued through this task area.</span></div>
-     <div id="memberTaskList" class="task-center-list"><p class="status-note">Loading tasks...</p></div>
-     <p class="task-center-footer">Submissions are reviewed manually. Approval confirms task completion only and does not create a payment or withdrawable balance.</p>
+     <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Promotional information and available programme labels.</p></div><span class="account-pill">PROMOTIONAL ONLY</span></div>
+     <div class="task-center-hero"><div class="task-center-kicker">UK Payments Global · Task Center</div><h3>UPI Bind Reward</h3><p>Promotional-only display. These entries do not connect, verify or request any real payment account.</p></div>
+     <div class="task-center-list">
+      <article class="task-center-item"><span class="task-center-icon">📱</span><span class="task-center-copy"><strong>Paytm Bind</strong><small>Promotional only · No account linking or submission available.</small></span><span class="task-status">51 CREDITS</span></article>
+      <article class="task-center-item"><span class="task-center-icon">🏦</span><span class="task-center-copy"><strong>Bank Bind</strong><small>Promotional only · No account linking or submission available.</small></span><span class="task-status">25 CREDITS</span></article>
+     </div>
+     <div class="task-center-note"><span>🛡️</span><span><b>Important:</b> This is a display-only promotional section. Do not enter or share UPI IDs, bank account numbers, OTPs, PINs, passwords or banking credentials here.</span></div>
+     <p class="task-center-footer">Promotional display only. No claim, account-linking, payment, transfer or withdrawable-credit function is available in this section.</p>
     </section>
    <section id="tab-balance-details" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -2539,22 +2542,9 @@ async function editWalletBank(account){
  message("Bank account updated securely.","success");await loadWalletBankAccounts();
 }
 async function loadTaskCenter(){
- const host=document.getElementById("memberTaskList");if(!host||!activeUser)return;host.replaceChildren();
- const [{data:tasks,error:te},{data:subs,error:se}]=await Promise.all([
-  client.from("task_center_tasks").select("id,title,description,icon").eq("is_active",true).order("created_at",{ascending:false}),
-  client.from("task_center_submissions").select("id,task_id,status,admin_note").eq("user_id",activeUser.id)]);
- if(te||se){host.textContent="Tasks could not be loaded. Please refresh and try again.";return;}
- const map=new Map((subs||[]).map(s=>[s.task_id,s]));
- if(!tasks?.length){host.textContent="No tasks are currently available.";return;}
- tasks.forEach(t=>{const s=map.get(t.id),card=document.createElement("article");card.className="task-center-item";
-  const icon=document.createElement("span");icon.className="task-center-icon";icon.textContent=t.icon||"📋";
-  const copy=document.createElement("span");copy.className="task-center-copy";const title=document.createElement("strong");title.textContent=t.title;
-  const desc=document.createElement("small");desc.textContent=t.description;copy.append(title,desc);
-  const action=document.createElement("div");action.className="task-center-action";
-  if(s){const st=document.createElement("span");st.className="task-status "+s.status;st.textContent=s.status.toUpperCase();action.append(st);
-   if(s.admin_note){const n=document.createElement("small");n.className="task-review-note";n.textContent=s.admin_note;action.append(n);}
-  }else{const btn=document.createElement("button");btn.type="button";btn.className="task-center-open";btn.textContent="Submit";btn.onclick=()=>submitMemberTask(t.id);action.append(btn);}
-  card.append(icon,copy,action);host.append(card);});
+ const host=document.getElementById("memberTaskList");
+ if(!host)return;
+ host.textContent="Promotional information only.";
 }
 async function submitMemberTask(taskId){
  if(!activeUser)return message("Please sign in again.","error");
