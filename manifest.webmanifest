@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "UK Payments Global",
+  "short_name": "UK Payments",
+  "description": "UK Payments Global account portal",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
