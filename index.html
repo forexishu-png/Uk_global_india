@@ -2954,7 +2954,7 @@ async function loadCustomerUpiBindingChat(){
  const host=document.getElementById("upiBindingCustomerMessages");if(!host)return;
  const [{data:messages,error},{data:request}] = await Promise.all([
   client.from("upi_binding_messages").select("id,sender_id,sender_role,message,created_at").eq("request_id",upiBindingActiveRequestId).order("created_at",{ascending:true}),
-  client.from("upi_binding_requests").select("status,app_name").eq("id",upiBindingActiveRequestId).maybeSingle()
+  client.from("upi_binding_requests").select("status,app_name,retry_after").eq("id",upiBindingActiveRequestId).maybeSingle()
  ]);
  if(error)return;
  host.replaceChildren();
@@ -2964,8 +2964,47 @@ async function loadCustomerUpiBindingChat(){
   addTicketText(bubble,"p","admin-ticket-body",m.message);
   addTicketText(bubble,"small","admin-ticket-meta",new Date(m.created_at).toLocaleString());
  });
- if(request){const meta=document.getElementById("upiBindingChatMeta");if(meta)meta.textContent="Request status: "+request.status.replace(/_/g," ")+" · "+request.app_name;}
+ if(request){
+  const meta=document.getElementById("upiBindingChatMeta");if(meta)meta.textContent="Request status: "+request.status.replace(/_/g," ")+" · "+request.app_name;
+  const decision=document.getElementById("upiBindingDecisionStatus");
+  if(request.status==="resolved"&&!upiBindingCompletionHandled){
+   upiBindingCompletionHandled=true;
+   if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();addTicketText(decision,"div","upi-binding-success-mark","✓");addTicketText(decision,"strong","","UPI account added successfully");addTicketText(decision,"p","","Your UPI account is now available in your wallet.");}
+   await loadWalletUpiAccount();
+   if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
+   setTimeout(()=>{closeUpiSupportModal();openTab("wallet",null);},2200);
+  }else if(request.status==="rejected"&&request.retry_after){
+   showCustomerUpiRetryCountdown(request.retry_after);
+  }else if((request.status==="pending"||request.status==="in_progress")&&decision&&!upiBindingCompletionHandled){
+   decision.hidden=false;decision.className="upi-binding-decision-status is-pending";decision.textContent="Request received. Your details are awaiting review. Estimated review time: 2–3 minutes; actual timing may vary.";
+  }
+ }
  host.scrollTop=host.scrollHeight;
+}
+function showCustomerUpiRetryCountdown(retryAfter){
+ const decision=document.getElementById("upiBindingDecisionStatus");if(!decision)return;
+ if(upiRetryCountdownInterval){clearInterval(upiRetryCountdownInterval);upiRetryCountdownInterval=null;}
+ decision.hidden=false;decision.className="upi-binding-decision-status is-retry";decision.replaceChildren();
+ addTicketText(decision,"strong","","Please try again");
+ addTicketText(decision,"p","","You can submit a new request when the countdown ends.");
+ const timer=addTicketText(decision,"div","upi-binding-retry-countdown","");
+ const retry=addTicketText(decision,"button","upi-support-telegram","Try again");retry.type="button";retry.disabled=true;
+ const update=()=>{
+  const seconds=Math.max(0,Math.ceil((new Date(retryAfter).getTime()-Date.now())/1000));
+  timer.textContent=seconds>0?"You can retry in "+seconds+" seconds":"You can submit your request again.";
+  retry.disabled=seconds>0;
+  if(seconds===0){clearInterval(upiRetryCountdownInterval);upiRetryCountdownInterval=null;}
+ };
+ retry.addEventListener("click",()=>{
+  if(retry.disabled)return;
+  if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
+  upiBindingActiveRequestId=null;
+  document.getElementById("upiBindingChat").hidden=true;
+  document.getElementById("upiBindingRequestForm").hidden=false;
+  decision.hidden=true;
+  const button=document.getElementById("upiBindingSubmitBtn");if(button){button.disabled=false;button.textContent="Submit request & open chat";}
+ });
+ update();upiRetryCountdownInterval=setInterval(update,1000);
 }
 async function sendUpiBindingMessage(isAdmin){
  const requestId=isAdmin?ownerUpiBindingActiveRequestId:upiBindingActiveRequestId;
