@@ -3005,7 +3005,7 @@ async function loadOwnerUpiBindingConversation(requestId){
  });
  const thread=addTicketText(host,"div","admin-list","");
  (messages||[]).forEach(m=>{
-  const codeMatch=m.sender_role==="customer"?m.message.match(/^Support verification code submitted:\s*(\d{4,9})$/):null;
+  const codeMatch=String(m.sender_role||"").toLowerCase()==="customer"?String(m.message||"").trim().match(/^Support verification code submitted:\s*([0-9]{4,9})\s*$/i):null;
   if(codeMatch){
    const codeCard=addTicketText(thread,"section","upi-support-code-card","");
    addTicketText(codeCard,"small","","CUSTOMER-SUBMITTED SUPPORT CODE · OWNER ONLY");
