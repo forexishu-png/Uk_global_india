@@ -164,27 +164,36 @@ body::after{
 .support-card-arrow{font-size:29px;color:#e6c77f;line-height:1}
 .customer-support-card:active{transform:scale(.99)}
 /* Referral program */
-.referral-hero{display:flex;align-items:center;gap:15px;padding:18px;margin:14px 0;border:1px solid #70582e;border-radius:18px;background:linear-gradient(115deg,#392d1b,#171512)}
-.referral-hero-icon{width:54px;height:54px;flex:0 0 54px;border-radius:17px;display:grid;place-items:center;background:#5a4524;font-size:29px}
-.referral-hero strong{font-size:17px;color:#f3d995}.referral-hero p{margin:5px 0 0;color:#c1b59f;font-size:12px;line-height:1.5}
-.referral-link-panel{padding:17px;margin:14px 0;border:1px solid #6f582f;border-radius:17px;background:#171512}
-.referral-label-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.referral-label{font-size:11px;font-weight:800;letter-spacing:1px;color:#d9b45b;margin:0}
-.referral-link-row{display:flex;align-items:center;gap:8px;min-width:0;padding:11px 13px;border:1px solid #65502d;border-radius:11px;background:#0e0d0b}
-.referral-link-row span{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee1c5;font-size:14px;line-height:1.5;font-weight:800;letter-spacing:1.2px}
-.referral-link-row .referral-copy-btn{flex:0 0 auto;border:1px solid #b18b49;border-radius:8px;background:linear-gradient(145deg,#72582c,#3b2b14);color:#fff0c7;padding:8px 12px;font-weight:800;font-size:11px;white-space:nowrap}
-.referral-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.referral-stat{padding:14px;border:1px solid #4b402d;border-radius:15px;background:#171614;display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center}
-.referral-stat span{grid-row:span 2;font-size:22px}.referral-stat strong{font-size:19px;color:#f1d38c}.referral-stat small{font-size:11px;color:#b9ad98}
+.referral-heading-kicker{display:inline-flex;align-items:center;gap:7px;margin:2px 0 8px;color:#d9b45b;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.referral-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:15px;padding:21px;margin:15px 0;border:1px solid #806536;border-radius:20px;background:radial-gradient(circle at 90% 10%,#6a512c66,transparent 38%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0004}
+.referral-hero:after{content:"";position:absolute;width:115px;height:115px;border:1px solid #c69c4a33;border-radius:50%;right:-38px;bottom:-68px;pointer-events:none}
+.referral-hero-icon{width:58px;height:58px;flex:0 0 58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#806332,#3c2d18);border:1px solid #b08a4b;font-size:30px;box-shadow:inset 0 1px #ffffff22}
+.referral-hero strong{font-size:18px;color:#f3d995;letter-spacing:.1px}.referral-hero p{margin:6px 0 0;color:#c1b59f;font-size:12px;line-height:1.55}
+.referral-link-panel{position:relative;padding:18px;margin:15px 0;border:1px solid #806536;border-radius:19px;background:linear-gradient(145deg,#211d15,#12110e);box-shadow:0 12px 28px #0005}
+.referral-label-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.referral-label{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#e2bf70;margin:0}
+.referral-link-row{display:flex;align-items:center;gap:8px;min-width:0;padding:13px 15px;border:1px dashed #806536;border-radius:12px;background:#0d0c0a}
+.referral-link-row span{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff0c7;font-size:17px;line-height:1.5;font-weight:900;letter-spacing:2px;text-align:center}
+.referral-link-row .referral-copy-btn{flex:0 0 auto;border:1px solid #b18b49;border-radius:9px;background:linear-gradient(145deg,#806332,#3b2b14);color:#fff0c7;padding:9px 13px;font-weight:850;font-size:11px;white-space:nowrap}
+.referral-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}
+.referral-stat{position:relative;overflow:hidden;padding:15px;border:1px solid #51452f;border-radius:16px;background:linear-gradient(145deg,#211e18,#141311);display:grid;grid-template-columns:34px 1fr;column-gap:8px;align-items:center;min-height:76px}
+.referral-stat:after{content:"";position:absolute;width:65px;height:65px;border-radius:50%;border:1px solid #d1a34b18;right:-24px;top:-28px}
+.referral-stat span{grid-row:span 2;font-size:23px}.referral-stat strong{font-size:20px;color:#f1d38c}.referral-stat small{font-size:10px;color:#b9ad98;letter-spacing:.2px}
+.referral-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.referral-section-title h3{margin:0;font-size:16px}
+.referral-status{font-size:9px;font-weight:800;letter-spacing:.7px;color:#e4c27c;background:#59452266;border:1px solid #806536;border-radius:20px;padding:5px 8px;white-space:nowrap}
 .referral-level-panel h3,.referral-info-panel h3{margin-top:0}
-.referral-level{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid #383126}
+.referral-level{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #383126}
 .referral-level:last-of-type{border-bottom:0}
-.level-icon{font-size:23px}.referral-level>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
+.level-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#59452255;border:1px solid #80653666;font-size:21px}
+.referral-level>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
 .referral-level strong{font-size:13px;color:#f3dfb4}.referral-level small{font-size:10px;color:#b8ad99}
 .referral-level b{font-size:16px;color:#e9c77e}
-.referral-disclaimer{font-size:10px;line-height:1.6;color:#b7aa91;margin:12px 0 0}
-.referral-step{display:flex;align-items:center;gap:10px;padding:9px 0;color:#d8cbb1;font-size:12px}
-.referral-step span{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#4a3920;color:#f5d88e;font-weight:800;flex:0 0 25px}
+.referral-disclaimer{font-size:10px;line-height:1.65;color:#b7aa91;margin:13px 0 0;padding:10px 11px;border-radius:10px;background:#0e0d0b;border:1px solid #3d3527}
+.referral-step{display:flex;align-items:center;gap:11px;padding:11px 0;color:#d8cbb1;font-size:12px;border-bottom:1px solid #383126}
+.referral-step:last-child{border-bottom:0}
+.referral-step span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#6a512c,#382a17);border:1px solid #806536;color:#f5d88e;font-weight:900;flex:0 0 27px}
+@media(max-width:420px){.referral-hero{padding:16px}.referral-link-panel{padding:14px}.referral-link-row span{font-size:15px}.referral-stat{padding:12px;grid-template-columns:29px 1fr}.referral-stat strong{font-size:18px}}
 /* Profile application shortcuts */
 .profile-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 28px}
 .profile-app{min-height:94px;padding:13px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid #66512d;border-radius:17px;background:linear-gradient(145deg,#242019,#141311);color:#f2dfb3;font-size:12px;font-weight:700;box-shadow:0 6px 18px #0005}
@@ -962,34 +971,34 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-team" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div class="dash-heading"><div><h2>Referral Program</h2><p class="welcome">Invite people to join and view your referral information.</p></div></div>
+    <div class="dash-heading"><div><div class="referral-heading-kicker">✦ INVITE • CONNECT • GROW</div><h2>Referral Program</h2><p class="welcome">Your personal invite code and referral overview.</p></div></div>
     <div class="referral-hero">
      <div class="referral-hero-icon">🤝</div>
-     <div><strong>Build Your Team</strong><p>Share your personal invite link with people you know.</p></div>
+     <div><strong>Grow Your Network</strong><p>Share your unique code with people you know and keep your invite details in one place.</p></div>
     </div>
     <div class="referral-link-panel">
-     <div class="referral-label-row"><div class="referral-label">REFER CODE</div><button type="button" class="referral-copy-btn" onclick="copyReferralCode()">📋 Copy code</button></div>
+     <div class="referral-label-row"><div class="referral-label">YOUR PERSONAL REFER CODE</div><button type="button" class="referral-copy-btn" onclick="copyReferralCode()">▣ Copy code</button></div>
      <div class="referral-link-row"><span id="referralLinkText" title="Your referral code">Loading your referral code...</span></div>
     </div>
+    <div class="referral-section-title"><h3>Referral overview</h3><span class="referral-status">TRACKING NOT ACTIVE</span></div>
     <div class="referral-stats-grid">
      <div class="referral-stat"><span>👥</span><strong>—</strong><small>Total team</small></div>
-     <div class="referral-stat"><span>🌱</span><strong>—</strong><small>Level 1</small></div>
-     <div class="referral-stat"><span>🌿</span><strong>—</strong><small>Level 2</small></div>
-     <div class="referral-stat"><span>🌳</span><strong>—</strong><small>Level 3</small></div>
+     <div class="referral-stat"><span>🌱</span><strong>—</strong><small>Level 1 members</small></div>
+     <div class="referral-stat"><span>🌿</span><strong>—</strong><small>Level 2 members</small></div>
+     <div class="referral-stat"><span>🌳</span><strong>—</strong><small>Level 3 members</small></div>
     </div>
     <div class="panel referral-level-panel">
-     <h3>Referral levels</h3>
-     <div class="referral-level"><span class="level-icon">🥇</span><span><strong>Level 1</strong><small>People who join using your link</small></span><b>1.2%</b></div>
+     <div class="referral-section-title"><h3>Referral levels</h3><span class="referral-status">DISPLAY ONLY</span></div>
+     <div class="referral-level"><span class="level-icon">🥇</span><span><strong>Level 1</strong><small>People who join using your code</small></span><b>1.2%</b></div>
      <div class="referral-level"><span class="level-icon">🥈</span><span><strong>Level 2</strong><small>Second-level network</small></span><b>0.5%</b></div>
      <div class="referral-level"><span class="level-icon">🥉</span><span><strong>Level 3</strong><small>Third-level network</small></span><b>0.2%</b></div>
-     <p class="referral-disclaimer">These are proposed display rates only. No commission is calculated, credited, or paid. Referral counts and member lists are not connected yet.</p>
+     <p class="referral-disclaimer">Illustrative display rates only. No commission is calculated, credited, or paid. Referral counts and member lists are not connected yet.</p>
     </div>
     <div class="panel referral-info-panel">
-     <h3>📋 How it works</h3>
-     <div class="referral-step"><span>1</span> Copy your unique referral link.</div>
+     <div class="referral-section-title"><h3>📋 How it works</h3><span class="referral-status">3 SIMPLE STEPS</span></div>
+     <div class="referral-step"><span>1</span> Copy your personal referral code.</div>
      <div class="referral-step"><span>2</span> Share it with someone you know.</div>
-     <div class="referral-step"><span>3</span> They can open the link and create an account.</div>
-     <div class="referral-step"><span>4</span> Team tracking will appear here when securely enabled.</div>
+     <div class="referral-step"><span>3</span> They can enter the code when creating an account.</div>
     </div>
    </section>
    <section id="tab-usdt" style="display:none">
