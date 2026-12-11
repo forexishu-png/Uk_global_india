@@ -1914,7 +1914,7 @@ async function refreshNewUserBonusButton(){
 }
 function showBankBonusNotice(){
  if(!activeUser)return message("Please log in to continue.","error");
- message("Bank linking is unavailable in this demo. No bank details are collected.","info");
+ message("Bank was not bound yet.","info");
 }
 async function refreshBankBonusTaskStatus(){
  const status=document.getElementById("bankBonusTaskStatus");
