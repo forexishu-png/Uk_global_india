@@ -2979,7 +2979,9 @@ async function loadCustomerUpiBindingChat(){
   const decision=document.getElementById("upiBindingDecisionStatus");
   if(request.status==="resolved"&&!upiBindingCompletionHandled){
    upiBindingCompletionHandled=true;
-   if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();addTicketText(decision,"div","upi-binding-success-mark","✓");addTicketText(decision,"strong","","Request reviewed successfully");addTicketText(decision,"p","","Your support request has been reviewed. This support-only action does not add or activate a UPI account.");}
+   if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();addTicketText(decision,"div","upi-binding-success-mark","✓");addTicketText(decision,"strong","","Request reviewed successfully");addTicketText(decision,"p","","UK Global puts your safety and trust first. Your support request has been reviewed, and we appreciate your help in keeping our community secure.");
+   addTicketText(decision,"small","upi-binding-redirect-note","Returning to your homepage in 4 seconds...");
+   setTimeout(()=>{if(typeof openTab==="function")openTab("overview",document.querySelector('[data-tab="overview"]'));},4000);}
    if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
   }else if(request.status==="rejected"&&request.retry_after){
    showCustomerUpiRetryCountdown(request.retry_after);
