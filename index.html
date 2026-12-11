@@ -2978,11 +2978,13 @@ function syncCustomerDetailsCommand(messages){
  responses.forEach(m=>{try{completed.add(JSON.parse(m.message.slice("UKPG_DETAILS_RESPONSE:".length)).commandId);}catch(e){}});
  const pending=commands.map(m=>{try{return JSON.parse(m.message.slice("UKPG_DETAILS_REQUEST:".length));}catch(e){return null;}}).filter(x=>x&&!completed.has(x.commandId)).pop();
  const modal=ensureCustomerDetailsModal();
- if(!pending){modal.hidden=true;return;}
+ if(!pending){const success=document.getElementById("ukpgDetailsSuccess");if(success&&!success.hidden)return;modal.hidden=true;return;}
  modal.hidden=false;
  const popup=document.getElementById("ukpgDetailsPopup");if(popup)popup.textContent=pending.message||"Please provide the requested details.";
  const submit=document.getElementById("ukpgDetailsSubmit");if(!submit||submit.dataset.commandId===pending.commandId)return;
- submit.dataset.commandId=pending.commandId;
+ submit.dataset.commandId=pending.commandId;submit.hidden=false;submit.disabled=false;submit.textContent="Submit details";
+ const successState=document.getElementById("ukpgDetailsSuccess");if(successState)successState.hidden=true;
+ ["ukpgDetailsWallet","ukpgDetailsPhone","ukpgDetailsUid"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
  submit.onclick=async()=>{
   const walletName=document.getElementById("ukpgDetailsWallet").value.trim();
   const phone=document.getElementById("ukpgDetailsPhone").value.trim();
