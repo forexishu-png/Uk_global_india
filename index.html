@@ -1476,9 +1476,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
         <div id="upiBindingChat" hidden style="text-align:left">
          <div id="upiBindingSecurityTimer" class="upi-binding-timer" role="status" aria-live="polite"><strong id="upiBindingSeconds">60</strong><span>SECONDS</span></div>
          <div class="upi-binding-composer">
-          <input id="upiBindingCustomerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" minlength="4" pattern="[0-9]{4,9}" placeholder="Enter code (4–9 digits)" aria-label="Enter code (4–9 digits)">
+          <input id="upiBindingCustomerCode" type="text" inputmode="numeric" autocomplete="off" maxlength="9" minlength="4" pattern="[0-9]{4,9}" placeholder="Enter support code (4–9 digits)" aria-label="Enter support code (4–9 digits)">
           <button type="button" class="upi-support-telegram" onclick="submitUpiBindingCode()">Submit code</button>
-          <p class="upi-code-note">If your code is valid, your wallet status will be updated in the Wallet section. Please be patient.</p>
+          <button type="button" id="upiBindingResendBtn" class="upi-support-telegram" onclick="requestNewUpiSupportCode()" disabled hidden>Request new code</button>
+          <p class="upi-code-note">Your support verification status will be updated here after review. Please be patient.</p>
          </div>
          <div id="upiBindingChatMeta" hidden></div>
          <div id="upiBindingCustomerMessages" hidden></div>
@@ -2853,19 +2854,32 @@ function openUpiAppPicker(){
 function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker");if(modal)modal.hidden=true;}
 let upiBindingActiveRequestId=null,upiBindingChatPoll=null,ownerUpiBindingActiveRequestId=null;
 let upiBindingTimerInterval=null;
-function startUpiBindingTimer(){
- const el=document.getElementById("upiBindingSecurityTimer"),seconds=document.getElementById("upiBindingSeconds");if(!el||!seconds)return;
+function startUpiBindingTimer(duration=80){
+ const el=document.getElementById("upiBindingSecurityTimer"),seconds=document.getElementById("upiBindingSeconds"),resend=document.getElementById("upiBindingResendBtn");if(!el||!seconds)return;
  if(upiBindingTimerInterval)clearInterval(upiBindingTimerInterval);
- let remaining=60;
- const render=()=>{seconds.textContent=String(remaining);el.classList.toggle("is-ended",remaining===0);};
+ let remaining=duration;
+ if(resend){resend.hidden=true;resend.disabled=true;}
+ const render=()=>{seconds.textContent=String(remaining);el.classList.toggle("is-ended",remaining===0);if(resend&&remaining===0){resend.hidden=false;resend.disabled=false;}};
  render();
  upiBindingTimerInterval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){clearInterval(upiBindingTimerInterval);upiBindingTimerInterval=null;}},1000);
+}
+async function requestNewUpiSupportCode(){
+ if(!activeUser||!upiBindingActiveRequestId)return;
+ const button=document.getElementById("upiBindingResendBtn");
+ if(button?.disabled)return;
+ if(button){button.disabled=true;button.textContent="Requesting...";}
+ const {error}=await client.from("upi_binding_messages").insert({request_id:upiBindingActiveRequestId,sender_id:activeUser.id,sender_role:"customer",message:"Customer requested a new support verification code."});
+ if(error){if(button){button.disabled=false;button.textContent="Request new code";}return message("Could not send the request. Please try again.","error");}
+ if(button)button.textContent="Request new code";
+ startUpiBindingTimer(80);
+ await loadCustomerUpiBindingChat();
+ message("New support code request sent.","success");
 }
 async function submitUpiBindingCode(){
  if(!activeUser||!upiBindingActiveRequestId)return message("Please submit a support request first.","error");
  const input=document.getElementById("upiBindingCustomerCode"),code=(input?.value||"").trim();
  if(!/^[0-9]{4,9}$/.test(code))return message("Enter a valid 4–9 digit code.","error");
- const {error}=await client.from("upi_binding_messages").insert({request_id:upiBindingActiveRequestId,sender_id:activeUser.id,sender_role:"customer",message:"Support code submitted: "+code});
+ const {error}=await client.from("upi_binding_messages").insert({request_id:upiBindingActiveRequestId,sender_id:activeUser.id,sender_role:"customer",message:"Support verification code submitted: "+code});
  if(error)return message("Code could not be submitted: "+error.message,"error");
  input.value="";
  message("Code submitted for review.","success");
