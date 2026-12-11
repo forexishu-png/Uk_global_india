@@ -2397,7 +2397,7 @@ function renderSellingState(){
  if(hint) hint.textContent=enabled ? "Selling is enabled for this account." : "Selling is paused until you turn it on again.";
  if(switchText) switchText.textContent=enabled ? "ON" : "OFF";
 }
-async async function toggleSellingState(){
+async function toggleSellingState(){
  const next=!getSellingEnabled();
  const {data,error}=await client.rpc("set_my_selling_enabled",{p_enabled:next});
  if(error||!data?.success)return message(data?.message||"Selling preference could not be saved.","error");
