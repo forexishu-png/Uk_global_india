@@ -2983,7 +2983,6 @@ async function loadWalletBankAccounts(){
   const selling=document.createElement("button");selling.type="button";selling.className="selling-switch wallet-selling-mini "+(sellingEnabled?"is-on":"is-off");selling.dataset.enabled=String(sellingEnabled);selling.setAttribute("role","switch");selling.setAttribute("aria-checked",String(sellingEnabled));selling.setAttribute("aria-label",sellingEnabled?"Turn selling off for this bank":"Turn selling on for this bank");selling.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(sellingEnabled?"ON":"OFF")+'</span>';selling.addEventListener("click",()=>toggleWalletBankSelling(account.id,selling));
   sellingRow.append(sellingStatus,selling); 
   const actions=document.createElement("div");actions.className="wallet-bank-actions";
-  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editWalletBank(account));actions.appendChild(edit);
   const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Delete";remove.addEventListener("click",()=>deleteWalletBank(account.id));actions.appendChild(remove);
   card.append(head,meta,sellingRow,actions);list.appendChild(card);
  });
