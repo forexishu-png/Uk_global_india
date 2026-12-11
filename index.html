@@ -2108,8 +2108,8 @@ async function saveWalletBankAccount(event){
  const accountNumber=document.getElementById("bankAccountNumber").value.trim();
  const ifsc=document.getElementById("bankIfsc").value.trim().toUpperCase();
  const pin=document.getElementById("bankPin").value.trim();
- if(!/^[0-9]{6,20}$/.test(accountNumber.replace(/\\s/g,"")))return message("Enter a valid account number.","error");
- if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc.replace(/\\s/g,"")))return message("Enter a valid 11-character IFSC code.","error");
+ if(!/^[0-9]{6,20}$/.test(accountNumber.replace(/\s/g,"")))return message("Enter a valid account number.","error");
+ if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc.replace(/\s/g,"")))return message("Enter a valid 11-character IFSC code.","error");
  if(!/^[0-9]{6}$/.test(pin))return message("Enter your 6-digit app PIN.","error");
  btn.disabled=true;btn.textContent="Saving securely...";
  try{
