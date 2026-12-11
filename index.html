@@ -1159,9 +1159,35 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 @keyframes upiModalFade{from{opacity:0}to{opacity:1}}
 @media(max-width:380px){.upi-picker-card,.upi-support-card{padding:22px 14px}.upi-app-choice-grid{gap:8px}.upi-app-choice{padding:8px}.upi-app-choice strong{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.wallet-upi-toggle,.wallet-upi-toggle *,.wallet-upi-add-cta,.wallet-upi-add-cta:before,.upi-picker-modal,.upi-support-modal,.upi-app-choice{transition:none!important;animation:none!important}}
+
+.site-confirm-backdrop{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(7px)}
+.site-confirm-backdrop.open{display:flex;animation:siteConfirmFade .16s ease-out}
+.site-confirm-card{width:min(100%,370px);padding:22px;border:1px solid #806735;border-radius:18px;background:linear-gradient(155deg,#211d15,#11100d);box-shadow:0 24px 70px #000b;color:#f5e7c6}
+.site-confirm-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:13px;border:1px solid #98763c;border-radius:13px;background:#3a2d18;color:#f2d58e;font-size:20px}
+.site-confirm-card h3{margin:0 0 8px;color:#f5d991;font-size:17px}
+.site-confirm-card p{margin:0;color:#c9bea6;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.site-confirm-actions{display:flex;gap:10px;margin-top:20px}
+.site-confirm-actions button{flex:1;min-height:42px;margin:0;padding:10px 12px;border-radius:11px;font-size:12px;font-weight:800}
+.site-confirm-cancel{border:1px solid #625743;background:#29251e;color:#e5dcc9}
+.site-confirm-yes{border:1px solid #b18a42;background:linear-gradient(120deg,#d9b45b,#a8792c);color:#17120a}
+@keyframes siteConfirmFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.site-confirm-backdrop.open{animation:none}}
+
 </style>
 </head>
 <body>
+
+<div class="site-confirm-backdrop" id="siteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="siteConfirmTitle" aria-describedby="siteConfirmMessage">
+ <div class="site-confirm-card">
+  <div class="site-confirm-mark" aria-hidden="true">!</div>
+  <h3 id="siteConfirmTitle">Please confirm</h3>
+  <p id="siteConfirmMessage"></p>
+  <div class="site-confirm-actions">
+   <button type="button" class="site-confirm-cancel" id="siteConfirmCancel">Cancel</button>
+   <button type="button" class="site-confirm-yes" id="siteConfirmYes">Confirm</button>
+  </div>
+ </div>
+</div>
 <div id="bankBonusDemoModal" role="dialog" aria-modal="true" aria-labelledby="bankBonusDemoTitle" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:18px;background:#000b">
  <div style="width:min(100%,420px);padding:22px;border:1px solid #a98743;border-radius:16px;background:linear-gradient(145deg,#282116,#111);box-shadow:0 18px 50px #000b">
   <div style="color:#d9b45b;font-size:10px;font-weight:900;letter-spacing:1.4px">PROMOTIONAL DEMO · TEST MODE</div>
@@ -1718,6 +1744,43 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 </button>
 
 <script>
+let siteConfirmResolver=null;
+function siteConfirm(messageText,yesLabel="Confirm",titleText="Please confirm"){
+ const modal=document.getElementById("siteConfirmModal");
+ const messageNode=document.getElementById("siteConfirmMessage");
+ const yesButton=document.getElementById("siteConfirmYes");
+ const cancelButton=document.getElementById("siteConfirmCancel");
+ const titleNode=document.getElementById("siteConfirmTitle");
+ if(!modal||!messageNode||!yesButton||!cancelButton||siteConfirmResolver)return Promise.resolve(false);
+ messageNode.textContent=String(messageText||"Are you sure you want to continue?");
+ titleNode.textContent=titleText;
+ yesButton.textContent=yesLabel;
+ modal.classList.add("open");
+ return new Promise(resolve=>{
+  siteConfirmResolver=resolve;
+  const finish=value=>{
+   if(!siteConfirmResolver)return;
+   const done=siteConfirmResolver;siteConfirmResolver=null;
+   modal.classList.remove("open");
+   yesButton.removeEventListener("click",onYes);
+   cancelButton.removeEventListener("click",onCancel);
+   modal.removeEventListener("click",onBackdrop);
+   document.removeEventListener("keydown",onKey);
+   done(value);
+  };
+  const onYes=()=>finish(true);
+  const onCancel=()=>finish(false);
+  const onBackdrop=event=>{if(event.target===modal)finish(false);};
+  const onKey=event=>{if(event.key==="Escape"){event.preventDefault();finish(false);}};
+  yesButton.addEventListener("click",onYes);
+  cancelButton.addEventListener("click",onCancel);
+  modal.addEventListener("click",onBackdrop);
+  document.addEventListener("keydown",onKey);
+  yesButton.focus();
+ });
+}
+
+
 const SUPABASE_URL = "https://unmtuehziyldsbsqtqpg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OvUt0OiHsjqj2skDmRUvqw_EG_fl_8p";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1901,7 +1964,7 @@ async function saveAppPin(){
  finally{if(btn)btn.disabled=false;}
 }
 async function forgotAppPin(){
- if(!confirm("Forgot your PIN? This will clear the saved PIN so you can create a new one."))return;
+ if(!await siteConfirm("Forgot your PIN? This will clear the saved PIN so you can create a new one.","Continue","Reset app PIN"))return;
  try{const {error}=await client.rpc("clear_my_app_pin");if(error)throw error;
   pinHasSaved=false;pinOldValue="";pinNewValue="";activePinField="new";renderPinSlots();
   message("Saved PIN cleared. Create a new PIN below.","success",5000);
@@ -2766,7 +2829,7 @@ async function loadWalletUpiAccount(){
   const foot=addTicketText(card,"div","wallet-upi-card-foot","");
   const remove=addTicketText(foot,"button","wallet-upi-delete","Delete");remove.type="button";
   remove.addEventListener("click",async()=>{
-   if(!confirm("Delete this UPI account? Other saved UPI accounts will remain unchanged."))return;
+   if(!await siteConfirm("Delete this UPI account? Other saved UPI accounts will remain unchanged.","Delete account","Delete UPI account"))return;
    remove.disabled=true;const {data:result,error:deleteError}=await client.rpc("delete_my_upi_account_by_id",{p_account_id:account.id});
    if(deleteError||!result?.success){remove.disabled=false;return message(result?.message||deleteError?.message||"Could not delete this UPI account.","error");}
    message("UPI account deleted.","success");await loadWalletUpiAccount();
@@ -2833,7 +2896,7 @@ async function renderAdminCustomerUpi(card,profile){
   addTicketText(item,"strong","",account.app_name+" · "+account.account_holder);
   addTicketText(item,"p","status-note",account.is_available===false?"Unavailable · Selling disabled":account.upi_id+" · Selling "+(account.selling_enabled?"ON":"OFF"));
   if(account.is_available!==false)adminButton(item,"Delete this UPI",async()=>{
-   if(!confirm("Mark "+account.upi_id+" as unavailable for this customer? The record will be retained for the customer status display."))return;
+   if(!await siteConfirm("Mark "+account.upi_id+" as unavailable for this customer? The record will be retained for the customer status display.","Mark unavailable","Confirm UPI status"))return;
    const {data:result,error:deleteError}=await client.rpc("admin_delete_customer_upi_by_id",{p_target_uid:profile.uid,p_account_id:account.id});
    if(deleteError||!result?.success)return message(result?.message||deleteError?.message||"UPI could not be marked unavailable.","error");
    message("UPI marked unavailable.","success");await searchAdminCustomer();
@@ -2858,7 +2921,7 @@ async function renderAdminCustomerUpi(card,profile){
  const actions=addTicketText(section,"div","admin-upi-actions","");
  adminButton(actions,"Add another UPI account",async()=>{
   if(!holder.value.trim()||!upi.value.trim())return message("Enter the account holder name and UPI ID.","error");
-  if(!confirm("Confirm the account holder has explicitly authorized this UPI binding and the UPI ID has been verified with them. Never bind someone else's UPI without permission."))return;
+  if(!await siteConfirm("Confirm the account holder has explicitly authorized this UPI binding and the UPI ID has been verified with them. Never bind someone else's UPI without permission.","I confirm","Authorization check"))return;
   const {data:result,error:saveError}=await client.rpc("admin_save_customer_upi",{p_target_uid:profile.uid,p_account_holder:holder.value.trim(),p_upi_id:upi.value.trim(),p_app_name:selectedApp,p_selling_enabled:selling.value==="true"});
   if(saveError||!result?.success)return message(result?.message||saveError?.message||"UPI could not be saved.","error");
   message("New UPI account added. Existing accounts were kept.","success");await searchAdminCustomer();
@@ -2950,7 +3013,7 @@ async function setWalletPrimaryBank(id){
  message("Primary payout account updated.","success");await loadWalletBankAccounts();
 }
 async function deleteWalletBank(id){
- if(!confirm("Remove this saved bank account?"))return;
+ if(!await siteConfirm("Remove this saved bank account?","Remove account","Remove bank account"))return;
  const {data,error}=await client.rpc("delete_my_bank_account",{p_account_id:id});
  if(error)return message("Could not remove bank account.","error");
  if(!data?.success)return message(data?.message||"Could not remove bank account.","error");
@@ -3728,7 +3791,7 @@ async function createAdminSuspension(){
 }
 async function removeAdminSuspension(){
  if(!isSupportAdmin||!adminCurrentCustomerId)return message("Select a customer first.","error");
- if(!confirm("Remove all timed notices for this customer?"))return;
+ if(!await siteConfirm("Remove all timed notices for this customer?","Remove notices","Confirm removal"))return;
  const {error}=await client.from("account_suspension_notices").delete().eq("user_id",adminCurrentCustomerId);
  if(error)return message("Could not remove notice: "+error.message,"error");
  message("Timed notice removed.","success");await searchAdminCustomer();
