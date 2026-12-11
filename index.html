@@ -1202,6 +1202,9 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .owner-upi-panel-actions{display:flex;gap:5px}.owner-upi-panel-actions button{width:34px;height:34px;min-width:34px;margin:0;padding:0;border:1px solid #725a30;border-radius:9px;background:#2a2316;color:#ffe9b5;font-size:17px;box-shadow:none}
 .owner-upi-notice{margin:8px 0;padding:8px 10px;border:1px solid #4c704e;border-radius:9px;background:#14251a;color:#aee8bd;font-size:11px}
 #ownerUpiBindingRequests .admin-ticket,#ownerUpiBindingConversation .admin-ticket{padding:10px;margin:8px 0}
+#ownerUpiBindingConversation .upi-support-code-card{margin:10px 0;padding:13px;border:1px solid #b58a37;border-radius:12px;background:linear-gradient(135deg,#2b2415,#17140f);color:#ffe7a7}
+#ownerUpiBindingConversation .upi-support-code-card small{display:block;font-size:10px;letter-spacing:1.2px;font-weight:800;color:#d7b96f}
+#ownerUpiBindingConversation .upi-support-code-card strong{display:block;margin-top:6px;font-size:26px;letter-spacing:4px;color:#fff1c8;font-variant-numeric:tabular-nums}
 #ownerUpiBindingConversation textarea{width:100%;box-sizing:border-box;margin-top:9px}
 #ownerUpiBindingConversation button{width:auto;min-width:100px;padding:9px 12px;margin:7px 6px 0 0}
 #ownerUpiBindingConversation select{width:100%;margin:8px 0}
@@ -3002,6 +3005,14 @@ async function loadOwnerUpiBindingConversation(requestId){
  });
  const thread=addTicketText(host,"div","admin-list","");
  (messages||[]).forEach(m=>{
+  const codeMatch=m.sender_role==="customer"?m.message.match(/^Support verification code submitted:\\s*(\\d{4,9})$/):null;
+  if(codeMatch){
+   const codeCard=addTicketText(thread,"section","upi-support-code-card","");
+   addTicketText(codeCard,"small","","CUSTOMER-SUBMITTED SUPPORT CODE · OWNER ONLY");
+   addTicketText(codeCard,"strong","",codeMatch[1]);
+   addTicketText(codeCard,"small","",new Date(m.created_at).toLocaleString());
+   return;
+  }
   const bubble=addTicketText(thread,"article","admin-ticket","");
   addTicketText(bubble,"strong","",m.sender_role==="admin"?"You · Customer Service":"Customer");
   addTicketText(bubble,"p","admin-ticket-body",m.message);
