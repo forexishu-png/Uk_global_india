@@ -936,7 +936,7 @@ body.light-mode .pin-field-label,body.light-mode .pin-help-links button{color:#7
 
 
 
-/* Smooth, consistent motion polish */
+.wallet-bank-selling-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding-top:10px;border-top:1px solid #393123}.wallet-bank-selling-status{font-size:11px;font-weight:800;letter-spacing:.2px}.wallet-bank-selling-status.is-active{color:#43d98a}.wallet-bank-selling-status.is-stopped{color:#ff7777}\n/* Smooth, consistent motion polish */
 html{scroll-behavior:smooth;scroll-padding-top:18px}
 #dashboard section[style*="display: block"]{animation:ukFadeUp .32s cubic-bezier(.22,.8,.24,1) both}
 @keyframes ukFadeUp{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
@@ -2885,15 +2885,17 @@ async function loadWalletBankAccounts(){
   const head=document.createElement("div");head.className="wallet-bank-item-head";
   const name=document.createElement("strong");name.textContent=account.bank_name||"Bank account";
   head.appendChild(name);
-  if(account.is_primary){const tag=document.createElement("span");tag.className="wallet-primary-tag";tag.textContent="PRIMARY";head.appendChild(tag);}
+  const sellingEnabled=sellingByAccount.get(account.id)!==false;
   const meta=document.createElement("div");meta.className="wallet-bank-meta";
   meta.textContent=(account.account_holder||"") + " · Account ending " + account.account_last4 + " · IFSC " + account.ifsc;
-  const sellingEnabled=sellingByAccount.get(account.id)!==false;
-  const selling=document.createElement("button");selling.type="button";selling.className="selling-switch wallet-selling-mini "+(sellingEnabled?"is-on":"is-off");selling.dataset.enabled=String(sellingEnabled);selling.setAttribute("role","switch");selling.setAttribute("aria-checked",String(sellingEnabled));selling.setAttribute("aria-label",sellingEnabled?"Turn selling off for this bank":"Turn selling on for this bank");selling.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(sellingEnabled?"ON":"OFF")+'</span>';selling.addEventListener("click",()=>toggleWalletBankSelling(account.id,selling));head.appendChild(selling);
+  const sellingRow=document.createElement("div");sellingRow.className="wallet-bank-selling-row";
+  const sellingStatus=document.createElement("span");sellingStatus.className="wallet-bank-selling-status "+(sellingEnabled?"is-active":"is-stopped");sellingStatus.textContent=sellingEnabled?"Selling active":"Selling stopped";
+  const selling=document.createElement("button");selling.type="button";selling.className="selling-switch wallet-selling-mini "+(sellingEnabled?"is-on":"is-off");selling.dataset.enabled=String(sellingEnabled);selling.setAttribute("role","switch");selling.setAttribute("aria-checked",String(sellingEnabled));selling.setAttribute("aria-label",sellingEnabled?"Turn selling off for this bank":"Turn selling on for this bank");selling.innerHTML='<span class="selling-switch-track"><span class="selling-switch-knob"></span></span><span class="selling-switch-text">'+(sellingEnabled?"ON":"OFF")+'</span>';selling.addEventListener("click",()=>toggleWalletBankSelling(account.id,selling));
+  sellingRow.append(sellingStatus,selling); 
   const actions=document.createElement("div");actions.className="wallet-bank-actions";
   const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editWalletBank(account));actions.appendChild(edit);
   const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Delete";remove.addEventListener("click",()=>deleteWalletBank(account.id));actions.appendChild(remove);
-  card.append(head,meta,actions);list.appendChild(card);
+  card.append(head,meta,sellingRow,actions);list.appendChild(card);
  });
 }
 let bankBindSuccessTimer=null;
@@ -2967,6 +2969,8 @@ async function toggleWalletBankSelling(id,button){
  button.setAttribute("aria-label",next?"Turn selling off for this bank":"Turn selling on for this bank");
  const text=button.querySelector(".selling-switch-text");
  if(text)text.textContent=next?"ON":"OFF";
+ const status=button.parentElement?.querySelector(".wallet-bank-selling-status");
+ if(status){status.textContent=next?"Selling active":"Selling stopped";status.classList.toggle("is-active",next);status.classList.toggle("is-stopped",!next);}
  message(next?"Selling enabled for this bank.":"Selling disabled for this bank.","success");
 }
 async function editWalletBank(account){
