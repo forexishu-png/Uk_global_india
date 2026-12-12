@@ -1354,6 +1354,9 @@ input,select,textarea{min-width:0}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Profile editor modal and VIP task center */
+.profile-pencil-btn{display:inline-flex;align-items:center;gap:6px;width:auto;margin:10px 0 0;padding:7px 10px;border:1px solid #806638;border-radius:9px;background:#d9b45b16;color:#f0d58d;font-size:11px;box-shadow:none}.profile-pencil-btn span{font-size:10px}.profile-editor-overlay,.vip-center-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:#050505df;backdrop-filter:blur(9px)}.profile-editor-dialog,.vip-center-dialog{position:relative;width:min(680px,100%);max-height:88vh;overflow:auto;padding:18px;border:1px solid #806638;border-radius:20px;background:linear-gradient(145deg,#201d17,#0c0c0b);box-shadow:0 22px 70px #000c}.profile-editor-dialog .premium-details-panel{margin:0}.profile-modal-close{width:34px;height:34px;display:grid;place-items:center;margin:0 0 10px auto;padding:0;border:1px solid #745b31;border-radius:50%;background:#211b12;color:#f4d58b;font-size:23px;line-height:1;box-shadow:none}.vip-center-dialog{width:min(760px,100%);padding:18px}.vip-center-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vip-center-head h2{margin:0;color:#f3dfb1;font-size:22px}.vip-level-scroll{display:flex;flex-direction:column;gap:13px;max-height:66vh;overflow-y:auto;padding:4px 5px 8px 0;overscroll-behavior:contain}.vip-level-card{min-width:0;padding:15px;border:1px solid #715a31;border-radius:15px;background:linear-gradient(145deg,#242017,#11100e)}.vip-level-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.vip-level-top strong{color:#f3dfb1;font-size:15px}.vip-level-top span{padding:5px 8px;border-radius:99px;background:#2b3822;color:#a9d68e;font-size:9px;font-weight:900;letter-spacing:1px}.vip-commission{margin:10px 0 14px;color:#c9b991;font-size:12px}.vip-commission b{color:#f2d58e;font-size:15px}.vip-task-scroll{display:flex;gap:11px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}.vip-task-card{flex:0 0 min(235px,78vw);min-height:160px;padding:13px;border:1px solid #4d402a;border-radius:12px;background:linear-gradient(145deg,#1c1a15,#0e0d0b);scroll-snap-align:start}.vip-task-index{color:#b99a5d;font-size:9px;font-weight:900;letter-spacing:1px}.vip-task-card h3{min-height:38px;margin:8px 0;color:#f0dfb8;font-size:13px;line-height:1.4}.vip-task-reward{color:#f0d18a;font-size:18px;font-weight:900}.vip-task-reward small{display:block;margin-top:2px;color:#a99a7a;font-size:9px;font-weight:600}.vip-task-card button{width:auto;margin:10px 0 0;padding:8px 12px;border:1px solid #8b6b35;border-radius:8px;background:#302416;color:#f4d58b;font-size:10px;box-shadow:none}.vip-level-locked{position:relative;overflow:hidden;min-height:90px}.vip-level-locked:after{content:"";position:absolute;inset:0;background:#0808089c;backdrop-filter:blur(4px)}.vip-level-locked p{position:relative;z-index:1;margin:12px 0 0;color:#f1d28b;font-size:12px;font-weight:900}.vip-level-locked .vip-level-top{filter:blur(1.5px)}.vip-center-footnote{margin:12px 2px 0;color:#9e927b;font-size:10px;line-height:1.5}@media(max-width:480px){.profile-editor-dialog,.vip-center-dialog{padding:13px}.vip-center-head h2{font-size:19px}.vip-task-card{flex-basis:78vw}}
 </style>
 <style id="ownerUpiFloatStyles">
 #ownerUpiFloatButton{display:none;position:fixed;right:20px;bottom:112px;z-index:10001;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #f2d58d;border-radius:50%;background:radial-gradient(circle at 30% 25%,#806331,#3b2b13 72%);color:#fff0c5;font-size:27px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #d9b45b66;place-items:center}
@@ -1785,7 +1788,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="dash-heading"><div><span class="profile-kicker">UK PAYMENTS GLOBAL · MEMBER CENTRE</span><h2>My profile</h2><p class="welcome">Your identity, account details and shortcuts in one place.</p></div></div>
 
     <div class="premium-member-card">
-     <div class="premium-card-top"><span class="premium-brand-mark">UK <i>PG</i></span><span class="premium-member-chip">✦ VIP MEMBER</span></div>
+     <div class="premium-card-top"><span class="premium-brand-mark">UK <i>PG</i></span><button type="button" class="premium-member-chip" onclick="openVipTaskCenter()" aria-label="Open VIP 1 task center">✦ VIP 1　›</button></div>
      <div class="premium-identity-row">
       <div class="premium-avatar-wrap">
        <img id="avatarPreview" class="avatar-preview premium-avatar" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23211c12'/%3E%3Ctext x='60' y='76' font-size='48' text-anchor='middle' fill='%23f3d98e'%3E+%3C/text%3E%3C/svg%3E">
@@ -1795,13 +1798,15 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div class="premium-identity-label">MEMBER IDENTITY</div>
        <h3 id="profileDisplayHeading">Welcome</h3>
        <p id="profileUsernameDisplay">@username</p>
-       <div class="premium-uid-row"><span>UID</span><strong id="profileUidDisplay">Loading...</strong><button type="button" onclick="copyAccountUid()" aria-label="Copy member UID">Copy</button></div>
+       <div class="premium-uid-row"><span>UID</span><strong id="profileUidDisplay">Loading...</strong><button type="button" onclick="copyAccountUid()" aria-label="Copy member UID">Copy</button></div><button type="button" class="profile-pencil-btn" onclick="openProfileEditor()" aria-label="Edit profile">✎ <span>Edit profile</span></button>
       </div>
      </div>
      <div class="premium-card-bottom"><div><span>MEMBER SINCE</span><strong id="profileMemberSince">—</strong></div><div class="premium-account-mark"><span class="premium-status-dot"></span> SIGNED IN</div></div>
      <div class="premium-card-watermark">UKPG</div>
     </div>
 
+
+    <div id="vipTaskCenterOverlay" class="vip-center-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="vipCenterTitle"><div class="vip-center-dialog"><div class="vip-center-head"><div><span class="profile-kicker">MEMBER BENEFITS</span><h2 id="vipCenterTitle">VIP Task Center</h2></div><button type="button" class="profile-modal-close" onclick="closeVipTaskCenter()" aria-label="Close VIP Task Center">×</button></div><div class="vip-level-scroll" aria-label="VIP levels"><article class="vip-level-card vip-level-active"><div class="vip-level-top"><strong>VIP 1 · Current level</strong><span>ACTIVE</span></div><p class="vip-commission">Commission rate: <b>4% + ₹3</b></p><div class="vip-task-scroll"><article class="vip-task-card"><span class="vip-task-index">TASK 01</span><h3>Complete ₹1,000 in one order</h3><div class="vip-task-reward">₹100 <small>Promotional credit</small></div><button type="button" onclick="showVipTaskInfo()">View task</button></article><article class="vip-task-card"><span class="vip-task-index">TASK 02</span><h3>Complete ₹5,000 transaction</h3><div class="vip-task-reward">₹100 <small>Promotional credit</small></div><button type="button" onclick="showVipTaskInfo()">View task</button></article><article class="vip-task-card"><span class="vip-task-index">TASK 03</span><h3>Complete ₹50K buy/sell</h3><div class="vip-task-reward">₹1,300 <small>Promotional credit</small></div><button type="button" onclick="showVipTaskInfo()">View task</button></article></div></article><article class="vip-level-card vip-level-locked"><div class="vip-level-top"><strong>VIP 2</strong><span>LOCKED</span></div><p>Complete VIP 1</p><div class="vip-task-scroll"><article class="vip-task-card"><h3>Complete ₹60K transaction</h3><div class="vip-task-reward">VIP 2 task</div></article></div></article><article class="vip-level-card vip-level-locked"><div class="vip-level-top"><strong>VIP 3</strong><span>LOCKED</span></div><p>Complete VIP 1</p></article><article class="vip-level-card vip-level-locked"><div class="vip-level-top"><strong>VIP 4</strong><span>LOCKED</span></div><p>Complete VIP 1</p></article></div><p class="vip-center-footnote">Promotional credit is recorded in your transaction history when a reward is approved and credited.</p></div></div>
     <div class="premium-quick-grid">
      <button type="button" class="premium-quick-card" onclick="openTab('wallet',null)"><span class="premium-quick-icon">▤</span><span><strong>My Wallet</strong><small>View wallet details</small></span><b>›</b></button>
      <button type="button" class="premium-quick-card" onclick="openTab('wallet',null)"><span class="premium-quick-icon">⌑</span><span><strong>Bank Accounts</strong><small>Manage linked accounts</small></span><b>›</b></button>
@@ -1813,7 +1818,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="premium-progress-track"><span id="profileCompletionBar" style="width:0%"></span></div>
     <p class="premium-completion-note">Complete your details to keep your account information up to date.</p>
 
-    <div class="panel premium-details-panel">
+    <div id="profileEditorOverlay" class="profile-editor-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="profileEditorTitle"><div class="profile-editor-dialog"><button type="button" class="profile-modal-close" onclick="closeProfileEditor()" aria-label="Close edit profile">×</button><div class="panel premium-details-panel">
      <div class="premium-panel-heading"><div><span class="profile-kicker">PERSONAL INFORMATION</span><h3>Edit profile</h3></div><span class="premium-lock-mark">✦ PRIVATE</span></div>
      <div class="profile-editor premium-profile-editor">
       <div class="avatar-column">
@@ -1836,7 +1841,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div class="profile-hint">Your profile photo is stored in your account's private storage folder. Only share contact details you are comfortable providing.</div>
       </div>
      </div>
-    </div>
+    </div></div></div>
 
     <div class="premium-section-heading premium-shortcut-heading"><div><span class="profile-kicker">MORE SERVICES</span><h3>Quick access</h3></div></div>
     <div class="profile-app-grid">
@@ -2895,6 +2900,13 @@ async function copyAccountUid(){
  }
 }
 
+
+function openProfileEditor(){const el=document.getElementById("profileEditorOverlay");if(el)el.style.display="flex";}
+function closeProfileEditor(){const el=document.getElementById("profileEditorOverlay");if(el)el.style.display="none";}
+function openVipTaskCenter(){const el=document.getElementById("vipTaskCenterOverlay");if(el)el.style.display="flex";}
+function closeVipTaskCenter(){const el=document.getElementById("vipTaskCenterOverlay");if(el)el.style.display="none";}
+function showVipTaskInfo(){message("Task progress and promotional credit are subject to transaction verification and approval.","info",4500);}
+
 function updateProfilePresentation(){
  const name=(document.getElementById("profileName")?.value || "").trim();
  const username=(document.getElementById("profileUsername")?.value || "").trim();
@@ -2959,14 +2971,14 @@ function previewAvatar(event){
 }
 
 async function saveProfile(){
- if(!activeUser){ message("Please log in again.","error"); return; }
+ if(!activeUser){ message("Please log in again.","error"); return false; }
  const fullName = document.getElementById("profileName").value.trim();
  const mobile = document.getElementById("profilePhone").value.trim();
  const telegram = document.getElementById("profileTelegram").value.trim();
  const btn = document.getElementById("saveProfileBtn");
- if(!fullName){ message("Enter your full name.","error"); return; }
- if(mobile && !/^[6-9][0-9]{9}$/.test(mobile)){ message("Enter a valid 10-digit Indian mobile number.","error"); return; }
- if(telegram && !/^@?[A-Za-z0-9_]{5,32}$/.test(telegram)){ message("Enter a valid Telegram username.","error"); return; }
+ if(!fullName){ message("Enter your full name.","error"); return false; }
+ if(mobile && !/^[6-9][0-9]{9}$/.test(mobile)){ message("Enter a valid 10-digit Indian mobile number.","error"); return false; }
+ if(telegram && !/^@?[A-Za-z0-9_]{5,32}$/.test(telegram)){ message("Enter a valid Telegram username.","error"); return false; }
  btn.disabled = true;
  btn.textContent = "Saving...";
  try{
@@ -2994,8 +3006,11 @@ async function saveProfile(){
   }
   updateProfilePresentation();
   message("Profile saved successfully.","success");
+  closeProfileEditor();
+  return true;
  }catch(error){
   message(error.message || "Could not save profile. Please try again.","error");
+  return false;
  }finally{
   btn.disabled = false;
   btn.textContent = "Save profile";
