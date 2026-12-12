@@ -2158,6 +2158,11 @@ let activePinField = "pass";
 let appPinForCurrentSession = null;
 
 let toastTimer;
+const securityNoticeTextObserver=new MutationObserver(()=>removeSecurityLoadNotices());
+document.addEventListener("DOMContentLoaded",()=>{
+ removeSecurityLoadNotices();
+ securityNoticeTextObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+});
 
 document.addEventListener("DOMContentLoaded",()=>{
  renderSellingState();
@@ -2230,9 +2235,22 @@ function snoozeSecurityNotice(){
  dismissSecurityNotice();
 }
 
+function isSecurityLoadNotice(value){
+ return /security\\s*check.*(?:could\\s*not|unable|fail|fetch|load)|(?:could\\s*not|unable|failed?).*(?:load|fetch).*(?:security\\s*check|captcha)|captcha.*(?:could\\s*not|unable|fail|fetch|load)/i.test(String(value||""));
+}
+function removeSecurityLoadNotices(root=document){
+ const nodes=root.querySelectorAll ? root.querySelectorAll("body *") : [];
+ for(const el of nodes){
+  if(el.closest("#authCaptchaWrap")) continue;
+  if(el.children.length===0 && isSecurityLoadNotice(el.textContent)){
+   const notice=el.closest("#toast,[role='alert'],.toast,.notification,.alert,.message,.error-message")||el;
+   if(notice.id!=="authCaptchaWrap") notice.remove();
+  }
+ }
+}
 function message(text,type,duration){
- // Suppress transient Turnstile/Supabase security-check fetch notices; keep the CAPTCHA challenge and server-side verification active.
- if(/security\s*check.*(could\s*not|unable|fail|fetch|load)|could\s*not.*(fetch|load).*security\s*check|captcha.*(fetch|load).*fail/i.test(String(text||""))){
+ // Suppress only the transient security-check load notification; keep CAPTCHA and server-side verification active.
+ if(isSecurityLoadNotice(text)){
   const existingToast=document.getElementById("toast");
   if(existingToast) existingToast.classList.remove("show");
   return;
