@@ -1877,6 +1877,16 @@ body.page-scroll-lock{
 }
 
 </style>
+<style id="global-resilience-styles">
+:root{color-scheme:dark}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #f3d98e!important;outline-offset:3px!important}
+button,[role="button"]{-webkit-tap-highlight-color:transparent}
+#ukpgConnectionBanner{position:fixed;left:50%;top:10px;z-index:10050;transform:translateX(-50%);width:min(560px,calc(100% - 20px));padding:11px 14px;border-radius:12px;border:1px solid #d7a64b;background:#302512;color:#ffe9b5;box-shadow:0 12px 30px #0009;font-size:12px;font-weight:700;text-align:center;display:none}
+#ukpgConnectionBanner.is-offline{display:block;border-color:#e46a70;background:#39191c;color:#ffe0e1}
+#ukpgConnectionBanner.is-online{display:block;border-color:#4cbd80;background:#153324;color:#dcffea}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@supports(padding:max(0px)){#bottomDock{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+</style>
 </head>
 <body>
 
@@ -5444,6 +5454,22 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
   }catch(error){ console.warn("App offline/update support unavailable:",error); }
  });
 }
+
+// Global connection and error resilience.
+(function(){
+ function connectionBanner(){
+  let banner=document.getElementById("ukpgConnectionBanner");
+  if(!banner){banner=document.createElement("div");banner.id="ukpgConnectionBanner";banner.setAttribute("role","status");banner.setAttribute("aria-live","polite");document.body.appendChild(banner);}
+  if(!navigator.onLine){banner.className="is-offline";banner.textContent="You're offline. Changes may not save until your connection returns.";return;}
+  if(banner.classList.contains("is-offline")){banner.className="is-online";banner.textContent="Connection restored.";setTimeout(()=>{if(banner.classList.contains("is-online"))banner.className="";},2600);}
+  else banner.className="";
+ }
+ window.addEventListener("online",connectionBanner);
+ window.addEventListener("offline",connectionBanner);
+ window.addEventListener("error",event=>{console.error("UKPG page error:",event.message||"Unknown error");});
+ window.addEventListener("unhandledrejection",event=>{console.error("UKPG unhandled action error:",event.reason);if(typeof message==="function"&&navigator.onLine)message("A page action did not finish. Please retry; if it continues, contact support.","error",5500);});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",connectionBanner,{once:true});else connectionBanner();
+})();
 </script>
 </body>
 </html>
