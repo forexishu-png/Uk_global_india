@@ -1129,6 +1129,9 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 }
 
 
+/* Keep the dashboard brand text clear of Wallet and Support page headings. */
+#dashboard.wallet-support-page .dash-brand>div{display:none!important}
+#dashboard.wallet-support-page .dash-brand{flex:0 0 auto;min-width:0}
 /* UK Payments Global — compact royal UPI card */
 .wallet-upi-card{
  position:relative;overflow:hidden;margin:12px auto 0;max-width:540px;padding:15px 16px 13px;
@@ -4403,6 +4406,7 @@ function openTab(name,button){
  // Use normal document scrolling for every dashboard tab. Reset scroll when
  // switching pages so Wallet / Transaction History never opens below its content.
  document.getElementById("dashboard").classList.toggle("home-identity-visible",name==="overview");
+ document.getElementById("dashboard").classList.toggle("wallet-support-page",name==="wallet"||name==="support");
  document.getElementById("dashboard").classList.remove("page-scroll-active");
  document.body.classList.remove("page-scroll-lock");
  const dashMain=document.querySelector("#dashboard .dash-main");
