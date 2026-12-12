@@ -3826,7 +3826,11 @@ async function saveWalletBankAccount(event){
   const {data,error}=await client.rpc("add_my_bank_account",{p_account_holder:accountHolder,p_account_number:accountNumber,p_ifsc:ifsc,p_bank_name:bankName,p_pin:pin});
   if(error)throw error;
   if(!data?.success){if(data?.code==="BANK_ACCOUNT_EXISTS")message("This account already exists.","error",5000);throw new Error(data?.message||"Bank account could not be saved.");}
-  form.reset();closeBankSetupModal();showBankBindSuccess();await loadWalletBankAccounts();
+  form.reset();closeBankSetupModal();showBankBindSuccess();
+  await loadWalletBankAccounts();
+  // Automatically issue the one-time promotional Bank Bonus after a bank account is saved.
+  await refreshBankBonusTaskStatus();
+  await claimBankBonusDemo();
  }catch(error){const errorText=error?.message||"Bank account could not be saved.";if(errorText.toLowerCase().includes("this account already exists")){alert("This account already exists.");}else{message(errorText,"error",5500);}}
  finally{btn.disabled=false;btn.textContent="Save Bank Account";}
 }
