@@ -1808,6 +1808,58 @@ body.page-scroll-lock{
   overflow:visible!important;
 }
 
+
+/* Keep profile save action visible at the top-right while editing */
+#profileEditorOverlay #saveProfileBtn{
+  position:fixed!important;
+  top:10px!important;
+  right:58px!important;
+  z-index:10020!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:76px!important;
+  max-width:none!important;
+  min-height:40px!important;
+  margin:0!important;
+  padding:9px 14px!important;
+  border-radius:10px!important;
+  box-shadow:0 4px 16px #0009!important;
+  pointer-events:auto!important;
+  cursor:pointer!important;
+}
+#profileEditorOverlay .profile-modal-close{
+  position:fixed!important;
+  top:10px!important;
+  right:10px!important;
+  z-index:10021!important;
+  width:40px!important;
+  height:40px!important;
+  margin:0!important;
+}
+#profileEditorOverlay .premium-panel-heading{
+  padding-right:120px!important;
+  min-height:44px;
+}
+#profileEditorOverlay .premium-profile-fields{
+  padding-top:4px;
+}
+@media(max-width:520px){
+  #profileEditorOverlay #saveProfileBtn{
+    top:8px!important;
+    right:56px!important;
+    min-width:70px!important;
+    min-height:38px!important;
+    padding:8px 11px!important;
+    font-size:12px!important;
+  }
+  #profileEditorOverlay .profile-modal-close{
+    top:8px!important;
+    right:8px!important;
+  }
+}
+
 </style>
 </head>
 <body>
