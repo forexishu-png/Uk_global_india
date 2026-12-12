@@ -1524,6 +1524,121 @@ label.admin-label,.profile-fields label{margin:8px 0 4px!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 
+<style id="uk-all-pages-spacing-refresh">
+/* Consistent compact spacing on every portal page; content remains naturally scrollable. */
+#dashboard .dash-layout,
+#dashboard .dash-main,
+#dashboard section[id^="tab-"]{
+ min-height:0!important;
+}
+#dashboard section[id^="tab-"]{
+ width:100%!important;
+ max-width:100%!important;
+ margin:0 auto!important;
+ padding:0!important;
+}
+#dashboard section[id^="tab-"] .dash-heading{
+ align-items:center!important;
+ gap:8px!important;
+ margin:0 0 10px!important;
+}
+#dashboard section[id^="tab-"] .dash-heading h2{
+ margin:0!important;
+ line-height:1.2!important;
+}
+#dashboard section[id^="tab-"] .dash-heading .welcome{
+ margin:3px 0 0!important;
+ line-height:1.4!important;
+}
+#dashboard section[id^="tab-"] .page-back-btn{
+ position:sticky!important;
+ top:max(6px,env(safe-area-inset-top))!important;
+ margin:0 0 9px!important;
+ padding:7px 11px!important;
+}
+#dashboard section[id^="tab-"] .panel,
+#dashboard section[id^="tab-"] .stat-card,
+#dashboard section[id^="tab-"] .quick-card,
+#dashboard section[id^="tab-"] .referral-hero,
+#dashboard section[id^="tab-"] .referral-link-panel,
+#dashboard section[id^="tab-"] .referral-level-panel,
+#dashboard section[id^="tab-"] .referral-info-panel,
+#dashboard section[id^="tab-"] .pin-setup-panel{
+ min-height:0!important;
+ margin-top:8px!important;
+ margin-bottom:8px!important;
+ padding:12px!important;
+}
+#dashboard section[id^="tab-"] .panel h3{
+ margin:0 0 8px!important;
+ line-height:1.3!important;
+}
+#dashboard section[id^="tab-"] .panel p,
+#dashboard section[id^="tab-"] .welcome,
+#dashboard section[id^="tab-"] .profile-hint{
+ line-height:1.45!important;
+}
+#dashboard section[id^="tab-"] .profile-line{
+ padding:9px 0!important;
+}
+#dashboard section[id^="tab-"] .admin-list{
+ gap:7px!important;
+}
+#dashboard section[id^="tab-"] .admin-ticket,
+#dashboard section[id^="tab-"] .admin-customer-card{
+ margin:7px 0!important;
+ padding:10px!important;
+}
+#dashboard section[id^="tab-"] .transactions-heading{
+ margin-bottom:7px!important;
+}
+#dashboard section[id^="tab-"] .activity-row{
+ padding:9px 0!important;
+}
+#dashboard section[id^="tab-"] .referral-hero{
+ gap:10px!important;
+}
+#dashboard section[id^="tab-"] .premium-member-card{
+ margin:7px 0 10px!important;
+ padding:14px!important;
+}
+#dashboard section[id^="tab-"] .premium-identity-row{
+ margin:14px 0 12px!important;
+}
+#dashboard section[id^="tab-"] .premium-quick-grid{
+ gap:8px!important;
+ margin:0 0 12px!important;
+}
+#dashboard section[id^="tab-"] input,
+#dashboard section[id^="tab-"] select,
+#dashboard section[id^="tab-"] textarea{
+ margin-top:4px!important;
+ margin-bottom:6px!important;
+}
+#dashboard section[id^="tab-"] label{
+ margin-top:7px!important;
+ margin-bottom:3px!important;
+}
+#dashboard section[id^="tab-"] button:not(.page-back-btn){
+ scroll-margin-top:8px;
+}
+#dashboard section[id^="tab-"] > :last-child{
+ margin-bottom:4px!important;
+}
+@media(max-width:700px){
+ #dashboard .dash-main{padding:9px 9px 16px!important}
+ #dashboard section[id^="tab-"] .dash-heading{margin-bottom:8px!important}
+ #dashboard section[id^="tab-"] .panel,
+ #dashboard section[id^="tab-"] .stat-card,
+ #dashboard section[id^="tab-"] .quick-card,
+ #dashboard section[id^="tab-"] .referral-hero,
+ #dashboard section[id^="tab-"] .referral-link-panel,
+ #dashboard section[id^="tab-"] .referral-level-panel,
+ #dashboard section[id^="tab-"] .referral-info-panel,
+ #dashboard section[id^="tab-"] .pin-setup-panel{padding:10px!important;margin-top:6px!important;margin-bottom:6px!important}
+ #dashboard section[id^="tab-"] .premium-member-card{padding:12px!important}
+}
+</style>
 <style id="uk-floating-back-button">
 /* Keep Back at the top of its page without covering other controls. */
 .page-back-btn{
