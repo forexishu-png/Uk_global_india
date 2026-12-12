@@ -1486,6 +1486,12 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
 </div>
 
 <input id="email" type="text" placeholder="Username" autocomplete="username">
+<div id="signupOtpBox" style="display:none">
+ <p style="color:#d9c58f;font-size:13px;text-align:center;line-height:1.5">Enter the 6-digit verification code sent to your email. No confirmation link is required.</p>
+ <input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit email OTP">
+ <button type="button" class="auth-control" style="width:100%;margin:5px 0" onclick="resendSignupOtp()">Resend OTP</button>
+ <button type="button" class="auth-control" style="width:100%;margin:5px 0" onclick="cancelSignupOtp()">Back to registration</button>
+</div>
 <div class="password-wrap">
 <input id="password" type="password" placeholder="Password" autocomplete="current-password">
 <button class="eye-button" type="button" onclick="togglePassword()" aria-label="Show password" title="Show / hide password">
@@ -2112,6 +2118,8 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isRegister = false;
 let loginWithEmail = false;
+let awaitingSignupOtp = false;
+let pendingSignupEmail = "";
 let activeUser = null;
 let currentAvatarPath = null;
 let currentAccountUid = null;
@@ -2307,7 +2315,22 @@ function togglePassword(){
 }
 
 async function submitAuth(){
- const identifier = document.getElementById("email").value.trim();
+ if(awaitingSignupOtp){
+   const token=document.getElementById("signupOtp").value.trim();
+   if(!/^[0-9]{6}$/.test(token)){message("Enter the 6-digit OTP sent to your email.","error");return;}
+   const btn=document.getElementById("mainButton");btn.disabled=true;message("Verifying email OTP...");
+   try{
+    const verified=await client.auth.verifyOtp({email:pendingSignupEmail,token:token,type:"signup"});
+    if(verified.error)throw verified.error;
+    awaitingSignupOtp=false;pendingSignupEmail="";
+    document.getElementById("signupOtpBox").style.display="none";
+    showDashboard(verified.data.user);await recordLogin(verified.data.user);
+    message("Email verified. Account created successfully.","success");
+   }catch(error){message(error.message||"OTP verification failed. Check the code and try again.","error");}
+   finally{btn.disabled=false;}
+   return;
+  }
+  const identifier = document.getElementById("email").value.trim();
  const email = isRegister || loginWithEmail ? identifier : "";
  const password = document.getElementById("password").value;
  const rememberEmail = document.getElementById("rememberEmail").checked;
@@ -2360,7 +2383,7 @@ async function submitAuth(){
     password,
     options:{
      data:{username,full_name:username,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\d{6}$/)?.[0] || null},
-     emailRedirectTo:window.location.origin
+     
     }
    });
 
@@ -2372,7 +2395,19 @@ async function submitAuth(){
     throw result.error;
    }
 
-   message("Registration submitted. Check your email to confirm your account.","success");
+   awaitingSignupOtp=true;pendingSignupEmail=email;
+    document.getElementById("registerFields").style.display="none";
+    document.getElementById("registerPolicy").style.display="none";
+    document.getElementById("email").style.display="none";
+    document.getElementById("password").parentElement.style.display="none";
+    document.getElementById("loginMethodToggle").style.display="none";
+    document.getElementById("signupOtpBox").style.display="block";
+    document.getElementById("signupOtp").value="";
+    document.getElementById("mainButton").textContent="Verify OTP";
+    document.getElementById("switchText").style.display="none";
+    const forgotLink=document.querySelector('#auth .switch a[onclick="forgotPassword()"]');
+    if(forgotLink&&forgotLink.parentElement)forgotLink.parentElement.style.display="none";
+    message("A 6-digit verification code has been sent to your email. Enter it here to activate your account.","success",7000);
   }else{
    if(loginWithEmail){
     result = await client.auth.signInWithPassword({email,password});
@@ -2397,6 +2432,31 @@ async function submitAuth(){
  }finally{
   btn.disabled = false;
  }
+}
+
+async function resendSignupOtp(){
+ if(!pendingSignupEmail)return;
+ const btn=document.querySelector("#signupOtpBox button");
+ if(btn)btn.disabled=true;
+ message("Sending a new verification code...");
+ try{
+  const response=await client.auth.resend({type:"signup",email:pendingSignupEmail});
+  if(response.error)throw response.error;
+  message("A new 6-digit OTP has been sent. Use the latest code.","success",6000);
+ }catch(error){message(error.message||"Could not resend OTP. Please try again later.","error");}
+ finally{if(btn)btn.disabled=false;}
+}
+function cancelSignupOtp(){
+ awaitingSignupOtp=false;pendingSignupEmail="";
+ document.getElementById("signupOtpBox").style.display="none";
+ document.getElementById("email").style.display="";
+ document.getElementById("password").parentElement.style.display="";
+ isRegister=true;
+ document.getElementById("registerFields").style.display="block";
+ document.getElementById("registerPolicy").style.display="block";
+ document.getElementById("mainButton").textContent="Create Account";
+ document.getElementById("switchText").style.display="";
+ message("Return to registration and submit your details again.","info");
 }
 
 async function forgotPassword(){
