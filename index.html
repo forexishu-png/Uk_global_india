@@ -3031,14 +3031,14 @@ function completeDemoTaskAndClaim(key,amount,title){
 function claimDemoPromotionalBonus(key,amount,title){
  const claims=getDemoPromotionalClaims();
  if(claims.some(row=>row.key===key)){message("This demo promotional bonus has already been claimed.","info");return;}
- const entry={key,amount:Number(amount),title,claimedAt:new Date().toISOString(),type:"Demo Promotional Bonus Points",message:"Claimed "+amount+" demo promotional points"};
+ const entry={key,amount:Number(amount),title,claimedAt:new Date().toISOString(),type:"Demo Promotional Bonus",message:"Claimed demo promotional amount ₹"+Number(amount).toLocaleString("en-IN")};
  claims.unshift(entry);
  localStorage.setItem("ukpg_demo_promotional_claims_"+(activeUser?.id||"guest"),JSON.stringify(claims));
  const buttonIds={"new-user":"claimDemoNewUserBonus","bank-bind":"claimDemoBankBindBonus","signup-bonus":"claimDemoSignupBonus"};
  const button=buttonIds[key]?document.getElementById(buttonIds[key]):null;
- if(button){button.disabled=true;button.textContent="Claimed "+amount+" Demo Promotional Points";button.style.opacity=".65";}
+ if(button){button.disabled=true;button.textContent="Claimed ₹"+Number(amount).toLocaleString("en-IN")+" Promotional Bonus";button.style.opacity=".65";}
  loadPromotionalCredit();
- message("Claimed "+amount+" demo promotional points · No cash value","success",4500);
+ message("Claimed demo promotional amount ₹"+Number(amount).toLocaleString("en-IN")+" · No cash value","success",4500);
 }
 async function loadPromotionalCredit(){
  if(!activeUser)return;
@@ -3048,7 +3048,7 @@ async function loadPromotionalCredit(){
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
  const status=document.getElementById("balanceStatus");
- if(overviewAmount)overviewAmount.textContent=points.toLocaleString("en-IN")+" pts";
+ if(overviewAmount)overviewAmount.textContent="₹"+points.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  if(detailsAmount)detailsAmount.textContent=points.toLocaleString("en-IN")+" pts";
  if(label)label.textContent="Account Balance";
  if(status)status.textContent="Demo only · no cash value · non-transferable · not withdrawable";
@@ -3058,19 +3058,19 @@ async function loadPromotionalCredit(){
   if(!claims.length){target.textContent="No demo promotional claims yet.";return;}
   claims.forEach(entry=>{
    const row=document.createElement("div");row.className="activity-row";
-   const amount=document.createElement("strong");amount.textContent="+"+Number(entry.amount||0).toLocaleString("en-IN")+" pts";amount.style.color="#79d99a";
+   const amount=document.createElement("strong");amount.textContent="+₹"+Number(entry.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});amount.style.color="#79d99a";
    const detail=document.createElement("span");detail.textContent="Promotional Bonus · "+entry.message+" · Demo only";
    const when=document.createElement("span");when.textContent=new Date(entry.claimedAt).toLocaleString();
    row.append(when,detail,amount);target.appendChild(row);
   });
  };
  const detailsHistory=document.getElementById("balanceDetailsHistory");
- if(detailsHistory)detailsHistory.textContent="Demo points have no cash value. They are not a payment balance and cannot be transferred, redeemed or withdrawn.";
+ if(detailsHistory)detailsHistory.textContent="Amounts are displayed in ₹ for demo illustration only. They have no cash value, are not a payment balance, and cannot be transferred, redeemed or withdrawn.";
  renderRows(document.getElementById("activityRecords"));
  renderRows(document.getElementById("homeTransactions"));
  [["new-user","claimDemoNewUserBonus",77],["bank-bind","claimDemoBankBindBonus",77],["signup-bonus","claimDemoSignupBonus",99]].forEach(([key,id,amount])=>{
   const claimButton=document.getElementById(id);
-  if(claimButton&&claims.some(row=>row.key===key)){claimButton.disabled=true;claimButton.textContent="Claimed "+amount+" Demo Promotional Points";claimButton.style.opacity=".65";}
+  if(claimButton&&claims.some(row=>row.key===key)){claimButton.disabled=true;claimButton.textContent="Claimed ₹"+Number(amount).toLocaleString("en-IN")+" Promotional Bonus";claimButton.style.opacity=".65";}
  });
 }
 function showDashboard(user){
