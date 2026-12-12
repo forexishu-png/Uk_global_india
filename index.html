@@ -1438,6 +1438,92 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
 .upi-binding-retry-countdown{margin:9px 0;font-weight:800;font-variant-numeric:tabular-nums}
 @keyframes upiSuccessPop{0%{transform:scale(.72);opacity:.25}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 </style>
+
+<style id="uk-compact-layout-refresh">
+/* Compact, information-first layout across the portal */
+html{scroll-behavior:smooth}
+#dashboard.card{width:min(100%,1320px)!important;max-width:1320px!important}
+.dash-top{padding:12px 20px!important;min-height:68px}
+.dash-brand img{width:48px!important;height:42px!important}
+.dash-main{width:100%!important;max-width:1180px!important;padding:16px 20px 28px!important}
+.dash-heading{margin:2px 0 12px!important}
+.dash-heading h2{font-size:clamp(19px,2.5vw,24px)!important;margin:0 0 3px!important}
+.welcome,.status-note{line-height:1.45!important}
+.welcome-strip{padding:13px 17px!important;margin:0 0 12px!important;min-height:74px}
+.welcome-strip h2{font-size:20px!important;margin:3px 0!important}
+.welcome-strip p{font-size:12px!important}
+.welcome-mark{width:40px!important;height:40px!important}
+.announcement-stack{gap:7px!important;margin-bottom:10px!important}
+.announcement-card{padding:10px 13px!important}
+.announcement-card p{margin-top:4px!important;line-height:1.4!important}
+.balance-card{max-width:none!important;min-height:130px!important;margin:8px 0 12px!important;padding:18px 22px!important;border-radius:17px!important}
+.balance-amount{font-size:clamp(29px,5vw,40px)!important;margin:9px 0 12px!important}
+.promo-note{font-size:10px!important;margin-top:2px!important}
+.balance-details{padding:8px 15px!important;min-height:36px!important}
+.quick-links{max-width:none!important;margin:0 0 12px!important;padding:6px!important}
+.quick-link-btn{min-height:54px!important;padding:6px 9px!important}
+.transactions-preview{max-width:none!important;margin:0 0 12px!important;padding:12px 15px!important}
+.transactions-heading{padding-bottom:8px!important}
+.transactions-heading h3{margin:0!important}
+.home-transaction-row{padding:9px 3px!important}
+.panel,.referral-hero,.referral-link-panel,.referral-level-panel,.referral-info-panel,.balance-info-panel,.balance-history-panel,.pin-setup-panel{padding:14px!important}
+.panel{margin:10px 0!important}
+.panel h3{margin-bottom:8px!important}
+.stats-grid{gap:9px!important;margin:10px 0!important}
+.stat-card{padding:12px!important}
+.stat-value{margin-top:5px!important}
+.admin-ticket,.admin-customer-card{padding:12px!important}
+.admin-list{gap:9px!important}
+.page-back-btn{margin:0 0 10px!important;padding:8px 12px!important}
+input,select,textarea{padding:11px 12px!important;margin:5px 0!important}
+label.admin-label,.profile-fields label{margin:8px 0 4px!important}
+.bottom-dock{padding:5px!important}
+.bottom-dock button{padding:7px 4px!important}
+.dash-foot{padding:8px 0!important;margin-top:8px!important}
+@media(min-width:900px){
+ .dash-layout{width:100%}
+ .dash-main{padding:18px 26px 30px!important}
+ .balance-card{margin:8px 0 12px!important}
+ .quick-links{margin-bottom:12px!important}
+ .stats-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+}
+@media(max-width:700px){
+ body:has(#dashboard[style*="block"]){padding:3px 3px 96px!important}
+ #dashboard.card{margin:3px auto 10px!important;border-radius:14px!important}
+ .dash-top{padding:9px 10px!important;min-height:58px}
+ .dash-brand img{width:39px!important;height:36px!important}
+ .dash-main{padding:11px 10px 22px!important}
+ .welcome-strip{padding:10px 12px!important;margin-bottom:9px!important;min-height:62px}
+ .welcome-strip h2{font-size:17px!important}
+ .welcome-strip p{font-size:11px!important}
+ .welcome-mark{width:34px!important;height:34px!important;font-size:19px!important}
+ .balance-card{min-height:116px!important;padding:15px 14px!important;margin:7px 0 9px!important}
+ .balance-label{font-size:11px!important}
+ .balance-amount{font-size:clamp(27px,8vw,36px)!important;margin:7px 0 8px!important}
+ .quick-links{margin-bottom:9px!important;padding:4px!important}
+ .quick-link-btn{min-height:48px!important;padding:5px 4px!important}
+ .transactions-preview{padding:10px 11px!important;margin-bottom:9px!important}
+ .panel,.referral-hero,.referral-link-panel,.referral-level-panel,.referral-info-panel{padding:11px!important}
+ .panel{margin:8px 0!important}
+ .dash-heading{margin-bottom:9px!important}
+ .dash-heading h2{font-size:19px!important}
+ .stat-card{padding:10px!important}
+ .stat-label{font-size:10px!important}
+ .stat-value{font-size:18px!important}
+ .admin-ticket,.admin-customer-card{padding:10px!important}
+ .bottom-dock{bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;width:calc(100% - 12px)!important}
+ .bottom-dock button{padding:6px 2px!important;font-size:9px!important}
+ .bottom-dock .dock-icon{font-size:17px!important}
+}
+@media(max-width:380px){
+ .dash-main{padding-left:8px!important;padding-right:8px!important}
+ .account-identity{padding:5px!important}
+ .account-username,.account-uid{font-size:9px!important}
+ .quick-link-copy strong{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
 </head>
 <body>
 
