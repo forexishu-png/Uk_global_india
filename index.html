@@ -2046,7 +2046,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div id="announcementBanner" class="announcement-stack" aria-live="polite"></div>
     <div class="balance-card">
      <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
-     <div class="balance-label" id="balanceLabel">Payment Balance</div>
+     <div class="balance-label" id="balanceLabel">Promotional Balance</div>
      <div class="balance-amount" id="availableBalance">₹0.00</div>
      <button class="balance-details" type="button" onclick="openBalanceDetails()">Details</button>
     </div>
@@ -2204,11 +2204,11 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    
    <section id="tab-task" style="display:none">
  <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
- <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Complete available tasks and submit them for review.</p></div><span class="account-pill">TASKS</span></div>
+ <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Promotional rewards and task submissions.</p></div><span class="account-pill">VIP 1 · REWARDS</span></div>
  <div style="position:relative;overflow:hidden;margin:0 0 18px;padding:20px;border:1px solid #a98743;border-radius:18px;background:radial-gradient(circle at 90% 0%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005">
-  <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">AVAILABLE TASKS</div>
+  <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">PROMOTIONAL REWARDS · DISPLAY ONLY</div>
   <div id="taskAvailableCount" style="margin-top:7px;color:#f5d98e;font-size:32px;font-weight:900">—</div>
-  <div id="taskSubmissionCount" style="margin-top:5px;color:#bdb19a;font-size:11px">Your submissions and review status appear below.</div>
+  <div id="taskSubmissionCount" style="margin-top:5px;color:#bdb19a;font-size:11px">Promotional rewards are non-withdrawable; task submissions remain subject to review.</div>
  </div>
  <div id="memberTaskList" style="display:grid;gap:12px"><div class="panel"><p class="status-note">Loading tasks…</p></div></div>
  <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Task submissions are reviewed by the team. Approval status is not a wallet balance or payment confirmation. Never submit OTPs, PINs, passwords, or bank/UPI credentials.</div>
@@ -2954,7 +2954,7 @@ async function loadPromotionalCredit(){
  const status=document.getElementById("balanceStatus");
  if(overviewAmount)overviewAmount.textContent="₹0.00";
  if(detailsAmount)detailsAmount.textContent="₹0.00";
- if(label)label.textContent="Payment Balance";
+ if(label)label.textContent="Promotional Balance";
  if(status)status.textContent="Payments not enabled";
  const detailsHistory=document.getElementById("balanceDetailsHistory");
  if(detailsHistory)detailsHistory.textContent="No verified payment records. Payment gateway onboarding is pending.";
