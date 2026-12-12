@@ -3043,8 +3043,9 @@ function renderPremiumPromoTaskCards(){
   const amountNode=document.createElement("strong");amountNode.className="promo-task-amount";amountNode.textContent="₹"+amount.toLocaleString("en-IN");
   const action=document.createElement("button");action.type="button";action.className="promo-task-claim";
   const already=getDemoPromotionalClaims().some(row=>row.key===key);
-  action.textContent=already?"CLAIMED":"CLAIM";action.disabled=already;
-  action.addEventListener("click",event=>{event.stopPropagation();completeDemoTaskAndClaim(key,amount,title);});
+  action.textContent=already?"CLAIMED":"CLAIM";action.disabled=false;
+  action.setAttribute("aria-label",already?"Already claimed. Tap to view status.":"Claim promotional offer");
+  action.addEventListener("click",event=>{event.stopPropagation();if(getDemoPromotionalClaims().some(row=>row.key===key)){message("Already claimed.","info",2500);return;}completeDemoTaskAndClaim(key,amount,title);});
   const left=document.createElement("div");left.className="promo-task-brand";
   if(brand){brand.removeAttribute("style");left.appendChild(brand);}else left.textContent=title;
   const right=document.createElement("div");right.className="promo-task-action";right.append(amountNode,action);
