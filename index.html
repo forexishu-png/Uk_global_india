@@ -126,7 +126,7 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .premium-member-chip{padding:7px 10px;border:1px solid #b18c4d;border-radius:999px;background:#d9b45b18;color:#f4d58b;font-size:9px;font-weight:900;letter-spacing:1px;white-space:nowrap}
 .uk-vip-level-button{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;background:linear-gradient(120deg,#4a371c,#21190f);border-color:#d1a95b;box-shadow:inset 0 1px #fff2,0 3px 12px #d9b45b20}.uk-vip-level-button span:first-child{font-size:9px;letter-spacing:1.1px}.uk-vip-level-button strong{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#f3d993,#b58a40);color:#1a140b;font-size:11px}.uk-vip-level-arrow{font-size:17px;color:#f5dfa9}
 .premium-identity-row{display:flex;align-items:center;gap:17px;margin:24px 0 20px}
-.premium-avatar-wrap{position:relative;flex:0 0 88px;width:88px;height:88px}
+.premium-avatar-wrap{position:relative;flex:0 0 88px;width:88px;height:88px}.premium-avatar-wrap{cursor:pointer}.premium-avatar-wrap:focus-visible{outline:2px solid #f3d98e;outline-offset:5px;border-radius:50%}
 .premium-avatar{width:88px;height:88px;margin:0;border:2px solid #d9b45b;box-shadow:0 0 0 5px #d9b45b19,0 8px 20px #0008}
 .premium-avatar-edit{position:absolute;right:-3px;bottom:0;width:25px;height:25px;display:grid;place-items:center;border:1px solid #e4c57c;border-radius:50%;background:#332716;color:#f7dc9c;font-size:12px;pointer-events:none}
 .premium-identity-copy{min-width:0;flex:1}.premium-identity-label{font-size:9px;letter-spacing:1.4px;color:#b7a27a;font-weight:800}
@@ -1791,7 +1791,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="premium-member-card">
      <div class="premium-card-top"><span class="premium-brand-mark">UK <i>PG</i></span><button type="button" class="premium-member-chip uk-vip-level-button" onclick="openVipTaskCenter()" aria-label="Open UK VIP Level 1 task center"><span>✦ UK VIP LEVEL</span><strong>1</strong><span class="uk-vip-level-arrow">›</span></button></div>
      <div class="premium-identity-row">
-      <div class="premium-avatar-wrap">
+      <div class="premium-avatar-wrap" role="button" tabindex="0" onclick="openAvatarUpload()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAvatarUpload();}" aria-label="Upload profile photo">
        <img id="avatarPreview" class="avatar-preview premium-avatar" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23211c12'/%3E%3Ctext x='60' y='76' font-size='48' text-anchor='middle' fill='%23f3d98e'%3E+%3C/text%3E%3C/svg%3E">
        <span class="premium-avatar-edit">✦</span>
       </div>
@@ -2953,6 +2953,11 @@ async function loadProfile(){
   const {data:photo,error:photoError} = await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
   if(!photoError && photo?.signedUrl) document.getElementById("avatarPreview").src = photo.signedUrl;
  }
+}
+
+function openAvatarUpload(){
+ openProfileEditor();
+ document.getElementById("avatarFile").click();
 }
 
 function previewAvatar(event){
