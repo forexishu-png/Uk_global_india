@@ -2109,7 +2109,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <div class="wallet-upi-heading-row">
         <div class="wallet-upi-icon qr-hero-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 5h14v14H5zM9 9v6h6V9zM29 5h14v14H29zM33 9v6h6V9zM5 29h14v14H5zM9 33v6h6v-6zM25 25h6v6h-6zM35 25h8v6h-8zM25 35h6v8h-6zM35 35h4v4h-4zM41 35h2v8h-2z" /></svg></div>
         <h3>UPI Details</h3>
-        <span class="wallet-upi-link-count">LINK 1/5</span>
+        <span class="wallet-upi-link-count" id="walletUpiLinkCount">LINK 0/5</span>
        </div>
       <div id="walletUpiAccount" class="wallet-upi-account"><div class="wallet-empty">Loading your UPI details...</div></div>
       <button type="button" class="wallet-upi-add-cta" id="walletAddUpiBtn" onclick="openUpiAppPicker()">＋ Add UPI Account</button>
@@ -4023,7 +4023,7 @@ async function loadWalletUpiAccount(){
   client.from("upi_binding_requests").select("id,account_holder,upi_id,app_name,status,owner_decision,updated_at,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
  if(error){host.textContent="UPI details could not be loaded. Please refresh and try again.";return;}
- const accounts=Array.isArray(data)?data:[];host.replaceChildren();
+ const accounts=Array.isArray(data)?data:[];const linkCount=document.getElementById("walletUpiLinkCount");if(linkCount)linkCount.textContent="LINK "+Math.min(accounts.length,5)+"/5";host.replaceChildren();
  if(walletPendingUpiTimer){clearInterval(walletPendingUpiTimer);walletPendingUpiTimer=null;}
  if(latestRequest?.status==="resolved"&&!latestRequest?.owner_decision&&latestRequest.upi_id)renderWalletPendingUpiVerification(host,latestRequest);
  if(!accounts.length&&!(latestRequest?.status==="resolved"&&!latestRequest?.owner_decision)){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
