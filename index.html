@@ -1901,19 +1901,9 @@ button,[role="button"]{-webkit-tap-highlight-color:transparent}
   </div>
  </div>
 </div>
-<div id="bankBonusDemoModal" role="dialog" aria-modal="true" aria-labelledby="bankBonusDemoTitle" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:18px;background:#000b">
- <div style="width:min(100%,420px);padding:22px;border:1px solid #a98743;border-radius:16px;background:linear-gradient(145deg,#282116,#111);box-shadow:0 18px 50px #000b">
-  <div style="color:#d9b45b;font-size:10px;font-weight:900;letter-spacing:1.4px">PROMOTIONAL CREDIT</div>
-  <h3 id="bankBonusDemoTitle" style="margin:9px 0;color:#f5dfaa">Bank Bonus · ₹77</h3>
-  <p style="color:#c9bd9d;font-size:13px;line-height:1.6">Your saved bank account is used to unlock this one-time ₹77 Promotional Credit. Never share your OTP, PIN or banking passwords. This credit is for promotional use and cannot be withdrawn.</p>
-  <div id="bankBonusDemoActions"><button id="simulateBankBindButton" type="button" onclick="simulateBankBonusBinding()">Simulate Bank Binding</button><button type="button" class="secondary" onclick="closeBankBonusModal()">Close</button></div>
-  <div id="bankBonusClaimActions" style="display:none;margin-top:12px"><p style="color:#78d99a;font-size:12px;font-weight:800">Bank account saved · ₹77 Promotional Credit is ready to claim.</p><button id="claimBankBonusButton" type="button" onclick="claimBankBonusDemo()">Claim ₹77 Promotional Credit</button><button type="button" class="secondary" onclick="closeBankBonusModal()">Later</button></div>
- </div>
-</div>
-
 <div id="usdtInfoNotice" role="dialog" aria-modal="true" aria-labelledby="usdtInfoTitle">
  <div class="usdt-info-card">
-  <div class="usdt-info-tag">PROMOTIONAL · VIP-1</div>
+  <div class="usdt-info-tag">SERVICE INFORMATION</div>
   <h2 id="usdtInfoTitle">USDT Information</h2>
   <p>Please contact official customer support for information about available services.</p>
   <p class="usdt-info-note">For your security, never share your OTP, password, wallet recovery phrase or private keys.</p>
@@ -2049,9 +2039,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div id="announcementBanner" class="announcement-stack" aria-live="polite"></div>
     <div class="balance-card">
      <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
-     <div class="balance-label" id="balanceLabel">Account Balance</div>
-     <div class="promo-note">Promotional - VIP-1</div>
-     <div class="balance-amount" id="availableBalance">₹99.00</div>
+     <div class="balance-label" id="balanceLabel">Payment Balance</div>
+     <div class="balance-amount" id="availableBalance">₹0.00</div>
      <button class="balance-details" type="button" onclick="openBalanceDetails()">Details</button>
     </div>
     <div class="quick-links">
@@ -2062,7 +2051,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <span class="vip-level-icon" aria-hidden="true">♛</span><span class="vip-level-copy"><strong>VIP LEVEL</strong><small>LEVEL 1</small></span>
      </div>
      <button class="quick-link-btn" type="button" onclick="openTab('task',null)">
-      <span class="quick-link-icon task-icon">💰<span id="homeTaskClaimDot" class="claimable-dot" aria-label="Claimable promotional bonus"></span></span><span class="quick-link-copy"><strong>TASK</strong><small>Rewards</small></span>
+      <span class="quick-link-icon task-icon">₹</span><span class="quick-link-copy"><strong>PAYMENTS</strong><small>Services</small></span>
      </button>
     </div>
     <div class="transactions-preview">
@@ -2214,79 +2203,34 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    
    <section id="tab-task" style="display:none">
-     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-     <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Wallet and bank promotional information.</p></div><span class="account-pill">PROMOTIONAL DISPLAY</span></div>
-     <div style="position:relative;overflow:hidden;margin:0 0 22px;padding:22px 20px;border:1px solid #a98743;border-radius:18px;background:radial-gradient(circle at 90% 0%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005">
-      <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">TOTAL PROMOTIONAL REWARD</div>
-      <div id="taskPromotionalTotal" style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹0.00</div>
-      <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">Loading your promotional entries…</div>
-     </div>
-     <button id="newUserBonusButton" class="new-user-bonus-btn" type="button" style="width:100%;max-width:none;margin:0 0 22px;cursor:pointer" onclick="claimNewUserBonus()">
-      <span id="joinBonusClaimDot" class="claimable-dot" aria-label="Claimable promotional bonus"></span>
-      <span class="new-user-bonus-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="29" height="29" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 3.8 42 10v13.2c0 10.2-7.2 17.2-18 21C13.2 40.4 6 33.4 6 23.2V10L24 3.8Z" fill="#f2d58d" stroke="#ffe9b0" stroke-width="1.5"/><path d="M13 17h22M13 24h22M13 31h13" stroke="#3a2a12" stroke-width="2.6" stroke-linecap="round"/><path d="M17 12v24M23 12v24" stroke="#3a2a12" stroke-width="1.4" opacity=".45"/></svg></span>
-      <span class="new-user-bonus-copy"><strong>UK Payments Reward</strong><small>One-time promotional reward · Display only</small></span>
-      <span class="new-user-bonus-amount">Claim ₹77 <span aria-hidden="true">›</span></span>
-     </button>
-     <div role="button" tabindex="0" aria-label="Open Bank Bonus promotional credit" onclick="showBankBonusNotice()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showBankBonusNotice()}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006,inset 0 1px 0 #f7e4b333;cursor:pointer">
-      <span style="display:flex;align-items:center;gap:13px;color:#f8e9c6;font-weight:850"><span style="display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#f9e8b7,#b98a37);border:1px solid #f5d98e;box-shadow:0 0 0 3px #c59a4b2b,0 5px 16px #0008">
-       <svg viewBox="0 0 32 32" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bank icon"><path d="M4 11.2 16 5l12 6.2v2H4v-2Z" fill="#493416" stroke="#493416" stroke-width="1.2"/><path d="M6.5 14.5h19M5 26.5h22M7 24.5v-8m6 8v-8m6 8v-8m6 8v-8" stroke="#493416" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 27.5h25" stroke="#493416" stroke-width="2.5" stroke-linecap="round"/></svg>
-      </span><span><span style="display:block;font-size:15px">01 · Bank Bonus</span><span id="bankBonusTaskStatus" style="display:block;margin-top:3px;color:#c8b58e;font-size:10px;font-weight:600;letter-spacing:.5px">PROMOTIONAL CREDIT · TAP TO VIEW</span></span><span id="bankBonusClaimDot" class="claimable-dot" aria-label="Claimable promotional credit"></span></span><span class="task-amount-pill" aria-label="₹77 promotional display amount"><strong style="color:#9bf0ad;font-size:18px">₹77</strong></span>
-     </div>
-     <div style="margin:0 0 22px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px">
-       <h3 style="margin:0;color:#f4dfaa;font-size:17px">02 · Bind Payment Wallet</h3>
-       <span style="padding:5px 9px;border:1px solid #705a30;border-radius:20px;color:#e5c36c;font-size:10px;font-weight:800">5 ITEMS</span>
-      </div>
-      <div style="display:grid;gap:10px">
-       <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#edf5ff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://cdn.simpleicons.org/paytm" alt="Paytm logo" style="width:27px;height:27px;object-fit:contain"></span>Paytm</span><span class="task-amount-pill" aria-label="₹51 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹51</strong></span></article>
-       <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#f6efff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://cdn.simpleicons.org/phonepe" alt="PhonePe logo" style="width:27px;height:27px;object-fit:contain"></span>PhonePe</span><span class="task-amount-pill" aria-label="₹25 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹25</strong></span></article>
-       <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#edf7ff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://promotions.mobikwik.com/files/blog/press-kit/logo/RGB-Digital/SVG/digital/MBK-Logo-Blue.svg" alt="MobiKwik logo" style="width:31px;height:31px;object-fit:contain"></span>MobiKwik</span><span class="task-amount-pill" aria-label="₹25 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹25</strong></span></article>
-       <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#effaf1);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://play-lh.googleusercontent.com/BOdOvn_BkJFkMewwZ9ONF5eMHkUjQdXMUHJDG1ID46jN8pvjVUehEGX4uHxEcT_JiiREQO7SETDWtR0AX7eEMg=w240-h480" alt="Navi UPI app logo" style="width:27px;height:27px;object-fit:contain"></span>Navi</span><span class="task-amount-pill" aria-label="₹10 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹10</strong></span></article>
-       <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#eef5ff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Freecharge_logo.png" alt="Freecharge logo" style="width:27px;height:27px;object-fit:contain"></span>Freecharge</span><span class="task-amount-pill" aria-label="₹10 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹10</strong></span></article>
-      </div>
-     </div>
-     <div style="margin:0 0 22px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px">
-       <h3 style="margin:0;color:#f4dfaa;font-size:17px">03 · Bind Business Wallet</h3>
-       <span style="padding:5px 9px;border:1px solid #705a30;border-radius:20px;color:#e5c36c;font-size:10px;font-weight:800">3 ITEMS</span>
-      </div>
-      <div style="display:grid;gap:10px">
-       <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#edf5ff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://cdn.simpleicons.org/paytm" alt="Paytm logo" style="width:27px;height:27px;object-fit:contain"></span>Paytm Business</span><span class="task-amount-pill" aria-label="₹101 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹101</strong></span></article>
-       <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#f6efff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://cdn.simpleicons.org/phonepe" alt="PhonePe logo" style="width:27px;height:27px;object-fit:contain"></span>PhonePe Business</span><span class="task-amount-pill" aria-label="₹25 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹25</strong></span></article>
-       <article style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#f2f6ff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://cdn.simpleicons.org/googlepay" alt="Google Pay logo" style="width:27px;height:27px;object-fit:contain"></span>GPay Business</span><span class="task-amount-pill" aria-label="₹25 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹25</strong></span></article>
-      </div>
-     </div>
-     <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Promotional display only. ₹77 New User Bonus and ₹77 Bank Bonus are one-time, non-withdrawable demo credits. Other task amounts are illustrative only. No real bank or wallet is connected and no financial details are required. Never share UPI PINs, OTPs, passwords or banking credentials. Brand names and logos belong to their respective owners; their appearance does not imply affiliation, sponsorship, or endorsement.</div>
-    </section>
-   <section id="tab-balance-details" style="display:none">
+ <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+ <div class="dash-heading"><div><h2>Payment Services</h2><p class="welcome">Secure payment features will appear here after partner onboarding.</p></div><span class="account-pill">NOT ENABLED</span></div>
+ <div class="panel" style="border:1px solid #806536;background:linear-gradient(145deg,#211d16,#101010)">
+  <h3 style="color:#f3dda2">Payment gateway onboarding</h3>
+  <p class="welcome">Deposits, withdrawals, wallet top-ups and merchant settlements are not currently enabled on this portal.</p>
+  <p class="welcome">Live payments will be activated only after an authorised payment partner approves the business, required KYC and compliance checks are completed, and verified server-side payment confirmation is in place.</p>
+  <p class="welcome">Do not send money to personal UPI IDs or treat any displayed account balance as withdrawable funds.</p>
+  <div class="profile-line">Gateway status <span class="status-note">Awaiting authorised partner</span></div>
+ </div>
+</section>
+<section id="tab-balance-details" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><h2>Balance Details</h2><p class="welcome">Information about your available balance.</p></div><button class="balance-details compact-details" type="button" onclick="openBalanceDetails()" aria-label="Current page: Details">Details</button></div>
     <div class="panel balance-info-panel">
      <h3>Available Balance</h3>
-     <div class="promo-note">Promotional - VIP-1</div>
-     <div class="balance-amount" id="balanceDetailsAmount">₹99.00</div>
-     <div class="profile-line">Balance status <span class="status-note" id="balanceStatus">Promotional Credit</span></div>
-     <p class="welcome">This page shows your promotional credit and its transaction history.</p>
+     <div class="balance-amount" id="balanceDetailsAmount">₹0.00</div><div class="profile-line">Balance status <span class="status-note" id="balanceStatus">Payments not enabled</span></div><p class="welcome">Live payment balances will be shown only after verified payment gateway onboarding. No funds are currently held or available for withdrawal through this portal.</p>
      <button type="button" class="back-balance-btn" onclick="openTab('overview',null)">← Back to balance</button>
     </div>
     <div class="panel balance-history-panel">
-     <h3>Transaction History</h3>
-     <p class="welcome">Your promotional credit records.</p>
-     <div id="balanceDetailsHistory"><p class="status-note">Loading transaction history...</p></div>
+     <h3>Payment History</h3><p class="welcome">Verified payment records will appear here once payment services are enabled.</p><div id="balanceDetailsHistory"><p class="status-note">No live payment records. Payment services are not enabled.</p></div>
     </div>
    </section>
    <section id="tab-activity" style="display:none">
-    <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div class="dash-heading"><div><h2>Transaction History</h2><p class="welcome">Promotional ledger and demo-only account activity.</p></div></div>
-    <div class="panel"><div class="transactions-heading"><h3>Promotional credits & debits</h3><select aria-label="Filter promotional entries" style="width:auto;min-width:120px;padding:9px" onchange="setActivityFilter(this.value)"><option value="all">All entries</option><option value="credit">Credits</option><option value="debit">Debits</option></select></div>
-     <div id="activityRecords"><p class="status-note">Loading promotional history...</p></div>
-    </div>
-    <div class="panel" style="margin-top:16px"><div class="transactions-heading"><h3>Demo activity log</h3><span class="wallet-upi-status">DEMO ONLY</span></div>
-     <p class="welcome">Request/status records only. These are not bank transfers or live payment confirmations.</p>
-     <div id="demoActivityRecords"><p class="status-note">Loading demo activity...</p></div>
-    </div>
-   </section>
-   <section id="tab-profile" class="premium-profile-page" style="display:none">
+ <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+ <div class="dash-heading"><div><h2>Payment History</h2><p class="welcome">Only verified payment events will be listed here.</p></div></div>
+ <div class="panel"><p class="status-note">Payment gateway is not enabled. No deposits, withdrawals or settlements are currently processed by this portal.</p><div id="activityRecords"></div></div>
+</section>
+<section id="tab-profile" class="premium-profile-page" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><span class="profile-kicker">UK PAYMENTS GLOBAL · MEMBER CENTRE</span><h2>My profile</h2><p class="welcome">Your identity, account details and shortcuts in one place.</p></div></div>
 
@@ -2409,10 +2353,9 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <p>When you sign in, the portal may record the login time and technical details such as device type, browser, operating-system platform and time-zone setting. These records are used to display account login history and help review unusual or disputed account activity.</p>
      <h3>4. Support requests and attachments</h3>
      <p>If you contact customer support, we process the ticket subject, category, description, status, replies and related timestamps. You may optionally attach an image file within the upload limit shown in the form. Do not include passwords, one-time passcodes, UPI PINs, card security codes, bank credentials or other highly sensitive information in a ticket or attachment.</p>
-     <h3>5. Promotional and demo records</h3>
-     <p>The portal may store promotional-credit entries, adjustment references, demo order requests and demo transaction history to display account activity and support administration. Promotional credits shown in the portal are display-only and non-withdrawable. Demo records are not proof that a real payment, deposit, withdrawal or transfer has taken place.</p>
+     <h3>5. Legacy account records</h3><p>Some historical account records may relate to earlier reward, request or testing features. They are not payment confirmations, stored value, deposits, withdrawals or proof of funds held by the portal. The portal does not currently process live payments.</p>
      <h3>6. How information is used</h3>
-     <p>Information is used to create and maintain accounts, authenticate users, show profile and account pages, display promotional or demo records, respond to support tickets, deliver account notices and announcements, maintain login history, protect the portal and troubleshoot technical problems. We aim to use information only for purposes connected with operating and securing these features.</p>
+     <p>Information is used to create and maintain accounts, authenticate users, show profile and account pages, respond to support tickets, deliver account notices and announcements, maintain login history, protect the portal and troubleshoot technical problems. We aim to use information only for purposes connected with operating and securing these features.</p>
      <h3>7. Hosting and service providers</h3>
      <p>The portal uses third-party infrastructure providers, including Supabase for account authentication, database and file-storage functions, and Vercel for website hosting and delivery. Information may be processed by these providers as needed to provide their services, subject to their own terms, security practices and privacy documentation.</p>
      <h3>8. Sharing and disclosure</h3>
@@ -3145,170 +3088,21 @@ let activityFilter = "all";
 function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 
 async function loadPromotionalCredit(){
- if(!activeUser) return;
- const userId=activeUser.id;
- const [{data:base,error:baseError},{data:bonuses,error:bonusError},{data:demoHistory,error:demoHistoryError},{data:demoRequests,error:demoRequestsError},{data:joinClaim,error:joinClaimError},{data:bankClaim,error:bankClaimError},{data:bankBinding,error:bankBindingError}]=await Promise.all([
-  client.from("promotional_credits")
-   .select("transaction_id,description,amount_inr,status,withdrawable,created_at")
-   .eq("user_id",userId).maybeSingle(),
-  client.from("promotional_credit_adjustments")
-   .select("transaction_id,description,amount_inr,status,withdrawable,reference_code,created_at")
-   .eq("user_id",userId).order("created_at",{ascending:false}),
-  client.from("transaction_history_demo")
-   .select("id,record_type,description,amount_inr,status,demo_only,created_at")
-   .eq("user_id",userId).eq("demo_only",true).order("created_at",{ascending:false}).limit(100),
-  client.from("demo_requests")
-   .select("id,request_type,amount,status,note,created_at,updated_at")
-   .eq("user_id",userId).order("created_at",{ascending:false}).limit(100),
-  client.from("user_join_bonus_claims")
-   .select("user_id").eq("user_id",userId).maybeSingle(),
-  client.from("bank_bonus_demo_claims")
-   .select("user_id").eq("user_id",userId).maybeSingle(),
-  client.rpc("list_my_bank_accounts")
- ]);
- if(!activeUser || activeUser.id!==userId)return;
- if(baseError || bonusError || joinClaimError || bankClaimError || bankBindingError){
-  const error=baseError || bonusError || joinClaimError || bankClaimError || bankBindingError;
-  console.error("Promotional credit could not be loaded:",error.message);
-  message("Promotional credit could not be loaded. Please refresh.","error");
-  return;
- }
- const entries=[];
- if(base && base.withdrawable===false) entries.push(base);
- (bonuses || []).forEach(entry=>{if(entry.withdrawable===false) entries.push(entry);});
- const total=entries.reduce((sum,entry)=>sum+Number(entry.amount_inr || 0),0);
- const formatted="₹"+total.toFixed(2);
- // Include all listed task values plus the ₹77 one-time join bonus.
- // Deduct the join bonus only for the authenticated user who has claimed it.
- const taskCards=[...document.querySelectorAll("#tab-task .task-amount-pill strong")];
- const listedTaskTotal=taskCards.reduce((sum,node)=>{
-  const amount=Number((node.textContent||"").replace(/[^0-9.]/g,""));
-  return sum+(Number.isFinite(amount)?amount:0);
- },0);
- const taskCatalogTotal=listedTaskTotal+77;
- const claimedTaskValue=(joinClaim ? 77 : 0)+(bankClaim ? 77 : 0);
- const remainingTaskValue=Math.max(0,taskCatalogTotal-claimedTaskValue);
- const taskTotal=document.getElementById("taskPromotionalTotal");
- const taskCount=document.getElementById("taskPromotionalCount");
- const bankStatus=document.getElementById("bankBonusTaskStatus");
- if(taskTotal)taskTotal.textContent="₹"+remainingTaskValue.toFixed(2);
- if(taskCount)taskCount.textContent="₹"+taskCatalogTotal.toFixed(2)+" total listed tasks · ₹"+claimedTaskValue.toFixed(2)+" claimed by this UID · Display only";
- if(bankStatus)bankStatus.textContent=bankClaim?"PROMOTIONAL REWARD · CLAIMED":"PROMOTIONAL CREDIT · TAP TO CLAIM";
- const bankDot=document.getElementById("bankBonusClaimDot");
- if(bankDot)bankDot.classList.toggle("is-visible",!bankClaim);
- updateClaimableBonusIndicators(!!joinClaim,Array.isArray(bankBinding)&&bankBinding.length>0&&!bankClaim);
+ if(!activeUser)return;
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
  const status=document.getElementById("balanceStatus");
- if(overviewAmount) overviewAmount.textContent=formatted;
- if(detailsAmount) detailsAmount.textContent=formatted;
- if(label) label.textContent="Promotional Credit";
- if(status) status.textContent=entries.length ? "Promotional Credit" : "No promotional credit";
+ if(overviewAmount)overviewAmount.textContent="₹0.00";
+ if(detailsAmount)detailsAmount.textContent="₹0.00";
+ if(label)label.textContent="Payment Balance";
+ if(status)status.textContent="Payments not enabled";
  const detailsHistory=document.getElementById("balanceDetailsHistory");
- if(detailsHistory){
-  detailsHistory.replaceChildren();
-  if(!entries.length){
-   addTicketText(detailsHistory,"p","status-note","No promotional transactions found.");
-  }else{
-   entries.slice().sort((a,b)=>new Date(b.created_at || 0)-new Date(a.created_at || 0)).forEach(entry=>{
-    const row=addTicketText(detailsHistory,"div","activity-row","");
-    addTicketText(row,"span","",entry.description || "Promotional Bonus");
-    addTicketText(row,"strong",Number(entry.amount_inr)>=0?"amount-credit":"amount-debit",(Number(entry.amount_inr)>=0?"+₹":"-₹")+Math.abs(Number(entry.amount_inr)).toFixed(2));
-    const trx=addTicketText(detailsHistory,"div","activity-row","");
-    addTicketText(trx,"span","","TRX ID");
-    addTicketText(trx,"span","","Promotional Bonus");
-    const type=addTicketText(detailsHistory,"div","activity-row","");
-    addTicketText(type,"span","","Transaction Type");
-    addTicketText(type,"span","","Promotional");
-    const state=addTicketText(detailsHistory,"div","activity-row","");
-    addTicketText(state,"span","","Status");
-    addTicketText(state,"span","","Promotional Credit");
-    if(entry.reference_code){
-     const ref=addTicketText(detailsHistory,"div","activity-row","");
-     addTicketText(ref,"span","","Bonus Reference");
-     addTicketText(ref,"span","",entry.reference_code);
-    }
-   });
-   addTicketText(detailsHistory,"p","status-note","Promotional credits are non-withdrawable and are not cash.");
-  }
- }
- const list=document.getElementById("activityRecords");
- if(list){
-  list.replaceChildren();
-  if(!entries.length){
-   addTicketText(list,"p","status-note","No promotional bonus has been issued.");
-  }else{
-   entries.sort((a,b)=>new Date(b.created_at || 0)-new Date(a.created_at || 0));
-   entries.filter(entry=>activityFilter==="all" || (activityFilter==="credit" ? Number(entry.amount_inr)>=0 : Number(entry.amount_inr)<0)).forEach(entry=>{
-    const row=addTicketText(list,"div","activity-row","");
-    addTicketText(row,"span","",entry.description || "Promotional Bonus");
-    addTicketText(row,"strong",Number(entry.amount_inr)>=0?"amount-credit":"amount-debit",(Number(entry.amount_inr)>=0?"+₹":"-₹")+Math.abs(Number(entry.amount_inr)).toFixed(2));
-    const type=addTicketText(list,"div","activity-row","");
-    addTicketText(type,"span","","Transaction Type");
-    addTicketText(type,"span","","Promotional");
-    const trx=addTicketText(list,"div","activity-row","");
-    addTicketText(trx,"span","","TRX ID");
-    addTicketText(trx,"span","","Promotional Bonus");
-    if(entry.reference_code){
-     const ref=addTicketText(list,"div","activity-row","");
-     addTicketText(ref,"span","","Bonus Reference");
-     addTicketText(ref,"span","",entry.reference_code);
-    }
-    const state=addTicketText(list,"div","activity-row","");
-    addTicketText(state,"span","","Status");
-    addTicketText(state,"span","","Promotional Credit");
-   });
-   addTicketText(list,"p","status-note","Promotional display credit only. Not withdrawable and not cash.");
-  }
- }
- const demoList=document.getElementById("demoActivityRecords");
- if(demoList){
-  demoList.replaceChildren();
-  if(demoHistoryError || demoRequestsError){
-   console.warn("Demo activity could not be fully loaded:",demoHistoryError?.message||demoRequestsError?.message);
-   addTicketText(demoList,"p","status-note","Some demo activity records are temporarily unavailable.");
-  }
-  const timeline=[
-   ...(demoHistory||[]).map(item=>({kind:"record",id:item.id,label:item.description||String(item.record_type||"Account activity").replace(/_/g," "),status:item.status||"Recorded",amount:item.amount_inr,created_at:item.created_at,reference:item.id})),
-   ...(demoRequests||[]).map(item=>({kind:"request",id:item.id,label:String(item.request_type||"Request").replace(/_/g," "),status:item.status||"Submitted",amount:item.amount,note:item.note,created_at:item.created_at,reference:item.id}))
-  ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-  if(!timeline.length && !demoHistoryError && !demoRequestsError){
-   addTicketText(demoList,"p","status-note","No demo activity records yet.");
-  }else{
-   timeline.forEach(item=>{
-    const card=addTicketText(demoList,"article","admin-activity-row","");
-    const head=addTicketText(card,"div","transactions-heading","");
-    addTicketText(head,"strong","",item.label);
-    addTicketText(head,"span","wallet-upi-status",item.kind==="request"?"REQUEST":"DEMO");
-    const meta=[item.status,item.created_at?new Date(item.created_at).toLocaleString():""].filter(Boolean).join(" · ");
-    addTicketText(card,"div","status-note",meta);
-    if(item.amount!==null&&item.amount!==undefined){
-     addTicketText(card,"div","home-transaction-amount","₹"+Math.abs(Number(item.amount)).toFixed(2)+" · Demo amount");
-    }
-    if(item.reference){
-     const ref=addTicketText(card,"div","status-note","Reference: "+item.reference);
-    }
-    if(item.note)addTicketText(card,"div","status-note",item.note);
-   });
-   addTicketText(demoList,"p","status-note","Demo/request history only. These records are not proof of a bank transfer or UPI payment.");
-  }
- }
- const homeList=document.getElementById("homeTransactions");
- if(homeList){
-  homeList.replaceChildren();
-  if(!entries.length){
-   addTicketText(homeList,"p","status-note","No promotional bonus has been issued.");
-  }else{
-   entries.slice(0,5).forEach(entry=>{
-    const homeRow=addTicketText(homeList,"div","home-transaction-row","");
-    const info=addTicketText(homeRow,"div","");
-    addTicketText(info,"div","home-transaction-title",entry.description || "Promotional Bonus");
-    addTicketText(info,"div","home-transaction-meta","TRX: "+entry.transaction_id);
-    addTicketText(homeRow,"div","home-transaction-amount "+(Number(entry.amount_inr)>=0?"amount-credit":"amount-debit"),(Number(entry.amount_inr)>=0?"+₹":"-₹")+Math.abs(Number(entry.amount_inr)).toFixed(2));
-   });
-  }
- }
+ if(detailsHistory)detailsHistory.textContent="No verified payment records. Payment gateway onboarding is pending.";
+ const activity=document.getElementById("activityRecords");
+ if(activity)activity.textContent="No verified payment records. Payment gateway onboarding is pending.";
+ const home=document.getElementById("homeTransactions");
+ if(home)home.textContent="Payment history will appear after gateway activation.";
 }
 
 function showDashboard(user){
