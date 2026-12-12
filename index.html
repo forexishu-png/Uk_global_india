@@ -2649,7 +2649,7 @@ async function claimBankBonusDemo(){
   await refreshBankBonusTaskStatus();
   return;
  }
- const {error}=await client.from("bank_bonus_demo_claims").insert({user_id:userId,simulated_bank_linked:false});
+ const {error}=await client.from("bank_bonus_demo_claims").insert({user_id:userId,simulated_bank_linked:true});
  if(!activeUser||activeUser.id!==userId)return;
  if(error){
   if(button)button.disabled=false;
