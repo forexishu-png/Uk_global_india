@@ -2337,6 +2337,7 @@ function closePrivacyPolicy(event){
 }
 
 async function signInWithGoogle(){
+ sessionStorage.setItem("ukpg_google_auth_pending","1");
  const button=document.getElementById("googleAuthButton");
  if(!button) return;
  button.disabled=true;
@@ -2354,6 +2355,7 @@ async function signInWithGoogle(){
   if(!data?.url) throw new Error("Google sign-in could not be started. Check the Supabase Google provider configuration.");
   window.location.assign(data.url);
  }catch(error){
+  sessionStorage.removeItem("ukpg_google_auth_pending");
   message(error.message||"Google sign-in is unavailable. Please try email and password.", "error",6500);
   button.disabled=false;
   button.style.opacity="1";
@@ -2881,10 +2883,10 @@ function detectLoginDevice(){
  return {device_label:device,browser_name:browser,platform_name:platform,timezone_name:Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown"};
 }
 
-async function recordLogin(user){
+async function recordLogin(user,method="email_password"){
  if(!user?.id) return;
  const deviceDetails=detectLoginDevice();
- const {error}=await client.from("login_history").insert({user_id:user.id,login_method:"email_password",...deviceDetails});
+ const {error}=await client.from("login_history").insert({user_id:user.id,login_method:method,...deviceDetails});
  if(error){
   console.error("Login history could not be saved:",error.message);
   message("Login successful, but this login could not be added to history.","info");
@@ -4850,8 +4852,19 @@ client.auth.onAuthStateChange((event,session)=>{
  }
 });
 
-client.auth.getSession().then(({data})=>{
- if(data.session) showDashboard(data.session.user);
+client.auth.getSession().then(async ({data})=>{
+ if(data.session){
+  const user=data.session.user;
+  showDashboard(user);
+  if(sessionStorage.getItem("ukpg_google_auth_pending")==="1"){
+   sessionStorage.removeItem("ukpg_google_auth_pending");
+   const createdAt=Date.parse(user.created_at||"");
+   const lastSignIn=Date.parse(user.last_sign_in_at||"");
+   const isNewGoogleUser=Number.isFinite(createdAt)&&Number.isFinite(lastSignIn)&&Math.abs(lastSignIn-createdAt)<120000;
+   await recordLogin(user,"google");
+   message(isNewGoogleUser?"Successfully registered!":"Successfully logged in!","success",5000);
+  }
+ }
 });
 
 
