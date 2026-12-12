@@ -3825,7 +3825,7 @@ async function loadCustomerUpiBindingChat(){
  const host=document.getElementById("upiBindingCustomerMessages");if(!host)return;
  const [{data:messages,error},{data:request}] = await Promise.all([
   client.from("upi_binding_messages").select("id,sender_id,sender_role,message,created_at").eq("request_id",upiBindingActiveRequestId).order("created_at",{ascending:true}),
-  client.from("upi_binding_requests").select("status,app_name,retry_after").eq("id",upiBindingActiveRequestId).maybeSingle()
+  client.from("upi_binding_requests").select("status,app_name,retry_after,owner_decision").eq("id",upiBindingActiveRequestId).maybeSingle()
  ]);
  if(error)return;
  host.replaceChildren();
@@ -3838,11 +3838,35 @@ async function loadCustomerUpiBindingChat(){
  if(request){
   const meta=document.getElementById("upiBindingChatMeta");if(meta)meta.textContent="Request status: "+request.status.replace(/_/g," ")+" · "+request.app_name;
   const decision=document.getElementById("upiBindingDecisionStatus");
-  if(request.status==="resolved"&&!upiBindingCompletionHandled){
-   upiBindingCompletionHandled=true;
-   if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();addTicketText(decision,"div","upi-binding-success-mark","✓");addTicketText(decision,"strong","","Request reviewed successfully");addTicketText(decision,"p","","UK Global puts your safety and trust first. Your support request has been reviewed, and we appreciate your help in keeping our community secure.");
-   addTicketText(decision,"small","upi-binding-redirect-note","Returning to your homepage in 4 seconds...");
-   setTimeout(()=>{if(typeof openTab==="function")openTab("overview",document.querySelector('[data-tab="overview"]'));},4000);}
+  if(request.status==="resolved"&&request.owner_decision==="confirm"&&!window.ukpgUpiCompletionHandled){
+   window.ukpgUpiCompletionHandled=true;
+   if(decision){
+    decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();
+    addTicketText(decision,"div","upi-binding-success-mark","✓");
+    addTicketText(decision,"strong","","UPI wallet confirmed successfully");
+    addTicketText(decision,"p","","Your UPI account has been confirmed by the admin and is now available in your wallet.");
+    const countdown=addTicketText(decision,"small","upi-binding-redirect-note","Redirecting in 4...");
+    let seconds=4;
+    const tick=()=>{
+     countdown.textContent=seconds>0?"Redirecting in "+seconds+"...":"Redirecting now...";
+     if(seconds<=0){
+      clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;
+      if(typeof openTab==="function")openTab("overview",document.querySelector('[data-tab="overview"]'));
+      return;
+     }
+     seconds--;
+    };
+    tick();window.ukpgUpiRedirectTimer=setInterval(tick,1000);
+   }
+   const walletSuccess=document.getElementById("bankBindSuccess");
+   if(walletSuccess&&document.getElementById("tab-wallet")?.style.display!=="none"){
+    const title=walletSuccess.querySelector(".bank-bind-success-title");
+    const subtitle=walletSuccess.querySelector(".bank-bind-success-subtitle");
+    if(title)title.textContent="UPI Bound Successfully";
+    if(subtitle)subtitle.textContent="Your UPI account has been confirmed and added to your wallet.";
+    walletSuccess.setAttribute("aria-hidden","false");walletSuccess.classList.add("show");
+    setTimeout(()=>{walletSuccess.classList.remove("show");walletSuccess.setAttribute("aria-hidden","true");},2600);
+   }
    if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
   }else if(request.status==="rejected"&&request.retry_after){
    showCustomerUpiRetryCountdown(request.retry_after);
