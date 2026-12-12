@@ -1393,6 +1393,9 @@ input,select,textarea{min-width:0}
 #auth #authCaptchaWrap{margin:12px auto 8px!important;min-height:65px}
 @media(max-width:480px){#auth.card{padding:24px 19px 20px;border-radius:18px}#auth .auth-brand h1{font-size:16px}}
 
+
+.account-identity{display:none!important}
+#dashboard.home-identity-visible .account-identity{display:flex!important}
 </style>
 <style id="ownerUpiAdminControlStyles">
 #ownerUpiControlFloat{display:none;position:fixed;right:92px;bottom:112px;z-index:10002;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #8ed4a7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#286b4a,#103522 72%);color:#e5ffed;font-size:25px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #4bd18b55;place-items:center}
@@ -2284,8 +2287,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <div class="premium-identity-copy">
        <div class="premium-identity-label">MEMBER IDENTITY</div>
        <h3 id="profileDisplayHeading">Welcome</h3>
-       <p id="profileUsernameDisplay">@username</p>
-       <div class="premium-uid-row"><span>UID</span><strong id="profileUidDisplay">Loading...</strong><button type="button" onclick="copyAccountUid()" aria-label="Copy member UID">Copy</button></div><button type="button" class="profile-pencil-btn" onclick="openProfileEditor()" aria-label="Edit profile">✎ <span>Edit profile</span></button>
+       <button type="button" class="profile-pencil-btn" onclick="openProfileEditor()" aria-label="Edit profile">✎ <span>Edit profile</span></button>
       </div>
      </div>
      <div class="premium-card-bottom"><div><span>MEMBER SINCE</span><strong id="profileMemberSince">—</strong></div><div class="premium-account-mark"><span class="premium-status-dot"></span> SIGNED IN</div></div>
@@ -4400,6 +4402,7 @@ async function reviewMemberTask(id,status,note){
 function openTab(name,button){
  // Use normal document scrolling for every dashboard tab. Reset scroll when
  // switching pages so Wallet / Transaction History never opens below its content.
+ document.getElementById("dashboard").classList.toggle("home-identity-visible",name==="overview");
  document.getElementById("dashboard").classList.remove("page-scroll-active");
  document.body.classList.remove("page-scroll-lock");
  const dashMain=document.querySelector("#dashboard .dash-main");
