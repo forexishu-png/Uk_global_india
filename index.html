@@ -115,6 +115,39 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .profile-hint{font-size:11px;color:#8e8778;line-height:1.5;margin-top:10px}
 @media(max-width:520px){.profile-editor{grid-template-columns:1fr}.avatar-column{margin-bottom:4px}.profile-save{max-width:none}}
 
+
+/* Premium VIP profile redesign — presentation only; existing account flows remain intact */
+.profile-kicker{display:block;color:#c6a45d;font-size:9px;font-weight:900;letter-spacing:1.7px;margin-bottom:6px}
+.premium-profile-page .dash-heading{margin-bottom:17px}
+.premium-member-card{position:relative;isolation:isolate;overflow:hidden;margin:12px 0 18px;padding:20px;border:1px solid #8e713b;border-radius:22px;background:radial-gradient(ellipse at 92% 5%,#8d6b2b55,transparent 43%),linear-gradient(135deg,#292319 0%,#171511 58%,#0e0d0b 100%);box-shadow:0 15px 34px #0007,inset 0 1px #fff2}
+.premium-member-card:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-80px;bottom:-115px;border:1px solid #d9b45b30;border-radius:50%;box-shadow:0 0 0 18px #d9b45b09,0 0 0 38px #d9b45b06}
+.premium-card-top,.premium-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.premium-brand-mark{font-size:13px;font-weight:950;letter-spacing:1.5px;color:#f5e4b9}.premium-brand-mark i{font-style:normal;color:#d9b45b}
+.premium-member-chip{padding:7px 10px;border:1px solid #b18c4d;border-radius:999px;background:#d9b45b18;color:#f4d58b;font-size:9px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.premium-identity-row{display:flex;align-items:center;gap:17px;margin:24px 0 20px}
+.premium-avatar-wrap{position:relative;flex:0 0 88px;width:88px;height:88px}
+.premium-avatar{width:88px;height:88px;margin:0;border:2px solid #d9b45b;box-shadow:0 0 0 5px #d9b45b19,0 8px 20px #0008}
+.premium-avatar-edit{position:absolute;right:-3px;bottom:0;width:25px;height:25px;display:grid;place-items:center;border:1px solid #e4c57c;border-radius:50%;background:#332716;color:#f7dc9c;font-size:12px;pointer-events:none}
+.premium-identity-copy{min-width:0;flex:1}.premium-identity-label{font-size:9px;letter-spacing:1.4px;color:#b7a27a;font-weight:800}
+.premium-identity-copy h3{margin:5px 0 2px;color:#fff0c9;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.premium-identity-copy>p{margin:0 0 10px;color:#bdb29b;font-size:12px;overflow-wrap:anywhere}
+.premium-uid-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.premium-uid-row span{font-size:9px;color:#a99772;font-weight:800;letter-spacing:1px}.premium-uid-row strong{font-size:12px;color:#f2d58f;letter-spacing:1px}.premium-uid-row button{width:auto;margin:0;padding:3px 8px;border:1px solid #725a31;border-radius:7px;background:#d9b45b12;color:#e9cb88;font-size:9px;box-shadow:none}
+.premium-card-bottom{padding-top:13px;border-top:1px solid #d9b45b35}.premium-card-bottom>div:first-child{display:flex;flex-direction:column;gap:4px}.premium-card-bottom span{font-size:8px;letter-spacing:1.2px;color:#b6a47e;font-weight:800}.premium-card-bottom strong{font-size:11px;color:#f0dfb7}.premium-account-mark{display:flex;align-items:center;gap:7px;color:#c8b78f;font-size:9px;font-weight:900;letter-spacing:.8px}.premium-status-dot{width:7px;height:7px;border-radius:50%;background:#8fc78b;box-shadow:0 0 8px #8fc78b99}.premium-card-watermark{position:absolute;right:15px;top:45%;z-index:-1;color:#fff;font-size:45px;font-weight:950;letter-spacing:4px;opacity:.025;pointer-events:none}
+.premium-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 24px}
+.premium-quick-card{min-width:0;min-height:74px;margin:0;padding:12px;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #514329;border-radius:15px;background:linear-gradient(145deg,#211e18,#12110f);color:#f0dfb8;box-shadow:0 6px 16px #0004}
+.premium-quick-icon{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border:1px solid #806638;border-radius:12px;background:#d9b45b15;color:#e7c77f;font-size:19px}
+.premium-quick-card>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.premium-quick-card strong{font-size:11px}.premium-quick-card small{font-size:9px;color:#a99c80;line-height:1.3}.premium-quick-card>b{color:#d9b45b;font-size:20px;font-weight:400}
+.premium-quick-card:active{transform:scale(.98)}
+.premium-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:20px 2px 10px}.premium-section-heading h3,.premium-panel-heading h3{margin:0;color:#f2e3c1;font-size:16px}.premium-section-heading>strong{color:#e5c477;font-size:14px}
+.premium-progress-track{height:7px;overflow:hidden;border-radius:99px;background:#302a1e;border:1px solid #4f4129}.premium-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9b7639,#f0d28b);transition:width .25s ease}
+.premium-completion-note{margin:7px 2px 18px;color:#9f947e;font-size:10px}
+.premium-details-panel{border:1px solid #5d4b2d;background:linear-gradient(145deg,#1c1a16,#11100e);box-shadow:0 10px 25px #0004}
+.premium-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;margin-bottom:5px;border-bottom:1px solid #4a3d27}.premium-lock-mark{font-size:8px;letter-spacing:1px;color:#c8ae72;border:1px solid #685431;border-radius:99px;padding:6px 8px}
+.premium-profile-editor{grid-template-columns:1fr;gap:8px}.premium-profile-editor .avatar-column{text-align:left}.premium-upload-button{border:1px solid #987640;background:linear-gradient(120deg,#624a25,#302315);color:#f6dda1;border-radius:10px}.premium-profile-fields label{color:#c7b58e}.premium-profile-fields input{border-color:#4c412d;background:#0f0e0c}.premium-save-button{max-width:260px;background:linear-gradient(110deg,#b38a43,#e0c27c);color:#19140c;border:1px solid #e8cb89;font-weight:900}
+.premium-shortcut-heading{margin-top:24px}.premium-support-card{border-color:#806638}
+@media(min-width:700px){.premium-member-card{padding:25px 28px}.premium-identity-row{gap:22px}.premium-avatar-wrap{width:104px;height:104px;flex-basis:104px}.premium-avatar{width:104px;height:104px}.premium-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.premium-profile-editor{grid-template-columns:180px minmax(0,1fr);gap:25px}.premium-profile-editor .avatar-column{text-align:center}.premium-upload-button{width:100%}.premium-profile-fields{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:end}.premium-profile-fields label{margin-top:10px}.premium-profile-fields input{min-width:0}.premium-profile-fields label[for="profileUsername"],.premium-profile-fields #profileUsername,.premium-profile-fields label[for="userEmail"],.premium-profile-fields #userEmail,.premium-profile-fields #saveProfileBtn,.premium-profile-fields .profile-hint{grid-column:1/-1}.premium-save-button{width:100%;max-width:none}}
+@media(max-width:380px){.premium-member-card{padding:16px}.premium-identity-row{gap:12px}.premium-avatar-wrap,.premium-avatar{width:74px;height:74px}.premium-avatar-wrap{flex-basis:74px}.premium-identity-copy h3{font-size:18px}.premium-quick-card{padding:10px;gap:7px}.premium-quick-icon{width:32px;height:32px;flex-basis:32px}}
+
 .auth-option{display:flex;align-items:center;margin:5px 0 12px;color:#c9c1b0;font-size:12px}
 .auth-option label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .auth-option input{width:15px;height:15px;margin:0;accent-color:#d9b45b;flex:0 0 auto}
@@ -1747,33 +1780,65 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div id="demoActivityRecords"><p class="status-note">Loading demo activity...</p></div>
     </div>
    </section>
-   <section id="tab-profile" style="display:none">
+   <section id="tab-profile" class="premium-profile-page" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div class="dash-heading"><div><h2>My profile</h2><p class="welcome">Add and update your account details.</p></div></div>
-    <div class="panel">
-     <div class="profile-editor">
-      <div class="avatar-column">
-       <img id="avatarPreview" class="avatar-preview" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23211c12'/%3E%3Ctext x='60' y='76' font-size='48' text-anchor='middle' fill='%23f3d98e'%3E+%3C/text%3E%3C/svg%3E">
-       <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="previewAvatar(event)">
-       <button type="button" class="avatar-upload" onclick="document.getElementById('avatarFile').click()">Upload photo</button>
-       <div class="profile-hint">JPG, PNG or WEBP. Maximum 2 MB.</div>
+    <div class="dash-heading"><div><span class="profile-kicker">UK PAYMENTS GLOBAL · MEMBER CENTRE</span><h2>My profile</h2><p class="welcome">Your identity, account details and shortcuts in one place.</p></div></div>
+
+    <div class="premium-member-card">
+     <div class="premium-card-top"><span class="premium-brand-mark">UK <i>PG</i></span><span class="premium-member-chip">✦ VIP MEMBER</span></div>
+     <div class="premium-identity-row">
+      <div class="premium-avatar-wrap">
+       <img id="avatarPreview" class="avatar-preview premium-avatar" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23211c12'/%3E%3Ctext x='60' y='76' font-size='48' text-anchor='middle' fill='%23f3d98e'%3E+%3C/text%3E%3C/svg%3E">
+       <span class="premium-avatar-edit">✦</span>
       </div>
-      <div class="profile-fields">
+      <div class="premium-identity-copy">
+       <div class="premium-identity-label">MEMBER IDENTITY</div>
+       <h3 id="profileDisplayHeading">Welcome</h3>
+       <p id="profileUsernameDisplay">@username</p>
+       <div class="premium-uid-row"><span>UID</span><strong id="profileUidDisplay">Loading...</strong><button type="button" onclick="copyAccountUid()" aria-label="Copy member UID">Copy</button></div>
+      </div>
+     </div>
+     <div class="premium-card-bottom"><div><span>MEMBER SINCE</span><strong id="profileMemberSince">—</strong></div><div class="premium-account-mark"><span class="premium-status-dot"></span> SIGNED IN</div></div>
+     <div class="premium-card-watermark">UKPG</div>
+    </div>
+
+    <div class="premium-quick-grid">
+     <button type="button" class="premium-quick-card" onclick="openTab('wallet',null)"><span class="premium-quick-icon">▤</span><span><strong>My Wallet</strong><small>View wallet details</small></span><b>›</b></button>
+     <button type="button" class="premium-quick-card" onclick="openTab('wallet',null)"><span class="premium-quick-icon">⌑</span><span><strong>Bank Accounts</strong><small>Manage linked accounts</small></span><b>›</b></button>
+     <button type="button" class="premium-quick-card" onclick="openTab('security',null)"><span class="premium-quick-icon">◈</span><span><strong>Security</strong><small>Review account security</small></span><b>›</b></button>
+     <button type="button" class="premium-quick-card" onclick="openTab('support',null)"><span class="premium-quick-icon">◉</span><span><strong>Support</strong><small>Get account assistance</small></span><b>›</b></button>
+    </div>
+
+    <div class="premium-section-heading"><div><span class="profile-kicker">ACCOUNT OVERVIEW</span><h3>Profile completion</h3></div><strong id="profileCompletionText">0%</strong></div>
+    <div class="premium-progress-track"><span id="profileCompletionBar" style="width:0%"></span></div>
+    <p class="premium-completion-note">Complete your details to keep your account information up to date.</p>
+
+    <div class="panel premium-details-panel">
+     <div class="premium-panel-heading"><div><span class="profile-kicker">PERSONAL INFORMATION</span><h3>Edit profile</h3></div><span class="premium-lock-mark">✦ PRIVATE</span></div>
+     <div class="profile-editor premium-profile-editor">
+      <div class="avatar-column">
+       <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="previewAvatar(event)">
+       <button type="button" class="avatar-upload premium-upload-button" onclick="document.getElementById('avatarFile').click()">＋ Upload photo</button>
+       <div class="profile-hint">JPG, PNG or WEBP · Max 2 MB</div>
+      </div>
+      <div class="profile-fields premium-profile-fields">
        <label for="profileUsername">Username</label>
        <input id="profileUsername" type="text" readonly aria-readonly="true">
-       <label for="profileName">Display name (optional)</label>
-       <input id="profileName" type="text" maxlength="80" placeholder="Enter a display name" autocomplete="name">
+       <label for="profileName">Display name</label>
+       <input id="profileName" type="text" maxlength="80" placeholder="Enter a display name" autocomplete="name" oninput="updateProfilePresentation()">
        <label for="profilePhone">Phone number</label>
-       <input id="profilePhone" type="tel" maxlength="10" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel">
+       <input id="profilePhone" type="tel" maxlength="10" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel" oninput="updateProfilePresentation()">
        <label for="profileTelegram">Telegram ID</label>
-       <input id="profileTelegram" type="text" maxlength="64" placeholder="@username (optional)">
-       <label>Email address</label>
+       <input id="profileTelegram" type="text" maxlength="64" placeholder="@username (optional)" oninput="updateProfilePresentation()">
+       <label for="userEmail">Email address</label>
        <input id="userEmail" type="email" readonly>
-       <button id="saveProfileBtn" class="profile-save" type="button" onclick="saveProfile()">Save profile</button>
-       <div class="profile-hint">Only add contact details you are comfortable sharing. Your profile photo is stored in a private account folder.</div>
+       <button id="saveProfileBtn" class="profile-save premium-save-button" type="button" onclick="saveProfile()">Save profile changes</button>
+       <div class="profile-hint">Your profile photo is stored in your account's private storage folder. Only share contact details you are comfortable providing.</div>
       </div>
      </div>
     </div>
+
+    <div class="premium-section-heading premium-shortcut-heading"><div><span class="profile-kicker">MORE SERVICES</span><h3>Quick access</h3></div></div>
     <div class="profile-app-grid">
      <button type="button" class="profile-app" onclick="message(&quot;You don&#39;t have any new messages.&quot;,&quot;info&quot;,3000)"><span class="profile-app-icon">✉</span><span>Message</span></button>
      <button type="button" class="profile-app" id="installAppButton" onclick="installPwaApp()"><span class="profile-app-icon">⬇</span><span>Install App</span></button>
@@ -1783,7 +1848,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button type="button" class="profile-app" onclick="openTab('wallet',null)"><span class="profile-app-icon">▤</span><span>Wallet</span></button>
      <div class="profile-app" aria-label="USDT"><span class="profile-app-icon">₮</span><span>USDT</span></div>
     </div>
-    <button type="button" class="customer-support-card" onclick="openTab('support',null)">
+    <button type="button" class="customer-support-card premium-support-card" onclick="openTab('support',null)">
      <span class="support-card-icon">🎧</span>
      <span class="support-card-copy"><strong>Customer Support</strong><small>Need help? Contact our support team</small></span>
      <span class="support-card-arrow">›</span>
@@ -2830,6 +2895,34 @@ async function copyAccountUid(){
  }
 }
 
+function updateProfilePresentation(){
+ const name=(document.getElementById("profileName")?.value || "").trim();
+ const username=(document.getElementById("profileUsername")?.value || "").trim();
+ const heading=document.getElementById("profileDisplayHeading");
+ const usernameDisplay=document.getElementById("profileUsernameDisplay");
+ if(heading) heading.textContent=name || username || "Welcome";
+ if(usernameDisplay) usernameDisplay.textContent=username && username!=="Not set" ? "@"+username.replace(/^@/,"") : "UK Payments Global member";
+ const fields=[
+  !!(name),
+  !!(document.getElementById("profilePhone")?.value || "").trim(),
+  !!(document.getElementById("profileTelegram")?.value || "").trim(),
+  !!currentAvatarPath || !!selectedAvatarFile
+ ];
+ const completed=fields.filter(Boolean).length;
+ const percent=Math.round(completed/fields.length*100);
+ const text=document.getElementById("profileCompletionText");
+ const bar=document.getElementById("profileCompletionBar");
+ if(text) text.textContent=percent+"%";
+ if(bar) bar.style.width=percent+"%";
+ const uid=document.getElementById("profileUidDisplay");
+ if(uid) uid.textContent=currentAccountUid || "Loading...";
+ const since=document.getElementById("profileMemberSince");
+ if(since && activeUser?.created_at){
+  const date=new Date(activeUser.created_at);
+  since.textContent=Number.isNaN(date.getTime())?"—":date.toLocaleDateString("en-IN",{month:"short",year:"numeric"});
+ }
+}
+
 async function loadProfile(){
  if(!activeUser) return;
  const {data,error} = await client.from("profiles").select("uid,username,full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
@@ -2840,7 +2933,9 @@ async function loadProfile(){
  document.getElementById("profileName").value = data?.full_name || activeUser.user_metadata?.full_name || "";
  document.getElementById("profilePhone").value = data?.mobile || "";
  document.getElementById("profileTelegram").value = data?.telegram_id || "";
+ document.getElementById("userEmail").value = activeUser.email || "";
  currentAvatarPath = data?.avatar_path || null;
+ updateProfilePresentation();
  if(currentAvatarPath){
   const {data:photo,error:photoError} = await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
   if(!photoError && photo?.signedUrl) document.getElementById("avatarPreview").src = photo.signedUrl;
@@ -2860,6 +2955,7 @@ function previewAvatar(event){
  if(avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
  avatarPreviewUrl = URL.createObjectURL(file);
  document.getElementById("avatarPreview").src = avatarPreviewUrl;
+ updateProfilePresentation();
 }
 
 async function saveProfile(){
@@ -2896,6 +2992,7 @@ async function saveProfile(){
    const {data:photo} = await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
    if(photo?.signedUrl) document.getElementById("avatarPreview").src = photo.signedUrl;
   }
+  updateProfilePresentation();
   message("Profile saved successfully.","success");
  }catch(error){
   message(error.message || "Could not save profile. Please try again.","error");
