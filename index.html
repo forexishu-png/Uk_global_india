@@ -2384,20 +2384,18 @@ function showBankBonusNotice(){
 }
 function closeBankBonusModal(){const modal=document.getElementById("bankBonusDemoModal");if(modal)modal.style.display="none";}
 async function refreshBankBonusTaskStatus(){
- const status=document.getElementById("bankBonusTaskStatus");if(!status||!activeUser)return;
+ const status=document.getElementById("bankBonusTaskStatus");if(!activeUser)return;
  const userId=activeUser.id;
- const [{data:binding,error:be},{data:claim,error:ce}]=await Promise.all([
-  client.from("bank_bonus_demo_bindings").select("user_id").eq("user_id",userId).maybeSingle(),
+ const [{data:accounts,error:bankError},{data:claim,error:claimError}]=await Promise.all([
+  client.rpc("list_my_bank_accounts"),
   client.from("bank_bonus_demo_claims").select("user_id").eq("user_id",userId).maybeSingle()
  ]);
  if(!activeUser||activeUser.id!==userId)return;
- if(be||ce){console.error("Bank bonus status refresh failed:",be||ce);return;}
- status.textContent=claim?"PROMOTIONAL REWARD · CLAIMED":"PROMOTIONAL CREDIT · TAP TO CLAIM";
- const dot=document.getElementById("bankBonusClaimDot");if(dot)dot.classList.toggle("is-visible",!claim);
- updateClaimableBonusIndicators(false,!!binding&&!claim);
- const ba=document.getElementById("bankBonusDemoActions"),ca=document.getElementById("bankBonusClaimActions");
- if(ba)ba.style.display="none";
- if(ca)ca.style.display="none";
+ if(bankError||claimError){console.error("Bank bonus status refresh failed:",bankError||claimError);return;}
+ const bankBound=Array.isArray(accounts)&&accounts.length>0;
+ if(status)status.textContent=claim?"PROMOTIONAL REWARD · CLAIMED":(bankBound?"PROMOTIONAL CREDIT · READY TO CLAIM":"BANK ACCOUNT REQUIRED");
+ const dot=document.getElementById("bankBonusClaimDot");if(dot)dot.classList.toggle("is-visible",bankBound&&!claim);
+ updateClaimableBonusIndicators(false,bankBound&&!claim);
 }
 async function simulateBankBonusBinding(){
  if(!activeUser)return message("Please log in to continue.","error");
@@ -2410,12 +2408,48 @@ async function simulateBankBonusBinding(){
 }
 async function claimBankBonusDemo(){
  if(!activeUser)return message("Please log in to continue.","error");
- const userId=activeUser.id,button=document.getElementById("claimBankBonusButton");if(button)button.disabled=true;
- const {error}=await client.from("bank_bonus_demo_claims").insert({user_id:userId,simulated_bank_linked:true});
+ const userId=activeUser.id,button=document.getElementById("claimBankBonusButton");
+ if(button)button.disabled=true;
+ const {data:accounts,error:bankError}=await client.rpc("list_my_bank_accounts");
  if(!activeUser||activeUser.id!==userId)return;
- if(error&&error.code!=="23505"){if(button)button.disabled=false;return message("Promotional credit could not be claimed. Please try again.","error");}
- message(error?"This promotional credit has already been claimed.":"₹77 promotional credit claimed.","success");
- closeBankBonusModal();await loadPromotionalCredit();await refreshBankBonusTaskStatus();
+ if(bankError){
+  if(button)button.disabled=false;
+  console.error("Bank account check failed:",bankError);
+  return message("Could not verify your bank account. Please try again.","error");
+ }
+ if(!Array.isArray(accounts)||accounts.length===0){
+  if(button)button.disabled=false;
+  return message("Bind bank account first.","error");
+ }
+ const {data:existing,error:checkError}=await client.from("bank_bonus_demo_claims").select("user_id").eq("user_id",userId).maybeSingle();
+ if(!activeUser||activeUser.id!==userId)return;
+ if(checkError){
+  if(button)button.disabled=false;
+  return message("Reward status could not be checked. Please try again.","error");
+ }
+ if(existing){
+  message("This reward has already been claimed.","info");
+  if(button)button.disabled=true;
+  await refreshBankBonusTaskStatus();
+  return;
+ }
+ const {error}=await client.from("bank_bonus_demo_claims").insert({user_id:userId,simulated_bank_linked:false});
+ if(!activeUser||activeUser.id!==userId)return;
+ if(error){
+  if(button)button.disabled=false;
+  if(error.code==="23505"){
+   message("This reward has already been claimed.","info");
+   await refreshBankBonusTaskStatus();
+  }else{
+   console.error("Bank reward claim failed:",error);
+   message("Reward could not be claimed. Please try again.","error");
+  }
+  return;
+ }
+ message("Reward claimed successfully! ₹77 promotional credit is display-only and not withdrawable.","success");
+ closeBankBonusModal();
+ await loadPromotionalCredit();
+ await refreshBankBonusTaskStatus();
 }
 function updateClaimableBonusIndicators(joinBonusClaimed,bankBonusClaimable){
  const bankDot=document.getElementById("bankBonusClaimDot");
@@ -2470,8 +2504,7 @@ async function loadPromotionalCredit(){
    .select("user_id").eq("user_id",userId).maybeSingle(),
   client.from("bank_bonus_demo_claims")
    .select("user_id").eq("user_id",userId).maybeSingle(),
-  client.from("bank_bonus_demo_bindings")
-   .select("user_id").eq("user_id",userId).maybeSingle()
+  client.rpc("list_my_bank_accounts")
  ]);
  if(!activeUser || activeUser.id!==userId)return;
  if(baseError || bonusError || joinClaimError || bankClaimError || bankBindingError){
@@ -2503,7 +2536,7 @@ async function loadPromotionalCredit(){
  if(bankStatus)bankStatus.textContent=bankClaim?"PROMOTIONAL REWARD · CLAIMED":"PROMOTIONAL CREDIT · TAP TO CLAIM";
  const bankDot=document.getElementById("bankBonusClaimDot");
  if(bankDot)bankDot.classList.toggle("is-visible",!bankClaim);
- updateClaimableBonusIndicators(!!joinClaim,!bankClaim);
+ updateClaimableBonusIndicators(!!joinClaim,Array.isArray(bankBinding)&&bankBinding.length>0&&!bankClaim);
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
