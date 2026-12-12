@@ -1663,6 +1663,95 @@ label.admin-label,.profile-fields label{margin:8px 0 4px!important}
  line-height:1.2!important;
 }
 .page-back-btn:hover{transform:translateX(-2px)!important;background:#342a18!important}
+
+/* Profile Edit: compact, full-width vertical layout */
+#profileEditorOverlay{
+  align-items:flex-start;
+  justify-content:center;
+  padding:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#profileEditorOverlay .profile-editor-dialog{
+  width:100%;
+  max-width:560px;
+  max-height:none;
+  min-height:100dvh;
+  margin:0 auto;
+  padding:10px;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:linear-gradient(180deg,#201d17,#0c0c0b);
+}
+#profileEditorOverlay .profile-modal-close{
+  position:sticky;
+  top:8px;
+  z-index:5;
+  margin:0 0 8px auto;
+}
+#profileEditorOverlay .premium-details-panel{
+  width:100%;
+  margin:0;
+  padding:14px;
+  border-radius:13px;
+}
+#profileEditorOverlay .premium-panel-heading{
+  gap:6px;
+  padding-bottom:9px;
+  margin-bottom:8px;
+}
+#profileEditorOverlay .premium-profile-editor{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+  width:100%;
+}
+#profileEditorOverlay .avatar-column{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  margin:0;
+  text-align:left;
+}
+#profileEditorOverlay .premium-upload-button,
+#profileEditorOverlay .premium-profile-fields,
+#profileEditorOverlay .premium-profile-fields input,
+#profileEditorOverlay .premium-save-button{
+  width:100%;
+  max-width:none;
+}
+#profileEditorOverlay .premium-profile-fields{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0;
+  width:100%;
+}
+#profileEditorOverlay .premium-profile-fields label{
+  margin:9px 0 4px;
+}
+#profileEditorOverlay .premium-profile-fields input{
+  min-width:0;
+  margin:0;
+}
+#profileEditorOverlay #profileEmailVerificationStatus{
+  margin:6px 0 2px!important;
+}
+#profileEditorOverlay .premium-profile-fields .profile-hint{
+  margin:8px 0 0;
+}
+#profileEditorOverlay .premium-save-button{
+  margin:12px 0 0;
+}
+@media(max-width:520px){
+  #profileEditorOverlay .profile-editor-dialog{padding:8px}
+  #profileEditorOverlay .premium-details-panel{padding:12px}
+}
+
 </style>
 </head>
 <body>
