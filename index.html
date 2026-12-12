@@ -1484,6 +1484,8 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
 
 <div id="registerFields" style="display:none">
 <input id="name" type="text" placeholder="Username (3-20 characters, no spaces)" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}">
+<input id="registerMobile" type="tel" placeholder="Mobile number (10 digits)" inputmode="numeric" autocomplete="tel-national" maxlength="10">
+<p style="color:#a99b7d;font-size:11px;line-height:1.45;margin:0 2px 8px">Mobile number is saved as unverified. You can complete phone verification later from your profile.</p>
 </div>
 
 <input id="email" type="text" placeholder="Username" autocomplete="username">
@@ -2371,6 +2373,11 @@ async function submitAuth(){
     message("Username must be 3-20 characters with no spaces. Use letters, numbers or underscore only.");
     return;
    }
+   const mobile = document.getElementById("registerMobile").value.replace(/\D/g,"");
+   if(!/^[6-9][0-9]{9}$/.test(mobile)){
+    message("Enter a valid 10-digit Indian mobile number.","error");
+    return;
+   }
    const {data:usernameAvailable,error:usernameCheckError} = await client.rpc("is_username_available",{p_username:username});
    if(usernameCheckError) throw usernameCheckError;
    if(usernameAvailable !== true){
@@ -2393,7 +2400,7 @@ async function submitAuth(){
     email,
     password,
     options:{
-     data:{username,full_name:username,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\d{6}$/)?.[0] || null},
+     data:{username,full_name:username,mobile,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\d{6}$/)?.[0] || null},
      
      captchaToken
     }
