@@ -1192,6 +1192,135 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .bank-edit-demo-pin span{display:grid;place-items:center;width:35px;height:42px;border:1px solid #806536;border-radius:8px;background:#17140f;color:#f2d58e;font-size:21px}
 
 #ukpgCustomerDetailsCommand{position:fixed;inset:0;z-index:200000}.ukpg-details-backdrop{position:absolute;inset:0;background:#050807d9;display:grid;place-items:center;padding:18px}.ukpg-details-card{width:min(430px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid #6c9b72;border-radius:20px;background:linear-gradient(155deg,#14251a,#0d1510);color:#f0fff2;box-shadow:0 20px 70px #000b}.ukpg-details-head{display:flex;align-items:center;gap:10px;font-size:19px}.ukpg-details-copy{color:#c6dfca;line-height:1.5}.ukpg-details-card label{display:block;margin:13px 0 5px;color:#c5d8c8;font-size:12px}.ukpg-details-card input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #45664b;border-radius:10px;background:#0c1710;color:white}.ukpg-details-card button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:#258647;color:white;font-weight:800}.ukpg-details-success{text-align:center;padding:20px 8px;color:#a9f2ba}.ukpg-checkmark{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#1e8b45;color:white;font-size:42px;animation:ukpgTick .35s ease-out}@keyframes ukpgTick{0%{transform:scale(.25);opacity:.2}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+
+/* Responsive premium refinement — presentation only */
+:root{color-scheme:dark;--uk-gold:#d9b45b;--uk-gold-soft:#f3d995;--uk-panel:#15130f}
+html{width:100%;min-width:320px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;overflow-x:hidden;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+img,svg,video,canvas{max-width:100%}
+button,input,select,textarea{font:inherit;max-width:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,textarea{min-width:0}
+.card,#dashboard.card,.panel,.stat-card,.quick-card,.balance-card,.transactions-preview{min-width:0}
+#auth.card,#resetBox.card{width:min(100%,440px);margin-inline:auto}
+#dashboard.card{width:min(100%,1440px)}
+.dash-top{min-width:0;flex-wrap:wrap}
+.dash-brand{min-width:0;flex:1 1 230px}
+.dash-brand>div{min-width:0}
+.brand-mini{overflow-wrap:anywhere}
+.account-menu-wrap{min-width:0;max-width:100%}
+.dash-layout,.dash-main{min-width:0;width:100%}
+.dash-main{max-width:100%;overflow-wrap:anywhere}
+.dash-main>section{min-width:0}
+.dash-main table{width:100%;max-width:100%;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dash-main pre,.dash-main code{max-width:100%;overflow-x:auto}
+.dash-main input,.dash-main select,.dash-main textarea{max-width:100%}
+.panel,.stat-card,.quick-card,.admin-ticket,.transactions-preview{overflow-wrap:anywhere}
+.stats-grid,.quick-grid{grid-template-columns:repeat( auto-fit,minmax(min(100%,190px),1fr))}
+.profile-editor{grid-template-columns:minmax(110px,150px) minmax(0,1fr)}
+#floatingSupport,#ownerUpiFloatButton{max-width:calc(100vw - 24px);max-height:calc(100vw - 24px)}
+#ownerUpiBindingPanel{width:min(430px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+#toast{width:min(420px,calc(100vw - 24px))}
+@media(min-width:721px){
+ body:has(#dashboard[style*="block"]){padding:clamp(18px,2.4vw,36px)}
+ #dashboard.card{margin:clamp(12px,2vw,28px) auto;border-radius:22px}
+ .dash-top{padding:clamp(20px,2.5vw,32px) clamp(22px,3vw,40px)}
+ .dash-main{padding:clamp(28px,4vw,54px) clamp(24px,4vw,60px)}
+ .dash-main>section{max-width:980px;margin-inline:auto}
+ .balance-card,.quick-links,.transactions-preview,.new-user-bonus-btn{max-width:760px}
+}
+@media(max-width:720px){
+ body{padding-top:10px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+ body:has(#dashboard[style*="block"]){padding:8px 8px calc(26px + env(safe-area-inset-bottom,0px))}
+ #dashboard.card{width:100%;max-width:none;margin:6px auto;border-radius:16px}
+ .dash-top{align-items:center;gap:12px;padding:14px}
+ .dash-brand{gap:9px;flex:1 1 170px}
+ .dash-brand img{width:46px;height:42px}
+ .brand-mini{font-size:12px;letter-spacing:.7px}
+ .dash-top .sub{font-size:11px;margin:3px 0 0}
+ .account-menu-wrap{gap:7px}
+ .account-identity{min-width:0;max-width:min(42vw,180px);padding:6px 7px}
+ .account-username,.account-uid{font-size:10px;gap:4px}
+ .account-username strong{max-width:74px}
+ .account-uid strong{max-width:68px;overflow:hidden;text-overflow:ellipsis}
+ .menu-trigger{width:38px;height:38px;flex:0 0 38px}
+ .account-menu{right:0;top:46px;width:min(260px,calc(100vw - 28px));max-height:70vh;overflow-y:auto}
+ .dash-main{padding:18px 13px}
+ .welcome-strip{gap:10px}
+ .welcome-strip h2{font-size:clamp(20px,5vw,26px)}
+ .balance-card{padding:22px 18px;margin:12px auto;border-radius:15px}
+ .balance-watermark{width:44px;height:44px;right:13px;top:13px}
+ .balance-label{font-size:13px;padding-right:42px}
+ .balance-amount{font-size:clamp(30px,9vw,42px);overflow-wrap:anywhere}
+ .quick-links{gap:4px;padding:5px;margin-top:8px}
+ .quick-link-btn{gap:6px;padding:7px 4px}
+ .quick-link-copy strong{font-size:13px}
+ .quick-link-copy small,.vip-level-copy small{font-size:10px}
+ .quick-link-icon,.vip-level-icon{width:29px;height:29px;flex-basis:29px}
+ .vip-level-display{gap:5px;padding-inline:2px}
+ .vip-level-copy strong{font-size:11px}
+ .transactions-preview{padding:13px}
+ .dash-heading{align-items:flex-start}
+ .dash-heading h2{font-size:clamp(19px,5vw,24px)}
+ .stat-card,.panel,.quick-card{padding:14px}
+ .stat-value{font-size:clamp(18px,5vw,22px)}
+ .activity-row{flex-wrap:wrap}
+ .profile-editor{grid-template-columns:1fr}
+ .avatar-column{margin-bottom:4px}
+ .profile-save{max-width:none}
+ #floatingSupport{right:12px;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:54px;height:54px;min-width:54px}
+ #ownerUpiFloatButton{right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:52px;height:52px;min-width:52px}
+ #ownerUpiBindingPanel{right:8px;bottom:calc(158px + env(safe-area-inset-bottom,0px));max-height:65vh}
+}
+@media(max-width:420px){
+ body:has(#dashboard[style*="block"]){padding-left:5px;padding-right:5px}
+ #dashboard.card{border-radius:13px}
+ .dash-top{padding:11px;gap:8px}
+ .dash-brand{gap:6px;flex-basis:145px}
+ .dash-brand img{width:38px;height:36px}
+ .brand-mini{font-size:10px;letter-spacing:.45px}
+ .dash-top .sub{font-size:10px}
+ .account-identity{max-width:39vw;padding:5px}
+ .account-username,.account-uid{font-size:9px}
+ .account-username strong{max-width:56px}
+ .account-uid strong{max-width:53px}
+ .uid-copy{width:25px;height:25px;flex:0 0 25px}
+ .menu-trigger{width:34px;height:34px;flex-basis:34px}
+ .dash-main{padding:15px 10px}
+ .quick-links{gap:2px}
+ .quick-link-btn{gap:4px}
+ .quick-link-icon,.vip-level-icon{width:25px;height:25px;flex-basis:25px;font-size:15px}
+ .quick-link-copy strong{font-size:11px;letter-spacing:.4px}
+ .quick-link-copy small{font-size:9px}
+ .vip-level-copy strong{font-size:9px}
+ .vip-level-copy small{font-size:9px;letter-spacing:.5px}
+ .quick-link-divider{height:24px}
+ .stats-grid,.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat-card,.panel,.quick-card{padding:11px}
+ .stat-label{font-size:10px}
+ .stat-value{font-size:18px}
+ .account-pill{font-size:9px;padding:6px 8px}
+ .admin-ticket-actions{display:flex;flex-wrap:wrap;gap:6px}
+ .admin-ticket-actions button{width:auto;flex:1 1 110px}
+}
+@media(max-width:350px){
+ .dash-brand img{width:32px;height:32px}
+ .brand-mini{font-size:9px}
+ .account-identity{max-width:36vw}
+ .account-username strong{max-width:44px}
+ .account-uid strong{max-width:42px}
+ .stats-grid,.quick-grid{grid-template-columns:1fr}
+ .quick-links{flex-wrap:wrap}
+ .vip-level-display{order:3;flex-basis:100%;justify-content:center;border-top:1px solid #6c572e;padding-top:7px}
+}
+@media(hover:none){
+ button:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 <style id="ownerUpiFloatStyles">
 #ownerUpiFloatButton{display:none;position:fixed;right:20px;bottom:112px;z-index:10001;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #f2d58d;border-radius:50%;background:radial-gradient(circle at 30% 25%,#806331,#3b2b13 72%);color:#fff0c5;font-size:27px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #d9b45b66;place-items:center}
