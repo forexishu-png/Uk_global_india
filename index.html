@@ -2877,7 +2877,7 @@ async function submitAuth(){
     email,
     password,
     options:{
-     data:{username,full_name:username,mobile,email_verification_skipped:true,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\d{6}$/)?.[0] || null},
+     data:{username,full_name:username,mobile,email_verification_skipped:true,demo_signup_bonus_pending:true,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\d{6}$/)?.[0] || null},
      
      captchaToken
     }
@@ -2905,7 +2905,6 @@ async function submitAuth(){
    // Only a real authenticated session may enter the dashboard.
    sessionStorage.removeItem("ukpg_last_tab");
    showDashboard(result.data.user);
-   claimDemoPromotionalBonus("signup-bonus",99,"Signup Bonus");
    openTab("overview",document.querySelector('[data-tab="overview"]'));
    await recordLogin(result.data.user);
    message("Account created and signed in successfully.","success",5000);
@@ -2986,7 +2985,7 @@ let activityFilter = "all";
 function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 
 function getDemoPromotionalClaims(){
- try{const rows=JSON.parse(sessionStorage.getItem("ukpg_demo_promotional_claims")||"[]");return Array.isArray(rows)?rows:[];}catch(_){return [];}
+ try{const key="ukpg_demo_promotional_claims_"+(activeUser?.id||"guest");const rows=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(rows)?rows:[];}catch(_){return [];}
 }
 function completeDemoTaskAndClaim(key,amount,title){
  const claims=getDemoPromotionalClaims();
@@ -2998,7 +2997,7 @@ function claimDemoPromotionalBonus(key,amount,title){
  if(claims.some(row=>row.key===key)){message("This demo promotional bonus has already been claimed.","info");return;}
  const entry={key,amount:Number(amount),title,claimedAt:new Date().toISOString(),type:"Demo Promotional Bonus Points",message:"Claimed "+amount+" demo promotional points"};
  claims.unshift(entry);
- sessionStorage.setItem("ukpg_demo_promotional_claims",JSON.stringify(claims));
+ localStorage.setItem("ukpg_demo_promotional_claims_"+(activeUser?.id||"guest"),JSON.stringify(claims));
  const buttonIds={"new-user":"claimDemoNewUserBonus","bank-bind":"claimDemoBankBindBonus","signup-bonus":"claimDemoSignupBonus"};
  const button=buttonIds[key]?document.getElementById(buttonIds[key]):null;
  if(button){button.disabled=true;button.textContent="Claimed "+amount+" Demo Promotional Points";button.style.opacity=".65";}
@@ -3052,6 +3051,10 @@ function showDashboard(user){
   const restorableTabs=["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","pin","notifications","faq"];
   const initialTab=restorableTabs.includes(savedTab)&&document.getElementById("tab-"+savedTab)?savedTab:"overview";
   openTab(initialTab,document.querySelector('[data-tab="'+initialTab+'"]'));
+ if(user?.user_metadata?.demo_signup_bonus_pending && !localStorage.getItem("ukpg_demo_signup_bonus_claimed_"+user.id)){
+  localStorage.setItem("ukpg_demo_signup_bonus_claimed_"+user.id,"1");
+  claimDemoPromotionalBonus("signup-bonus",99,"Signup Bonus");
+ }
  loadPromotionalCredit();
 
  loadSellingPreference();
