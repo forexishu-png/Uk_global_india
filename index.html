@@ -1359,6 +1359,24 @@ input,select,textarea{min-width:0}
 
 /* Profile editor modal and VIP task center */
 .profile-pencil-btn{display:inline-flex;align-items:center;gap:6px;width:auto;margin:10px 0 0;padding:7px 10px;border:1px solid #806638;border-radius:9px;background:#d9b45b16;color:#f0d58d;font-size:11px;box-shadow:none}.profile-pencil-btn span{font-size:10px}.profile-editor-overlay,.vip-center-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:#050505df;backdrop-filter:blur(9px)}.profile-editor-dialog,.vip-center-dialog{position:relative;width:min(680px,100%);max-height:88vh;overflow:auto;padding:18px;border:1px solid #806638;border-radius:20px;background:linear-gradient(145deg,#201d17,#0c0c0b);box-shadow:0 22px 70px #000c}.profile-editor-dialog .premium-details-panel{margin:0}.profile-modal-close{width:34px;height:34px;display:grid;place-items:center;margin:0 0 10px auto;padding:0;border:1px solid #745b31;border-radius:50%;background:#211b12;color:#f4d58b;font-size:23px;line-height:1;box-shadow:none}.vip-center-dialog{width:min(760px,100%);padding:18px}.vip-center-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vip-center-head h2{margin:0;color:#f3dfb1;font-size:22px}.vip-level-scroll{display:flex;flex-direction:column;gap:13px;max-height:66vh;overflow-y:auto;padding:4px 5px 8px 0;overscroll-behavior:contain}.vip-level-card{min-width:0;padding:15px;border:1px solid #715a31;border-radius:15px;background:linear-gradient(145deg,#242017,#11100e)}.vip-level-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.vip-level-top strong{color:#f3dfb1;font-size:15px}.vip-level-top span{padding:5px 8px;border-radius:99px;background:#2b3822;color:#a9d68e;font-size:9px;font-weight:900;letter-spacing:1px}.vip-commission{margin:10px 0 14px;color:#c9b991;font-size:12px}.vip-commission b{color:#f2d58e;font-size:15px}.vip-task-scroll{display:flex;gap:11px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}.vip-task-card{flex:0 0 min(235px,78vw);min-height:160px;padding:13px;border:1px solid #4d402a;border-radius:12px;background:linear-gradient(145deg,#1c1a15,#0e0d0b);scroll-snap-align:start}.vip-task-index{color:#b99a5d;font-size:9px;font-weight:900;letter-spacing:1px}.vip-task-card h3{min-height:38px;margin:8px 0;color:#f0dfb8;font-size:13px;line-height:1.4}.vip-task-reward{color:#f0d18a;font-size:18px;font-weight:900}.vip-task-reward small{display:block;margin-top:2px;color:#a99a7a;font-size:9px;font-weight:600}.vip-task-card button{width:auto;margin:10px 0 0;padding:8px 12px;border:1px solid #8b6b35;border-radius:8px;background:#302416;color:#f4d58b;font-size:10px;box-shadow:none}.vip-level-locked{position:relative;overflow:hidden;min-height:90px}.vip-level-locked:after{content:"";position:absolute;inset:0;background:#0808089c;backdrop-filter:blur(4px)}.vip-level-locked p{position:relative;z-index:1;margin:12px 0 0;color:#f1d28b;font-size:12px;font-weight:900}.vip-level-locked .vip-level-top{filter:blur(1.5px)}.vip-center-footnote{margin:12px 2px 0;color:#9e927b;font-size:10px;line-height:1.5}@media(max-width:480px){.profile-editor-dialog,.vip-center-dialog{padding:13px}.vip-center-head h2{font-size:19px}.vip-task-card{flex-basis:78vw}}
+
+/* Simplified authentication screen */
+#auth.card{max-width:410px;padding:28px 26px 24px;border-radius:22px;background:linear-gradient(155deg,#1b1915,#111);border:1px solid #57472b;box-shadow:0 24px 70px #0009,0 0 32px #d9b45b0c}
+#auth .auth-brand{justify-content:center;margin-bottom:18px}
+#auth .auth-brand img{width:54px;height:48px}
+#auth .auth-brand h1{text-align:left;font-size:18px;letter-spacing:.35px}
+#auth .auth-eyebrow{margin:12px 0 4px;text-align:center;color:#d9b45b;font-size:10px;font-weight:800;letter-spacing:2px}
+#auth .sub{margin:5px 0 20px;color:#b8ad96;font-size:13px}
+#auth input:not([type=checkbox]){margin:7px 0;padding:14px 15px;border-color:#51452f;background:#11100e}
+#auth #googleAuthButton{margin:12px 0 17px!important;min-height:49px!important;border-radius:11px!important;box-shadow:0 4px 14px #0005!important}
+#auth .auth-divider{display:flex;align-items:center;gap:12px;margin:2px 0 12px;color:#8e826a;font-size:9px;font-weight:800;letter-spacing:1.3px}
+#auth .auth-divider:before,#auth .auth-divider:after{content:"";height:1px;flex:1;background:#403622}
+#auth #mainButton{margin-top:12px;min-height:48px}
+#auth .auth-register-switch{margin-top:18px}
+#auth #registerFields input{margin-top:8px}
+#auth #authCaptchaWrap{margin:12px auto 8px!important;min-height:65px}
+@media(max-width:480px){#auth.card{padding:24px 19px 20px;border-radius:18px}#auth .auth-brand h1{font-size:16px}}
+
 </style>
 <style id="ownerUpiAdminControlStyles">
 #ownerUpiControlFloat{display:none;position:fixed;right:92px;bottom:112px;z-index:10002;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #8ed4a7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#286b4a,#103522 72%);color:#e5ffed;font-size:25px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #4bd18b55;place-items:center}
@@ -1480,7 +1498,7 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
 
 <div class="card" id="auth">
 <div class="auth-brand"><img src="/uk-logo.svg" alt="UK logo"><h1>UK PAYMENTS GLOBAL</h1></div>
-<p class="auth-eyebrow">PRIVATE · SECURE · SIMPLE</p><p class="sub">Buy Sell Grow</p><div class="auth-trust-row"><span class="auth-trust-chip">✦ Secure sign-in</span><span class="auth-trust-chip">◈ Account support</span><span class="auth-trust-chip">⌁ Mobile ready</span></div>
+<p class="auth-eyebrow">WELCOME BACK</p><p class="sub">Sign in to your account</p>
 
 <div id="registerFields" style="display:none">
 <input id="name" type="text" placeholder="Username (3-20 characters, no spaces)" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}">
@@ -1495,13 +1513,13 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
 </button>
 </div>
-<p class="switch" id="loginMethodToggle"><a onclick="toggleLoginMethod()">Login using email and password</a></p>
+<p class="auth-section-label" id="loginMethodToggle" style="display:none"></p>
 <button id="googleAuthButton" type="button" onclick="signInWithGoogle()" style="width:100%;min-height:48px;margin:14px 0 10px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:10px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer">
  <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.93 13.72 17.49 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.96 46.98 31.86 46.98 24.55Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.2 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.17 2.3-6.51 0-12.07-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
  <span>Continue with Google</span>
 </button>
-<p class="switch" style="margin:0 0 10px;color:#a99b7d;font-size:12px">or continue with email and password</p>
-<div class="auth-option" id="rememberOption"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember email on this device</span></label></div>
+<div class="auth-divider"><span>OR SIGN IN WITH PASSWORD</span></div>
+<div class="auth-option" id="rememberOption" style="display:none"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember username on this device</span></label></div>
 <div id="registerPolicy" style="display:none">
 <div class="auth-option policy-option">
  <label><input id="acceptPolicy" type="checkbox"> <span>I have read and agree to the <a href="#privacyPolicy" onclick="document.getElementById('privacyPolicy').open=true">Privacy Policy</a>.</span></label>
@@ -1536,7 +1554,7 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
 </div>
 <button id="mainButton" type="button" onclick="submitAuth()">Login</button>
 
-<p class="switch" id="switchText">
+<p class="switch auth-register-switch" id="switchText">
 Don't have an account? <a onclick="toggleMode()">Register</a>
 </p>
 <p class="switch"><a onclick="forgotPassword()">Forgot password?</a></p>
