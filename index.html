@@ -87,7 +87,7 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 .quick-card p{color:#a9a08e;font-size:12px;line-height:1.5;margin:0}
 .panel{margin-top:18px}
 .panel h3{margin:0 0 14px;color:#e9d39c}
-.activity-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #302b21;font-size:13px}
+.activity-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #302b21;font-size:13px}.promo-transaction-card{position:relative;overflow:hidden;margin:10px 0;padding:15px;border:1px solid #80652f;border-radius:14px;background:radial-gradient(circle at 100% 0%,#6a50251f,transparent 42%),linear-gradient(145deg,#211c13,#12110d);box-shadow:0 8px 22px #0005,inset 0 1px 0 #ffffff0c}.promo-transaction-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#f5d98e,#9b7130)}.promo-tx-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.promo-tx-type{color:#f2dfb6;font-size:13px;font-weight:850}.promo-tx-status{display:inline-block;margin-top:6px;padding:4px 8px;border:1px solid #477b55;border-radius:20px;background:#173322;color:#91e2a8;font-size:9px;font-weight:850;letter-spacing:.7px}.promo-tx-amount{color:#8de5a5;font-size:19px;font-weight:900;white-space:nowrap}.promo-tx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:13px;padding-top:11px;border-top:1px solid #59472a}.promo-tx-field small{display:block;color:#9e9279;font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}.promo-tx-field strong{display:block;margin-top:4px;color:#e6d6b4;font-size:11px;overflow-wrap:anywhere}.promo-tx-disclaimer{margin-top:10px;color:#9f947e;font-size:9px;line-height:1.4}
 .activity-row span:last-child{color:#b9ad91;text-align:right}
 .status-note{color:#e6c46e;font-size:11px}
 .profile-line{padding:14px 0;border-bottom:1px solid #302b21;color:#c9c0ad;overflow-wrap:anywhere}
@@ -3057,11 +3057,27 @@ async function loadPromotionalCredit(){
   target.replaceChildren();
   if(!claims.length){target.textContent="No demo promotional claims yet.";return;}
   claims.forEach(entry=>{
-   const row=document.createElement("div");row.className="activity-row";
-   const amount=document.createElement("strong");amount.textContent="+₹"+Number(entry.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});amount.style.color="#79d99a";
-   const detail=document.createElement("span");detail.textContent="Promotional Bonus · "+entry.message+" · Demo only";
-   const when=document.createElement("span");when.textContent=new Date(entry.claimedAt).toLocaleString();
-   row.append(when,detail,amount);target.appendChild(row);
+   const claimedDate=new Date(entry.claimedAt);
+   const stamp=Number.isNaN(claimedDate.getTime())?Date.now():claimedDate.getTime();
+   const ref=entry.demoRef||("DEMO-"+stamp.toString(36).toUpperCase());
+   const date=claimedDate.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+   const time=claimedDate.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true});
+   const row=document.createElement("article");row.className="promo-transaction-card";
+   const top=document.createElement("div");top.className="promo-tx-top";
+   const left=document.createElement("div");
+   const type=document.createElement("div");type.className="promo-tx-type";type.textContent=entry.title||"Promotional Bonus";
+   const statusBadge=document.createElement("span");statusBadge.className="promo-tx-status";statusBadge.textContent="DEMO · CLAIMED";
+   left.append(type,statusBadge);
+   const amount=document.createElement("strong");amount.className="promo-tx-amount";amount.textContent="+₹"+Number(entry.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+   top.append(left,amount);
+   const grid=document.createElement("div");grid.className="promo-tx-grid";
+   const addField=(label,value)=>{const field=document.createElement("div");field.className="promo-tx-field";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;field.append(small,strong);grid.appendChild(field);};
+   addField("Demo Reference ID",ref);
+   addField("Date",date);
+   addField("Time",time);
+   addField("Type","Promotional Bonus");
+   const note=document.createElement("div");note.className="promo-tx-disclaimer";note.textContent="Demo promotional entry only · No cash value · Not transferable or withdrawable.";
+   row.append(top,grid,note);target.appendChild(row);
   });
  };
  const detailsHistory=document.getElementById("balanceDetailsHistory");
