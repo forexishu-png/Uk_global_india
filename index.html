@@ -3049,7 +3049,7 @@ async function loadPromotionalCredit(){
  const label=document.getElementById("balanceLabel");
  const status=document.getElementById("balanceStatus");
  if(overviewAmount)overviewAmount.textContent="₹"+points.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
- if(detailsAmount)detailsAmount.textContent=points.toLocaleString("en-IN")+" pts";
+ if(detailsAmount)detailsAmount.textContent="₹"+points.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  if(label)label.textContent="Account Balance";
  if(status)status.textContent="Demo only · no cash value · non-transferable · not withdrawable";
  const renderRows=target=>{
