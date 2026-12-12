@@ -1369,6 +1369,12 @@ input,select,textarea{min-width:0}
 #auth .sub{margin:5px 0 20px;color:#b8ad96;font-size:13px}
 #auth input:not([type=checkbox]){margin:7px 0;padding:14px 15px;border-color:#51452f;background:#11100e}
 #auth #googleAuthButton{margin:12px 0 17px!important;min-height:49px!important;border-radius:11px!important;box-shadow:0 4px 14px #0005!important}
+#auth .auth-social-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-5px 0 16px}
+#auth .auth-social-button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:45px;margin:0;padding:10px 8px;border:1px solid #5c4a2c;border-radius:10px;background:linear-gradient(145deg,#242019,#12110e);color:#f2e7cd;font-size:13px;font-weight:700;box-shadow:inset 0 1px #ffffff0b,0 4px 14px #0005}
+#auth .auth-social-button:hover{border-color:#d9b45b;background:linear-gradient(145deg,#302719,#17140f);transform:translateY(-1px);box-shadow:0 7px 18px #d9b45b20}
+#auth .auth-social-button:disabled{opacity:.6;cursor:wait}
+#auth .auth-social-button svg{width:20px;height:20px;flex:0 0 20px}
+@media(max-width:360px){#auth .auth-social-row{gap:7px}#auth .auth-social-button{font-size:12px;gap:6px}}
 #auth .auth-divider{display:flex;align-items:center;gap:12px;margin:2px 0 12px;color:#8e826a;font-size:9px;font-weight:800;letter-spacing:1.3px}
 #auth .auth-divider:before,#auth .auth-divider:after{content:"";height:1px;flex:1;background:#403622}
 #auth #mainButton{margin-top:12px;min-height:48px}
@@ -1518,6 +1524,16 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
  <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.93 13.72 17.49 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.96 46.98 31.86 46.98 24.55Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.2 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.17 2.3-6.51 0-12.07-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
  <span>Continue with Google</span>
 </button>
+<div class="auth-social-row" aria-label="More sign-in options">
+ <button id="facebookAuthButton" class="auth-social-button" type="button" onclick="signInWithFacebook()" aria-label="Continue with Facebook">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.875 11.85v-8.38H7.08V12h3.045V9.356c0-3.005 1.79-4.665 4.53-4.665 1.312 0 2.685.234 2.685.234v2.953h-1.513c-1.49 0-1.955.925-1.955 1.874V12h3.328l-.532 3.47h-2.796v8.38A12.003 12.003 0 0 0 24 12Z"/></svg>
+  <span>Facebook</span>
+ </button>
+ <button id="microsoftAuthButton" class="auth-social-button" type="button" onclick="signInWithMicrosoft()" aria-label="Continue with Microsoft">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M13 1h10v10H13z"/><path fill="#00A4EF" d="M1 13h10v10H1z"/><path fill="#FFB900" d="M13 13h10v10H13z"/></svg>
+  <span>Microsoft</span>
+ </button>
+</div>
 <div class="auth-divider"><span>OR SIGN IN WITH PASSWORD</span></div>
 <div class="auth-option" id="rememberOption" style="display:none"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember username on this device</span></label></div>
 <div id="registerPolicy" style="display:none">
@@ -2367,31 +2383,33 @@ function closePrivacyPolicy(event){
  document.getElementById("privacyPolicy").open = false;
 }
 
-async function signInWithGoogle(){
- sessionStorage.setItem("ukpg_google_auth_pending","1");
- const button=document.getElementById("googleAuthButton");
+async function signInWithSocialProvider(provider,buttonId,providerLabel){
+ const button=document.getElementById(buttonId);
  if(!button) return;
  button.disabled=true;
  button.style.opacity="0.7";
- message("Connecting to Google...");
+ sessionStorage.setItem("ukpg_oauth_provider_pending",provider);
+ if(provider==="google") sessionStorage.setItem("ukpg_google_auth_pending","1");
+ message("Connecting to "+providerLabel+"...");
  try{
-  const {data,error}=await client.auth.signInWithOAuth({
-   provider:"google",
-   options:{
-    redirectTo:CANONICAL_APP_URL+window.location.pathname,
-    queryParams:{prompt:"select_account"}
-   }
-  });
+  const options={redirectTo:CANONICAL_APP_URL+window.location.pathname};
+  if(provider==="google"||provider==="azure") options.queryParams={prompt:"select_account"};
+  if(provider==="azure") options.scopes="email";
+  const {data,error}=await client.auth.signInWithOAuth({provider,options});
   if(error) throw error;
-  if(!data?.url) throw new Error("Google sign-in could not be started. Check the Supabase Google provider configuration.");
+  if(!data?.url) throw new Error(providerLabel+" sign-in could not be started. Check that this provider is enabled in Supabase Auth.");
   window.location.assign(data.url);
  }catch(error){
+  sessionStorage.removeItem("ukpg_oauth_provider_pending");
   sessionStorage.removeItem("ukpg_google_auth_pending");
-  message(error.message||"Google sign-in is unavailable. Please try email and password.", "error",6500);
+  message(error.message||providerLabel+" sign-in is unavailable. Please use username and password.", "error",6500);
   button.disabled=false;
   button.style.opacity="1";
  }
 }
+async function signInWithGoogle(){return signInWithSocialProvider("google","googleAuthButton","Google");}
+async function signInWithFacebook(){return signInWithSocialProvider("facebook","facebookAuthButton","Facebook");}
+async function signInWithMicrosoft(){return signInWithSocialProvider("azure","microsoftAuthButton","Microsoft");}
 
 function togglePassword(){
  const field = document.getElementById("password");
@@ -4877,13 +4895,15 @@ client.auth.getSession().then(async ({data})=>{
  if(data.session){
   const user=data.session.user;
   showDashboard(user);
-  if(sessionStorage.getItem("ukpg_google_auth_pending")==="1"){
+  const pendingProvider=sessionStorage.getItem("ukpg_oauth_provider_pending")||(sessionStorage.getItem("ukpg_google_auth_pending")==="1"?"google":"");
+  if(pendingProvider){
+   sessionStorage.removeItem("ukpg_oauth_provider_pending");
    sessionStorage.removeItem("ukpg_google_auth_pending");
    const createdAt=Date.parse(user.created_at||"");
    const lastSignIn=Date.parse(user.last_sign_in_at||"");
-   const isNewGoogleUser=Number.isFinite(createdAt)&&Number.isFinite(lastSignIn)&&Math.abs(lastSignIn-createdAt)<120000;
-   await recordLogin(user,"google");
-   message(isNewGoogleUser?"Successfully registered!":"Successfully logged in!","success",5000);
+   const isNewSocialUser=Number.isFinite(createdAt)&&Number.isFinite(lastSignIn)&&Math.abs(lastSignIn-createdAt)<120000;
+   await recordLogin(user,pendingProvider);
+   message(isNewSocialUser?"Successfully registered!":"Successfully logged in!","success",5000);
   }
  }
 });
