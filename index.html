@@ -2219,6 +2219,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006">
  <span style="display:flex;align-items:center;gap:13px;color:#f8e9c6;font-weight:850">🏦 <span><span style="display:block;font-size:15px">01 · Bank Bind Bonus</span><span style="display:block;margin-top:3px;color:#c8b58e;font-size:10px">PROMOTIONAL DISPLAY ONLY</span></span></span><span class="task-amount-pill"><strong style="color:#9bf0ad;font-size:18px">₹77</strong></span>
 </div>
+<button type="button" id="claimDemoBankBindBonus" onclick="claimDemoPromotionalBonus('bank-bind',77,'Bank Bind Bonus')" style="display:block;width:100%;margin:-12px 0 22px;padding:13px;border:1px solid #b18a42;border-radius:12px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900">Claim ₹77 Promotional Bonus</button>
      <div style="margin:0 0 22px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px">
        <h3 style="margin:0;color:#f4dfaa;font-size:17px">02 · Bind Payment Wallet</h3>
@@ -2987,8 +2988,9 @@ function claimDemoPromotionalBonus(key,amount,title){
  const entry={key,amount,title,claimedAt:new Date().toISOString(),type:"Promotional Credit",message:"Claimed ₹"+amount+" Promotional Bonus"};
  claims.unshift(entry);
  sessionStorage.setItem("ukpg_demo_promotional_claims",JSON.stringify(claims));
- const button=document.getElementById("claimDemoNewUserBonus");
- if(button&&key==="new-user"){button.disabled=true;button.textContent="Claimed ₹"+amount+" Promotional Bonus";button.style.opacity=".65";}
+ const buttonId=key==="new-user"?"claimDemoNewUserBonus":key==="bank-bind"?"claimDemoBankBindBonus":null;
+ const button=buttonId?document.getElementById(buttonId):null;
+ if(button){button.disabled=true;button.textContent="Claimed ₹"+amount+" Promotional Bonus";button.style.opacity=".65";}
  loadPromotionalCredit();
  message("Claimed ₹"+amount+" Promotional Bonus","success",4500);
 }
@@ -3019,8 +3021,10 @@ async function loadPromotionalCredit(){
  if(detailsHistory)detailsHistory.textContent="Demo promotional claims are non-cash and are not part of a withdrawable balance.";
  renderRows(document.getElementById("activityRecords"));
  renderRows(document.getElementById("homeTransactions"));
- const claimButton=document.getElementById("claimDemoNewUserBonus");
- if(claimButton&&claims.some(row=>row.key==="new-user")){claimButton.disabled=true;claimButton.textContent="Claimed ₹77 Promotional Bonus";claimButton.style.opacity=".65";}
+ [["new-user","claimDemoNewUserBonus"],["bank-bind","claimDemoBankBindBonus"]].forEach(([key,id])=>{
+  const claimButton=document.getElementById(id);
+  if(claimButton&&claims.some(row=>row.key===key)){claimButton.disabled=true;claimButton.textContent="Claimed ₹77 Promotional Bonus";claimButton.style.opacity=".65";}
+ });
 }
 
 function showDashboard(user){
