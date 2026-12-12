@@ -2197,14 +2197,14 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    
    <section id="tab-task" style="display:none">
  <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
- <div class="dash-heading"><div><h2>Payment Services</h2><p class="welcome">Secure payment features will appear here after partner onboarding.</p></div><span class="account-pill">NOT ENABLED</span></div>
- <div class="panel" style="border:1px solid #806536;background:linear-gradient(145deg,#211d16,#101010)">
-  <h3 style="color:#f3dda2">Payment gateway onboarding</h3>
-  <p class="welcome">Deposits, withdrawals, wallet top-ups and merchant settlements are not currently enabled on this portal.</p>
-  <p class="welcome">Live payments will be activated only after an authorised payment partner approves the business, required KYC and compliance checks are completed, and verified server-side payment confirmation is in place.</p>
-  <p class="welcome">Do not send money to personal UPI IDs or treat any displayed account balance as withdrawable funds.</p>
-  <div class="profile-line">Gateway status <span class="status-note">Awaiting authorised partner</span></div>
+ <div class="dash-heading"><div><h2>Task Center</h2><p class="welcome">Complete available tasks and submit them for review.</p></div><span class="account-pill">TASKS</span></div>
+ <div style="position:relative;overflow:hidden;margin:0 0 18px;padding:20px;border:1px solid #a98743;border-radius:18px;background:radial-gradient(circle at 90% 0%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005">
+  <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">AVAILABLE TASKS</div>
+  <div id="taskAvailableCount" style="margin-top:7px;color:#f5d98e;font-size:32px;font-weight:900">—</div>
+  <div id="taskSubmissionCount" style="margin-top:5px;color:#bdb19a;font-size:11px">Your submissions and review status appear below.</div>
  </div>
+ <div id="memberTaskList" style="display:grid;gap:12px"><div class="panel"><p class="status-note">Loading tasks…</p></div></div>
+ <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Task submissions are reviewed by the team. Approval status is not a wallet balance or payment confirmation. Never submit OTPs, PINs, passwords, or bank/UPI credentials.</div>
 </section>
 <section id="tab-balance-details" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -3996,9 +3996,39 @@ function editWalletBank(){
  message("Bank detail edits are temporarily unavailable. Use the verified bank-account support process; do not enter details into an unverified form.","info");
 }
 async function loadTaskCenter(){
- const host=document.getElementById("memberTaskList");
- if(!host)return;
- host.textContent="Promotional information only.";
+ const host=document.getElementById("memberTaskList"),count=document.getElementById("taskAvailableCount"),summary=document.getElementById("taskSubmissionCount");
+ if(!host||!activeUser)return;
+ host.replaceChildren();
+ const loading=document.createElement("div");loading.className="panel";loading.textContent="Loading available tasks…";host.append(loading);
+ const [{data:tasks,error},{data:subs,error:subError}]=await Promise.all([
+  client.from("task_center_tasks").select("id,title,description,icon,is_active").eq("is_active",true).order("created_at",{ascending:false}),
+  client.from("task_center_submissions").select("task_id,status,admin_note,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false})
+ ]);
+ host.replaceChildren();
+ if(error||subError){const p=document.createElement("p");p.className="status-note";p.textContent="Tasks could not be loaded. Please refresh and try again.";host.append(p);if(count)count.textContent="—";return;}
+ const submitted=new Map((subs||[]).map(x=>[x.task_id,x]));
+ if(count)count.textContent=String((tasks||[]).length);
+ if(summary)summary.textContent=(subs||[]).length+" submission(s) · "+(subs||[]).filter(x=>x.status==="pending").length+" awaiting review";
+ if(!tasks?.length){const empty=document.createElement("div");empty.className="panel";empty.textContent="No active tasks are available right now.";host.append(empty);return;}
+ (tasks||[]).forEach(task=>{
+  const card=document.createElement("article");card.className="panel";card.style.cssText="border:1px solid #51452f;background:linear-gradient(145deg,#211d15,#12110e);";
+  const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:12px;margin-bottom:10px;";
+  const icon=document.createElement("span");icon.style.cssText="font-size:25px;";icon.textContent=task.icon||"📋";
+  const title=document.createElement("strong");title.style.cssText="color:#f4dfaa;font-size:15px;";title.textContent=task.title||"Task";
+  top.append(icon,title);
+  const desc=document.createElement("p");desc.className="welcome";desc.textContent=task.description||"Follow the task instructions.";
+  card.append(top,desc);
+  const previous=submitted.get(task.id);
+  if(previous){
+   const status=document.createElement("div");status.className="profile-line";status.style.marginTop="10px";
+   const state=document.createElement("strong");state.textContent=String(previous.status||"pending").toUpperCase();state.style.color=previous.status==="approved"?"#8ee5a0":previous.status==="rejected"?"#ff9b9b":"#e5c36c";
+   status.append("Submission status ",state);card.append(status);
+   if(previous.admin_note){const note=document.createElement("small");note.className="status-note";note.textContent="Review note: "+previous.admin_note;card.append(note);}
+  }else{
+   const btn=document.createElement("button");btn.type="button";btn.className="compact-details";btn.textContent="Submit for review";btn.onclick=()=>submitMemberTask(task.id);card.append(btn);
+  }
+  host.append(card);
+ });
 }
 async function submitMemberTask(taskId){
  if(!activeUser)return message("Please sign in again.","error");
