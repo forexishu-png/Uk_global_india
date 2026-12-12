@@ -1433,6 +1433,12 @@ input,select,textarea{min-width:0}
 #dashboard .quick-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}
 #dashboard .quick-links>*:nth-child(n+3){display:none!important;}
 #dashboard .quick-links>.quick-link-btn{width:100%!important;min-width:0!important;}
+.promo-transaction-compact{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:11px 4px;border-bottom:1px solid #ffffff0d;text-align:left}
+.promo-transaction-compact .home-transaction-title{font-size:13px;font-weight:800;color:#ead9b4}
+.promo-transaction-compact .home-transaction-meta{margin:0;font-size:11px;color:#b6a98f;overflow-wrap:anywhere}
+#tab-task .task-amount-pill strong,#tab-task .new-user-bonus-amount{display:inline-flex;align-items:center;justify-content:center;min-width:86px;padding:7px 10px;border:1px solid #65b982;border-radius:9px;background:linear-gradient(145deg,#173b28,#10251b);color:#a8f0bd!important;font-size:11px!important;font-weight:900;letter-spacing:.7px}
+#tab-task #claimDemoNewUserBonus,#tab-task #claimDemoBankBindBonus{min-height:42px;text-align:center;letter-spacing:1px}
+@media(max-width:480px){.promo-transaction-compact{padding:10px 2px}.promo-transaction-compact .home-transaction-meta{font-size:10px}}
 </style>
 <style id="ownerUpiAdminControlStyles">
 #ownerUpiControlFloat{display:none;position:fixed;right:92px;bottom:112px;z-index:10002;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #8ed4a7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#286b4a,#103522 72%);color:#e5ffed;font-size:25px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #4bd18b55;place-items:center}
@@ -3015,6 +3021,34 @@ async function saveNewPassword(){
 }
 
 
+function updateTaskCenterClaimableLabels(){
+ const root=document.getElementById("tab-task");
+ if(!root)return;
+ const claims=getDemoPromotionalClaims();
+ root.querySelectorAll('[onclick*="completeDemoTaskAndClaim"]').forEach(card=>{
+  const handler=card.getAttribute("onclick")||"";
+  const match=handler.match(/completeDemoTaskAndClaim\('([^']+)'/);
+  if(!match)return;
+  const claimed=claims.some(row=>row.key===match[1]);
+  const amount=card.querySelector(".task-amount-pill strong");
+  if(amount)amount.textContent=claimed?"CLAIMED":"CLAIMABLE";
+  const hint=card.querySelector(".task-amount-pill");
+  if(hint)hint.setAttribute("aria-label",claimed?"Promotional offer already claimed":"Claimable promotional offer");
+ });
+ root.querySelectorAll(".new-user-bonus-amount,.task-amount-pill strong").forEach(el=>{
+  if(!el.closest('[onclick*="completeDemoTaskAndClaim"]'))el.textContent="CLAIMABLE";
+ });
+ const buttonLabels={claimDemoNewUserBonus:"CLAIMABLE",claimDemoBankBindBonus:"CLAIMABLE"};
+ Object.entries(buttonLabels).forEach(([id,label])=>{
+  const btn=document.getElementById(id);
+  if(btn&&!btn.disabled)btn.textContent=label;
+ });
+ const signup=document.getElementById("claimDemoSignupBonus");
+ if(signup){
+  const amount=signup.querySelector("strong");
+  if(amount)amount.textContent=claims.some(row=>row.key==="signup-bonus")?"CLAIMED":"CLAIMABLE";
+ }
+}
 function refreshPaymentBalance(){loadPromotionalCredit();}
 
 let activityFilter = "all";
@@ -3056,34 +3090,21 @@ async function loadPromotionalCredit(){
   if(!target)return;
   target.replaceChildren();
   if(!claims.length){target.textContent="No promotional claims yet.";return;}
-  claims.forEach(entry=>{
-   const claimedDate=new Date(entry.claimedAt);
-   const stamp=Number.isNaN(claimedDate.getTime())?Date.now():claimedDate.getTime();
-   const ref=entry.demoRef||("PROMO-"+stamp.toString(36).toUpperCase());
-   const date=claimedDate.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
-   const time=claimedDate.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true});
-   const row=document.createElement("article");row.className="promo-transaction-card";
-   const top=document.createElement("div");top.className="promo-tx-top";
-   const left=document.createElement("div");
-   const type=document.createElement("div");type.className="promo-tx-type";type.textContent=entry.title||"Promotional Bonus";
-   const statusBadge=document.createElement("span");statusBadge.className="promo-tx-status";statusBadge.textContent="PROMOTIONAL · CLAIMED";
-   left.append(type,statusBadge);
-   const amount=document.createElement("strong");amount.className="promo-tx-amount";amount.textContent="+₹"+Number(entry.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
-   top.append(left,amount);
-   const grid=document.createElement("div");grid.className="promo-tx-grid";
-   const addField=(label,value)=>{const field=document.createElement("div");field.className="promo-tx-field";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;field.append(small,strong);grid.appendChild(field);};
-   addField("Promotional Reference ID",ref);
-   addField("Date",date);
-   addField("Time",time);
-   addField("Type","Promotional Bonus");
-   const note=document.createElement("div");note.className="promo-tx-disclaimer";note.textContent="Promotional entry only · No cash value · Not transferable or withdrawable.";
-   row.append(top,grid,note);target.appendChild(row);
+  const rows=target.id==="homeTransactions"?claims.slice(0,5):claims;
+  rows.forEach(entry=>{
+   const stamp=Date.parse(entry.claimedAt)||Date.now();
+   const ref=entry.demoRef||("UPG-PROMO-"+stamp.toString(36).toUpperCase());
+   const row=document.createElement("article");row.className="home-transaction-row promo-transaction-compact";
+   const name=document.createElement("div");name.className="home-transaction-title";name.textContent=entry.title||"Promotional Credit";
+   const trx=document.createElement("div");trx.className="home-transaction-meta";trx.textContent="TRX ID: "+ref;
+   row.append(name,trx);target.appendChild(row);
   });
  };
  const detailsHistory=document.getElementById("balanceDetailsHistory");
  if(detailsHistory)detailsHistory.textContent="Promotional amounts are displayed in ₹ for illustration only. They have no cash value, are not a payment balance, and cannot be transferred, redeemed or withdrawn.";
  renderRows(document.getElementById("activityRecords"));
  renderRows(document.getElementById("homeTransactions"));
+ updateTaskCenterClaimableLabels();
  [["new-user","claimDemoNewUserBonus",77],["bank-bind","claimDemoBankBindBonus",77],["signup-bonus","claimDemoSignupBonus",99]].forEach(([key,id,amount])=>{
   const claimButton=document.getElementById(id);
   if(claimButton&&claims.some(row=>row.key===key)){claimButton.disabled=true;claimButton.textContent="Claimed ₹"+Number(amount).toLocaleString("en-IN")+" Promotional Bonus";claimButton.style.opacity=".65";}
