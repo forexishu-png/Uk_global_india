@@ -2392,12 +2392,27 @@ async function submitAuth(){
     throw result.error;
    }
 
-   if(!result.data?.session || !result.data?.user){
-    throw new Error("Email confirmation is still enabled in Supabase. Turn OFF Authentication → Sign In / Providers → Email → Confirm email, then try registering again.");
+   if(!result.data?.user){
+    throw new Error("Account could not be created. Please check your details and try again.");
    }
-   showDashboard(result.data.user);
-   await recordLogin(result.data.user);
-   message("Account created. You are now logged in. Email status: Unverified.","success",6000);
+
+   // If signup returns no session, try an immediate password login.
+   // This succeeds only when Supabase email confirmation is disabled.
+   let signedInUser = result.data.user;
+   if(!result.data.session){
+    const loginResult = await client.auth.signInWithPassword({email,password,options:{captchaToken}});
+    if(loginResult.error || !loginResult.data?.session || !loginResult.data?.user){
+     throw new Error(loginResult.error?.message || "Signup completed, but automatic login failed. In Supabase, turn OFF Authentication → Sign In / Providers → Email → Confirm email, then try again.");
+    }
+    signedInUser = loginResult.data.user;
+   }
+
+   // Always land on the dashboard homepage after registration.
+   sessionStorage.removeItem("ukpg_last_tab");
+   showDashboard(signedInUser);
+   openTab("overview",document.querySelector('[data-tab="overview"]'));
+   await recordLogin(signedInUser);
+   message("Account created. Welcome! Email status: Unverified.","success",5000);
   }else{
    if(loginWithEmail){
     result = await client.auth.signInWithPassword({email,password,options:{captchaToken}});
