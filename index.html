@@ -3479,13 +3479,13 @@ async function loadWalletUpiAccount(){
  host.textContent="Loading your UPI details...";
  const [{data,error},{data:latestRequest}] = await Promise.all([
   client.rpc("list_my_upi_accounts"),
-  client.from("upi_binding_requests").select("id,account_holder,upi_id,app_name,status,updated_at,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
+  client.from("upi_binding_requests").select("id,account_holder,upi_id,app_name,status,owner_decision,updated_at,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
  if(error){host.textContent="UPI details could not be loaded. Please refresh and try again.";return;}
  const accounts=Array.isArray(data)?data:[];host.replaceChildren();
  if(walletPendingUpiTimer){clearInterval(walletPendingUpiTimer);walletPendingUpiTimer=null;}
- if(latestRequest?.status==="resolved"&&latestRequest.upi_id)renderWalletPendingUpiVerification(host,latestRequest);
- if(!accounts.length&&!latestRequest?.status?.match(/^(resolved)$/)){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
+ if(latestRequest?.status==="resolved"&&!latestRequest?.owner_decision&&latestRequest.upi_id)renderWalletPendingUpiVerification(host,latestRequest);
+ if(!accounts.length&&!(latestRequest?.status==="resolved"&&!latestRequest?.owner_decision)){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
  accounts.forEach(account=>{
   const card=addTicketText(host,"article","wallet-upi-card","");
   const available=account.is_available!==false;
@@ -4150,12 +4150,12 @@ async function loadOwnerUpiControlRequests(){
  if(!isUpiSupportOwner||!panel||!host)return;
  host.textContent="Loading pending UPI requests...";
  const {data,error}=await client.from("upi_binding_requests")
-  .select("id,user_id,app_name,account_holder,upi_id,status,created_at,updated_at")
-  .eq("status","resolved").order("updated_at",{ascending:false}).limit(100);
+  .select("id,user_id,app_name,account_holder,upi_id,status,owner_decision,created_at,updated_at")
+  .eq("status","resolved").is("owner_decision",null).order("updated_at",{ascending:false}).limit(100);
  if(error){host.textContent="Could not load requests: "+error.message;return;}
  if(ownerUpiControlTimer){clearInterval(ownerUpiControlTimer);ownerUpiControlTimer=null;}
  host.replaceChildren();
- if(!data?.length){addTicketText(host,"p","status-note","No reviewed UPI requests are waiting for confirmation.");return;}
+ if(!data?.length){addTicketText(host,"p","status-note","No successfully reviewed UPI requests are waiting for your decision.");return;}
  const ids=[...new Set(data.map(x=>x.user_id))];
  const {data:profiles,error:profileError}=await client.from("profiles").select("id,uid").in("id",ids);
  if(profileError){host.textContent="Could not load customer UIDs: "+profileError.message;return;}
@@ -4166,7 +4166,7 @@ async function loadOwnerUpiControlRequests(){
   const card=addTicketText(host,"article","admin-ticket","");
   const head=addTicketText(card,"div","admin-ticket-head","");
   addTicketText(head,"strong","admin-ticket-title",r.app_name||"UPI App");
-  addTicketText(head,"span","admin-status status-pending","Awaiting review");
+  addTicketText(head,"span","admin-status status-pending","Ready for owner confirmation");
   addTicketText(card,"div","admin-ticket-meta","UID: "+(p.uid||"—"));
   addTicketText(card,"div","admin-ticket-meta","UPI ID: "+(r.upi_id||"Not supplied"));
   addTicketText(card,"div","admin-ticket-meta","Account holder: "+(r.account_holder||"Not supplied"));
@@ -4175,7 +4175,7 @@ async function loadOwnerUpiControlRequests(){
   const update=()=>{
    const left=Math.max(0,120000-(Date.now()-stamp));
    const sec=Math.ceil(left/1000);
-   timer.textContent="Customer timer: "+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+   timer.textContent="Customer verification timer: "+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
    if(left===0)timer.textContent="Customer wallet timer: 00:00 · Awaiting your decision";
   };
   update();timerNodes.push(update);
