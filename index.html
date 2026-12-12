@@ -1439,6 +1439,9 @@ input,select,textarea{min-width:0}
 #tab-task .task-amount-pill strong,#tab-task .new-user-bonus-amount{display:inline-flex;align-items:center;justify-content:center;min-width:86px;padding:7px 10px;border:1px solid #65b982;border-radius:9px;background:linear-gradient(145deg,#173b28,#10251b);color:#a8f0bd!important;font-size:11px!important;font-weight:900;letter-spacing:.7px}
 #tab-task #claimDemoNewUserBonus,#tab-task #claimDemoBankBindBonus{min-height:42px;text-align:center;letter-spacing:1px}
 @media(max-width:480px){.promo-transaction-compact{padding:10px 2px}.promo-transaction-compact .home-transaction-meta{font-size:10px}}
+
+/* Promotional transaction amounts and premium Task Center wallet cards */
+.home-transaction-row.promo-transaction-compact{align-items:center;gap:12px}.home-transaction-copy{min-width:0;flex:1}.home-transaction-amount{font-size:14px;font-weight:900;white-space:nowrap}.promo-task-card{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:13px!important;border:1px solid #66512d!important;border-radius:15px!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;box-shadow:0 8px 22px #0006!important}.promo-task-brand{display:flex;align-items:center;gap:11px;min-width:0;color:#f1e5c9;font-weight:750;font-size:13px}.promo-task-brand>span{display:flex;align-items:center;gap:10px;min-width:0}.promo-task-brand img{width:28px;height:28px;object-fit:contain}.promo-task-action{display:flex;align-items:center;gap:10px;flex:0 0 auto}.promo-task-amount{color:#8ee5a0;font-size:16px;font-weight:900;white-space:nowrap}.promo-task-claim{width:auto;min-width:78px;margin:0;padding:9px 12px;border:1px solid #b18a42;border-radius:10px;background:linear-gradient(145deg,#ffe49a,#c89d43);color:#20180b;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 3px 0 #68491a}.promo-task-claim:disabled{background:#173d2b;color:#a9edbf;border-color:#477b55;box-shadow:none;opacity:1}@media(max-width:420px){.promo-task-card{gap:7px;padding:10px!important}.promo-task-brand{font-size:12px;gap:7px}.promo-task-action{gap:7px}.promo-task-amount{font-size:14px}.promo-task-claim{min-width:68px;padding:8px 9px;font-size:9px}}
 </style>
 <style id="ownerUpiAdminControlStyles">
 #ownerUpiControlFloat{display:none;position:fixed;right:92px;bottom:112px;z-index:10002;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #8ed4a7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#286b4a,#103522 72%);color:#e5ffed;font-size:25px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #4bd18b55;place-items:center}
@@ -2291,7 +2294,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <article role="button" tabindex="0" aria-label="View promotional GPay Business offer and claim 25 promotional points" onclick="completeDemoTaskAndClaim('gpay-business',25,'GPay Business')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();completeDemoTaskAndClaim('gpay-business',25,'GPay Business')}" style="cursor:pointer;touch-action:manipulation;position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;"display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #51452f;border-radius:13px;background:linear-gradient(145deg,#211d15,#12110e)"><span style="display:flex;align-items:center;gap:11px;color:#f1e5c9;font-weight:700"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#fff,#f2f6ff);border:1px solid #c8a45c;box-shadow:0 3px 12px #0007;overflow:hidden"><img src="https://cdn.simpleicons.org/googlepay" alt="Google Pay logo" style="width:27px;height:27px;object-fit:contain"></span>GPay Business</span><span class="task-amount-pill" aria-label="₹25 promotional display amount"><strong style="color:#8ee5a0;font-size:16px">₹25</strong></span><small style="display:block;flex-basis:100%;width:100%;margin-top:6px;color:#d9b45b;font-size:10px;font-weight:800;text-align:right">VIEW PROMOTIONAL OFFER</small></article>
       </div>
      </div>
-     <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Promotional display only. Amounts are illustrative, non-withdrawable and are not credited to any balance. No bank or wallet binding or reward claim is performed from this screen. Brand names and logos belong to their respective owners.</div>
+     <div style="margin-top:16px;padding:12px 14px;border:1px solid #51452f;border-radius:12px;background:#17140f;color:#c9bd9e;font-size:11px;line-height:1.55;text-align:center">Promotional display only. Amounts are illustrative, have no cash value and cannot be withdrawn or transferred. Wallet status is checked for eligibility; claims create simulated promotional records only, not real payments or cash rewards. Brand names and logos belong to their respective owners.</div>
     </section>
 <section id="tab-balance-details" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -3021,33 +3024,63 @@ async function saveNewPassword(){
 }
 
 
-function updateTaskCenterClaimableLabels(){
- const root=document.getElementById("tab-task");
- if(!root)return;
- const claims=getDemoPromotionalClaims();
- root.querySelectorAll('[onclick*="completeDemoTaskAndClaim"]').forEach(card=>{
+const PROMO_OFFER_VALUES={"signup-bonus":99,"new-user":77,"bank-bind":77,"paytm":51,"phonepe":25,"mobikwik":25,"navi":10,"freecharge":10,"paytm-business":101,"phonepe-business":25,"gpay-business":25};
+const PROMO_OFFER_NAMES={"paytm":"Paytm","phonepe":"PhonePe","mobikwik":"MobiKwik","navi":"Navi","freecharge":"Freecharge","paytm-business":"Paytm Business","phonepe-business":"PhonePe Business","gpay-business":"GPay Business"};
+function renderPremiumPromoTaskCards(){
+ const root=document.getElementById("tab-task");if(!root)return;
+ root.querySelectorAll('article[onclick*="completeDemoTaskAndClaim"]').forEach(card=>{
+  if(card.dataset.promoPremiumRendered==="1")return;
   const handler=card.getAttribute("onclick")||"";
-  const match=handler.match(/completeDemoTaskAndClaim\('([^']+)'/);
+  const match=handler.match(/completeDemoTaskAndClaim\('([^']+)'\s*,\s*(\d+)\s*,\s*'([^']+)'\)/);
   if(!match)return;
-  const claimed=claims.some(row=>row.key===match[1]);
-  const amount=card.querySelector(".task-amount-pill strong");
-  if(amount)amount.textContent=claimed?"CLAIMED":"CLAIMABLE";
-  const hint=card.querySelector(".task-amount-pill");
-  if(hint)hint.setAttribute("aria-label",claimed?"Promotional offer already claimed":"Claimable promotional offer");
+  const key=match[1],amount=Number(match[2]),title=match[3];
+  const brand=card.querySelector(":scope > span")?.cloneNode(true);
+  const amountNode=document.createElement("strong");amountNode.className="promo-task-amount";amountNode.textContent="₹"+amount.toLocaleString("en-IN");
+  const action=document.createElement("button");action.type="button";action.className="promo-task-claim";
+  const already=getDemoPromotionalClaims().some(row=>row.key===key);
+  action.textContent=already?"CLAIMED":"CLAIM";action.disabled=already;
+  action.addEventListener("click",event=>{event.stopPropagation();completeDemoTaskAndClaim(key,amount,title);});
+  const left=document.createElement("div");left.className="promo-task-brand";
+  if(brand){brand.removeAttribute("style");left.appendChild(brand);}else left.textContent=title;
+  const right=document.createElement("div");right.className="promo-task-action";right.append(amountNode,action);
+  card.replaceChildren(left,right);card.removeAttribute("onclick");card.removeAttribute("onkeydown");card.removeAttribute("role");card.removeAttribute("tabindex");
+  card.classList.add("promo-task-card");card.dataset.promoPremiumRendered="1";
  });
- root.querySelectorAll(".new-user-bonus-amount,.task-amount-pill strong").forEach(el=>{
-  if(!el.closest('[onclick*="completeDemoTaskAndClaim"]'))el.textContent="CLAIMABLE";
- });
- const buttonLabels={claimDemoNewUserBonus:"CLAIMABLE",claimDemoBankBindBonus:"CLAIMABLE"};
- Object.entries(buttonLabels).forEach(([id,label])=>{
-  const btn=document.getElementById(id);
-  if(btn&&!btn.disabled)btn.textContent=label;
- });
+}
+function updateTaskCenterClaimableLabels(){
+ const root=document.getElementById("tab-task");if(!root)return;
+ const claims=getDemoPromotionalClaims();
+ const total=Object.values(PROMO_OFFER_VALUES).reduce((sum,value)=>sum+value,0);
+ const totalEl=document.getElementById("taskPromotionalTotal");
+ const countEl=document.getElementById("taskPromotionalCount");
+ if(totalEl)totalEl.textContent="₹"+total.toLocaleString("en-IN");
+ if(countEl)countEl.textContent=Object.keys(PROMO_OFFER_VALUES).length+" promotional offers · no cash value";
+ renderPremiumPromoTaskCards();
  const signup=document.getElementById("claimDemoSignupBonus");
- if(signup){
-  const amount=signup.querySelector("strong");
-  if(amount)amount.textContent=claims.some(row=>row.key==="signup-bonus")?"CLAIMED":"CLAIMABLE";
+ if(signup){const done=claims.some(row=>row.key==="signup-bonus");const amount=signup.querySelector("strong");if(amount)amount.textContent=done?"CLAIMED":"₹99";signup.disabled=done;}
+ const newUser=document.getElementById("claimDemoNewUserBonus");
+ if(newUser){const done=claims.some(row=>row.key==="new-user");newUser.textContent=done?"CLAIMED":"CLAIM";newUser.disabled=done;}
+ const bank=document.getElementById("claimDemoBankBindBonus");
+ if(bank){const done=claims.some(row=>row.key==="bank-bind");bank.textContent=done?"CLAIMED":"CLAIM";bank.disabled=done;}
+}
+async function checkPromotionalBinding(key){
+ if(key==="bank-bind"){
+  const {data,error}=await client.rpc("list_my_bank_accounts");
+  if(error)return {ok:false,error:true};
+  return {ok:Array.isArray(data)&&data.length>0};
  }
+ if(!Object.prototype.hasOwnProperty.call(PROMO_OFFER_NAMES,key))return {ok:true};
+ const appKey=key.replace(/-business$/,"");
+ const {data,error}=await client.rpc("list_my_upi_accounts");
+ if(error)return {ok:false,error:true};
+ const aliases={"paytm":["paytm"],"phonepe":["phonepe"],"mobikwik":["mobikwik"],"navi":["navi"],"freecharge":["freecharge"],"gpay":["gpay","googlepay"]};
+ const needles=aliases[appKey]||[appKey];
+ const active=(Array.isArray(data)?data:[]).some(account=>{
+  const app=String(account.app_name||"").toLowerCase().replace(/[^a-z]/g,"");
+  const matches=needles.some(value=>app.includes(value.replace(/[^a-z]/g,"")));
+  return matches&&account.is_available!==false&&account.selling_enabled===true;
+ });
+ return {ok:active};
 }
 function refreshPaymentBalance(){loadPromotionalCredit();}
 
@@ -3057,22 +3090,21 @@ function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 function getDemoPromotionalClaims(){
  try{const key="ukpg_demo_promotional_claims_"+(activeUser?.id||"guest");const rows=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(rows)?rows:[];}catch(_){return [];}
 }
-function completeDemoTaskAndClaim(key,amount,title){
+async function completeDemoTaskAndClaim(key,amount,title){await claimDemoPromotionalBonus(key,amount,title);}
+async function claimDemoPromotionalBonus(key,amount,title){
+ if(!activeUser)return message("Please sign in again.","error");
  const claims=getDemoPromotionalClaims();
- if(claims.some(row=>row.key===key)){message(title+" promotional offer has already been claimed.","info");return;}
- claimDemoPromotionalBonus(key,amount,title);
-}
-function claimDemoPromotionalBonus(key,amount,title){
- const claims=getDemoPromotionalClaims();
- if(claims.some(row=>row.key===key)){message("This promotional bonus has already been claimed.","info");return;}
- const entry={key,amount:Number(amount),title,claimedAt:new Date().toISOString(),type:"Promotional Bonus",message:"Claimed promotional amount ₹"+Number(amount).toLocaleString("en-IN")};
+ if(claims.some(row=>row.key===key)){message("Already claimed.","info",2500);return;}
+ if(key==="bank-bind"||Object.prototype.hasOwnProperty.call(PROMO_OFFER_NAMES,key)){
+  const binding=await checkPromotionalBinding(key);
+  if(binding.error)return message("Unable to verify Wallet status. Please try again.","error",3000);
+  if(!binding.ok){message(key==="bank-bind"?"Not bind yet · link a bank account in Wallet first.":"Not bind yet · activate this wallet in Wallet first.","info",3200);return;}
+ }
+ const entry={key,amount:Number(amount),title,claimedAt:new Date().toISOString(),type:"Promotional Credit",recordType:"credit",message:"Illustrative promotional credit · no cash value"};
  claims.unshift(entry);
- localStorage.setItem("ukpg_demo_promotional_claims_"+(activeUser?.id||"guest"),JSON.stringify(claims));
- const buttonIds={"new-user":"claimDemoNewUserBonus","bank-bind":"claimDemoBankBindBonus","signup-bonus":"claimDemoSignupBonus"};
- const button=buttonIds[key]?document.getElementById(buttonIds[key]):null;
- if(button){button.disabled=true;button.textContent="Claimed ₹"+Number(amount).toLocaleString("en-IN")+" Promotional Bonus";button.style.opacity=".65";}
+ localStorage.setItem("ukpg_demo_promotional_claims_"+activeUser.id,JSON.stringify(claims));
  loadPromotionalCredit();
- message("Claimed promotional amount ₹"+Number(amount).toLocaleString("en-IN")+" · No cash value","success",4500);
+ message("Claimed successfully","success",2500);
 }
 async function loadPromotionalCredit(){
  if(!activeUser)return;
@@ -3094,10 +3126,17 @@ async function loadPromotionalCredit(){
   rows.forEach(entry=>{
    const stamp=Date.parse(entry.claimedAt)||Date.now();
    const ref=entry.demoRef||("UPG-PROMO-"+stamp.toString(36).toUpperCase());
-   const row=document.createElement("article");row.className="home-transaction-row promo-transaction-compact";
+   const raw=Number(entry.amount)||0;
+   const isDebit=raw<0||/debit|deduction/i.test(String(entry.type||entry.recordType||""));
+   const amount=document.createElement("strong");
+   amount.className="home-transaction-amount "+(isDebit?"amount-debit":"amount-credit");
+   amount.textContent=(isDebit?"−":"+")+"₹"+Math.abs(raw).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+   const left=document.createElement("div");left.className="home-transaction-copy";
    const name=document.createElement("div");name.className="home-transaction-title";name.textContent=entry.title||"Promotional Credit";
    const trx=document.createElement("div");trx.className="home-transaction-meta";trx.textContent="TRX ID: "+ref;
-   row.append(name,trx);target.appendChild(row);
+   left.append(name,trx);
+   const row=document.createElement("article");row.className="home-transaction-row promo-transaction-compact";
+   row.append(left,amount);target.appendChild(row);
   });
  };
  const detailsHistory=document.getElementById("balanceDetailsHistory");
