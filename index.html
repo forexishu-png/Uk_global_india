@@ -3029,7 +3029,12 @@ const PROMO_OFFER_NAMES={"paytm":"Paytm","phonepe":"PhonePe","mobikwik":"MobiKwi
 function renderPremiumPromoTaskCards(){
  const root=document.getElementById("tab-task");if(!root)return;
  root.querySelectorAll('article[onclick*="completeDemoTaskAndClaim"]').forEach(card=>{
-  if(card.dataset.promoPremiumRendered==="1")return;
+  if(card.dataset.promoPremiumRendered==="1"){
+   const already=getDemoPromotionalClaims().some(row=>row.key===card.dataset.promoKey);
+   const existingButton=card.querySelector(".promo-task-claim");
+   if(existingButton){existingButton.textContent=already?"CLAIMED":"CLAIM";existingButton.disabled=already;}
+   return;
+  }
   const handler=card.getAttribute("onclick")||"";
   const match=handler.match(/completeDemoTaskAndClaim\('([^']+)'\s*,\s*(\d+)\s*,\s*'([^']+)'\)/);
   if(!match)return;
@@ -3044,7 +3049,7 @@ function renderPremiumPromoTaskCards(){
   if(brand){brand.removeAttribute("style");left.appendChild(brand);}else left.textContent=title;
   const right=document.createElement("div");right.className="promo-task-action";right.append(amountNode,action);
   card.replaceChildren(left,right);card.removeAttribute("onclick");card.removeAttribute("onkeydown");card.removeAttribute("role");card.removeAttribute("tabindex");
-  card.classList.add("promo-task-card");card.dataset.promoPremiumRendered="1";
+  card.classList.add("promo-task-card");card.dataset.promoPremiumRendered="1";card.dataset.promoKey=key;
  });
 }
 function updateTaskCenterClaimableLabels(){
