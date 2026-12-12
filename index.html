@@ -3363,6 +3363,9 @@ async function loadOwnerUpiBindingRequests(){
   logo.addEventListener("error",()=>{mark.classList.add("logo-fallback");mark.textContent=upiBrandLetter(r.app_name);},{once:true});mark.appendChild(logo);
   addTicketText(app,"strong","",r.app_name);
   addTicketText(head,"span","admin-status status-"+r.status,r.status.replace(/_/g," "));
+  const identity=addTicketText(card,"div","admin-ticket-meta upi-admin-identity","");
+  addTicketText(identity,"div","","UID: "+(p.uid||"—"));
+  addTicketText(identity,"div","","UPI ID: "+(r.upi_id||"Not supplied"));
   const supportCode=latestSupportCodes.get(r.id);
   if(supportCode){
    const codeCard=addTicketText(card,"section","upi-support-code-card admin-upi-code-preview","");
@@ -3383,13 +3386,14 @@ async function loadOwnerUpiBindingRequests(){
   addTicketText(details,"div","",new Date(r.created_at).toLocaleString());
   let detailButton;detailButton=adminButton(card,"User Details",()=>{details.hidden=!details.hidden;detailButton.textContent=details.hidden?"User Details":"Hide Details";});
   if(r.status==="pending"||r.status==="in_progress"){
-   adminButton(card,"Successful (Reviewed)",function(){approveUpiBindingRequest(r.id,this);});
-   adminButton(card,"Try again (60s)",function(){requestUpiRetry(r.id,this);});
+   adminButton(card,"Mark reviewed",function(){approveUpiBindingRequest(r.id,this);});
+   adminButton(card,"Request retry",function(){requestUpiRetry(r.id,this);});
   }else if(r.status==="rejected"&&r.retry_after){
    const timer=addTicketText(card,"div","admin-ticket-meta upi-admin-retry-timer","");
    timer.dataset.retryAfter=r.retry_after;
   }else if(r.status==="resolved"){
-   addTicketText(card,"div","admin-ticket-meta","Support request reviewed · No wallet changes made.");
+   addTicketText(card,"div","admin-ticket-meta","Support request reviewed · No wallet or payment settings changed.");
+   adminButton(card,"Review again",()=>loadOwnerUpiBindingConversation(r.id));
   }
   adminButton(card,"Open private chat",()=>loadOwnerUpiBindingConversation(r.id));
  });
