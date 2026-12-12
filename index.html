@@ -4724,26 +4724,6 @@ async function loadAdminDashboard(){
  }
  if(!announcementResult.error)document.getElementById("adminAnnouncementCount").textContent=(announcementResult.data||[]).length;
 }
-let bonusSandboxPreview = [];
-function renderBonusSandboxPreview(){
- const host=document.getElementById("bonusSandboxResult");if(!host)return;
- host.replaceChildren();
- if(!bonusSandboxPreview.length){addTicketText(host,"p","status-note","Test preview cleared. No database records were changed.");return;}
- const uid=(document.getElementById("bonusSandboxUid")?.value||"TEST-USER").trim()||"TEST-USER";
- addTicketText(host,"p","status-note","Preview for UID label: "+uid+" · Local-only simulation");
- bonusSandboxPreview.forEach(item=>{
-  const row=addTicketText(host,"div","admin-activity-row","");
-  addTicketText(row,"strong","",item.title+" · ₹"+item.amount);
-  addTicketText(row,"div","","SIMULATED CLAIM · NOT POSTED · "+item.status);
- });
- const total=bonusSandboxPreview.reduce((sum,x)=>sum+x.amount,0);
- addTicketText(host,"p","status-note","Simulated total: ₹"+total.toFixed(2)+" · This amount is not added to any balance.");
-}
- if(!isSupportAdmin)return message("Admin access required.","error");
- bonusSandboxPreview=[];
- renderBonusSandboxPreview();
- message("Sandbox preview reset. Production claims remain unchanged.","info");
-}
 async function searchAdminCustomer(){
  if(!isSupportAdmin)return message("Admin access required.","error");
  const uid=document.getElementById("adminUidSearch").value.trim(),panel=document.getElementById("adminCustomerResult");
