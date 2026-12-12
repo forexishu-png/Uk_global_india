@@ -4468,20 +4468,30 @@ async function loadNotifications(){
  if(!feed || !activeUser) return;
  feed.replaceChildren();
  addTicketText(feed,"p","status-note","Loading your latest updates...");
- const [tickets,notices,announcements]=await Promise.all([
+ const [tickets,notices,announcements,upiRequests]=await Promise.all([
   client.from("support_cases").select("id,subject,status,created_at,admin_note").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(20),
   client.from("account_suspension_notices").select("suspended_until,reason,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(10),
-  client.from("site_announcements").select("id,title,message,severity,created_at,scheduled_at").eq("is_active",true).or("scheduled_at.is.null,scheduled_at.lte."+new Date().toISOString()).order("created_at",{ascending:false}).limit(15)
+  client.from("site_announcements").select("id,title,message,severity,created_at,scheduled_at").eq("is_active",true).or("scheduled_at.is.null,scheduled_at.lte."+new Date().toISOString()).order("created_at",{ascending:false}).limit(15),
+  client.from("upi_binding_requests").select("id,app_name,status,owner_decision,created_at,updated_at,retry_after").eq("user_id",activeUser.id).order("updated_at",{ascending:false}).limit(20)
  ]);
  feed.replaceChildren();
- if(tickets.error || notices.error || announcements.error){
+ if(tickets.error || notices.error || announcements.error || upiRequests.error){
   addTicketText(feed,"p","status-note","Updates could not be loaded right now. Please refresh.");
   return;
  }
+ const upiIds=(upiRequests.data||[]).map(x=>x.id);
+ let upiMessages=[];
+ if(upiIds.length){
+  const {data,error}=await client.from("upi_binding_messages").select("id,request_id,message,created_at").in("request_id",upiIds).eq("sender_role","admin").order("created_at",{ascending:false}).limit(20);
+  if(!error)upiMessages=data||[];
+ }
+ const upiById=new Map((upiRequests.data||[]).map(x=>[x.id,x]));
  const items=[
   ...(tickets.data||[]).map(x=>({kind:"Support update",title:x.subject,detail:"Ticket status: "+String(x.status||"open").replace(/_/g," "),date:x.created_at,note:x.admin_note})),
   ...(notices.data||[]).map(x=>({kind:"Account notice",title:x.reason||"Account notice",detail:new Date(x.suspended_until).getTime()>Date.now()?"Notice active until "+new Date(x.suspended_until).toLocaleString():"Notice expired",date:x.created_at})),
-  ...(announcements.data||[]).map(x=>({kind:"Service announcement",title:x.title,detail:x.message,date:x.created_at}))
+  ...(announcements.data||[]).map(x=>({kind:"Service announcement",title:x.title,detail:x.message,date:x.created_at})),
+  ...(upiRequests.data||[]).map(x=>({kind:"UPI wallet update",title:(x.app_name||"UPI")+" request",detail:x.owner_decision==="confirmed"?"UPI wallet account confirmed and available.":x.owner_decision==="rejected"?"UPI wallet request rejected. Check the Wallet page for next steps.":x.status==="resolved"?"Support review completed. Waiting for final wallet confirmation.":x.status==="rejected"?"UPI request rejected. Check the Wallet page for next steps.":"Request received. Awaiting support review.",date:x.updated_at||x.created_at})),
+  ...upiMessages.map(x=>({kind:"UPI support reply",title:"Customer Service replied to your UPI request",detail:x.message,date:x.created_at}))
  ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
  if(!items.length){addTicketText(feed,"p","status-note","You're all caught up. No account updates yet.");return;}
  items.forEach(item=>{
@@ -4978,9 +4988,11 @@ function refreshLiveSections(changes){
  }
  if(changes.has("upi_binding_requests")){
   if(isUpiSupportOwner)runLiveRefresh(()=>loadOwnerUpiBindingRequests());
+  if(tab==="notifications" && touchesOwn("upi_binding_requests"))runLiveRefresh(()=>loadNotifications());
  }
  if(changes.has("upi_binding_messages")){
-  if(upiBindingActiveRequestId && touchesOwn("upi_binding_requests"))runLiveRefresh(()=>loadCustomerUpiBindingChat());
+  if(upiBindingActiveRequestId)runLiveRefresh(()=>loadCustomerUpiBindingChat());
+  if(tab==="notifications")runLiveRefresh(()=>loadNotifications());
   if(isUpiSupportOwner && ownerUpiBindingActiveRequestId)runLiveRefresh(()=>loadOwnerUpiBindingConversation(ownerUpiBindingActiveRequestId));
  }
  if(changes.has("account_suspension_notices")){
