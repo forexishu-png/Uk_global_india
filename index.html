@@ -2181,9 +2181,9 @@ async function checkTimedAccountNotice(user){
   .order("created_at",{ascending:false})
   .limit(1)
   .maybeSingle();
- if(error){console.warn("Timed account notice could not be checked:",error.message);showSecurityNotice();return;}
+ if(error){console.warn("Timed account notice could not be checked:",error.message);return;}
  const until=data?.suspended_until ? new Date(data.suspended_until).getTime() : 0;
- if(!until || until<=Date.now()){showSecurityNotice();return;}
+ if(!until || until<=Date.now())return;
  const modal=document.getElementById("timedAccountNotice");
  const counter=document.getElementById("timedNoticeCountdown");
  modal.classList.add("open");
