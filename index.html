@@ -2210,11 +2210,12 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <div id="taskPromotionalTotal" style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹426</div>
       <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">Total of 10 listed promotional offers · display only</div>
      </div>
-     <div class="new-user-bonus-btn" style="width:100%;max-width:none;margin:0 0 22px;cursor:default">
+     <div class="new-user-bonus-btn" style="width:100%;max-width:none;margin:0 0 8px;cursor:default">
  <span class="new-user-bonus-icon" aria-hidden="true">🎁</span>
- <span class="new-user-bonus-copy"><strong>New User Bonus</strong><small>Promotional display · Non-withdrawable</small></span>
+ <span class="new-user-bonus-copy"><strong>New User Bonus</strong><small>Demo promotional points · No cash value</small></span>
  <span class="new-user-bonus-amount">₹77</span>
 </div>
+<button type="button" id="claimDemoNewUserBonus" onclick="claimDemoPromotionalBonus('new-user',77,'New User Bonus')" style="display:block;width:100%;margin:0 0 22px;padding:13px;border:1px solid #b18a42;border-radius:12px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900">Claim ₹77 Promotional Bonus</button>
      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006">
  <span style="display:flex;align-items:center;gap:13px;color:#f8e9c6;font-weight:850">🏦 <span><span style="display:block;font-size:15px">01 · Bank Bind Bonus</span><span style="display:block;margin-top:3px;color:#c8b58e;font-size:10px">PROMOTIONAL DISPLAY ONLY</span></span></span><span class="task-amount-pill"><strong style="color:#9bf0ad;font-size:18px">₹77</strong></span>
 </div>
@@ -2977,6 +2978,20 @@ function refreshPaymentBalance(){loadPromotionalCredit();}
 let activityFilter = "all";
 function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
 
+function getDemoPromotionalClaims(){
+ try{const rows=JSON.parse(sessionStorage.getItem("ukpg_demo_promotional_claims")||"[]");return Array.isArray(rows)?rows:[];}catch(_){return [];}
+}
+function claimDemoPromotionalBonus(key,amount,title){
+ const claims=getDemoPromotionalClaims();
+ if(claims.some(row=>row.key===key)){message("This demo promotional bonus has already been claimed.","info");return;}
+ const entry={key,amount,title,claimedAt:new Date().toISOString(),type:"Promotional Credit",message:"Claimed ₹"+amount+" Promotional Bonus"};
+ claims.unshift(entry);
+ sessionStorage.setItem("ukpg_demo_promotional_claims",JSON.stringify(claims));
+ const button=document.getElementById("claimDemoNewUserBonus");
+ if(button&&key==="new-user"){button.disabled=true;button.textContent="Claimed ₹"+amount+" Promotional Bonus";button.style.opacity=".65";}
+ loadPromotionalCredit();
+ message("Claimed ₹"+amount+" Promotional Bonus","success",4500);
+}
 async function loadPromotionalCredit(){
  if(!activeUser)return;
  const overviewAmount=document.getElementById("availableBalance");
@@ -2986,13 +3001,26 @@ async function loadPromotionalCredit(){
  if(overviewAmount)overviewAmount.textContent="₹0.00";
  if(detailsAmount)detailsAmount.textContent="₹0.00";
  if(label)label.textContent="Promotional Balance";
- if(status)status.textContent="Payments not enabled";
+ if(status)status.textContent="Payments not enabled · demo points are non-cash";
+ const claims=getDemoPromotionalClaims();
+ const renderRows=target=>{
+  if(!target)return;
+  target.replaceChildren();
+  if(!claims.length){target.textContent="No promotional demo claims yet.";return;}
+  claims.forEach(entry=>{
+   const row=document.createElement("div");row.className="activity-row";
+   const amount=document.createElement("strong");amount.textContent="+₹"+Number(entry.amount||0).toFixed(2);amount.style.color="#79d99a";
+   const detail=document.createElement("span");detail.textContent="Promotional Credit · "+entry.message+" · Demo only";
+   const when=document.createElement("span");when.textContent=new Date(entry.claimedAt).toLocaleString();
+   row.append(when,detail,amount);target.appendChild(row);
+  });
+ };
  const detailsHistory=document.getElementById("balanceDetailsHistory");
- if(detailsHistory)detailsHistory.textContent="No verified payment records. Payment gateway onboarding is pending.";
- const activity=document.getElementById("activityRecords");
- if(activity)activity.textContent="No verified payment records. Payment gateway onboarding is pending.";
- const home=document.getElementById("homeTransactions");
- if(home)home.textContent="Payment history will appear after gateway activation.";
+ if(detailsHistory)detailsHistory.textContent="Demo promotional claims are non-cash and are not part of a withdrawable balance.";
+ renderRows(document.getElementById("activityRecords"));
+ renderRows(document.getElementById("homeTransactions"));
+ const claimButton=document.getElementById("claimDemoNewUserBonus");
+ if(claimButton&&claims.some(row=>row.key==="new-user")){claimButton.disabled=true;claimButton.textContent="Claimed ₹77 Promotional Bonus";claimButton.style.opacity=".65";}
 }
 
 function showDashboard(user){
