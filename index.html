@@ -3700,6 +3700,8 @@ function upiBrandClass(app){const v=String(app||"").toLowerCase();return v.inclu
 function upiBrandLetter(app){const v=String(app||"").toLowerCase();return v.includes("mobikwik")?"M":v.includes("navi")?"N":v.includes("phonepe")?"P":"P";}
 function upiBrandLogoUrl(app){
  const v=String(app||"").toLowerCase();
+ if(v.includes("phonepe")&&v.includes("business"))return "https://play-lh.googleusercontent.com/oHYfGapMDGZ5VPxzMTegkFXfA7re_a-4Gqm8DETZuiKhiumj8CxzPguMV5gbom_-sm_P6M1feGh58wY4EWsDT-Y=w240-h480";
+ if(v.includes("paytm")&&v.includes("business"))return "https://play-lh.googleusercontent.com/QsDlwIaYn26eOtG62dl2sXhGUtOGqsWUGjoYU_li5YbGijdlwm0IiCK5jbbaZM8fBx5ul5OmX3Bdb0uoexR_AA=w240-h480";
  if(v.includes("phonepe"))return "https://cdn.simpleicons.org/phonepe/5F259F";
  if(v.includes("mobikwik"))return "https://icons.chambalfox.com/mobikwik";
  if(v.includes("navi"))return "https://play-lh.googleusercontent.com/BOdOvn_BkJFkMewwZ9ONF5eMHkUjQdXMUHJDG1ID46jN8pvjVUehEGX4uHxEcT_JiiREQO7SETDWtR0AX7eEMg=w240-h480";
