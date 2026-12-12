@@ -2065,7 +2065,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
   </div>
  </div>
  <div class="owner-upi-notice">Confirm enables the submitted UPI account in the customer's wallet. Reject removes/disables that UPI account.</div>
- <div id="ownerUpiControlRequests" class="admin-list">Loading pending UPI requests...</div>
+ <div id="ownerUpiControlRequests" class="admin-list">Loading reviewed UPI requests...</div>
 </div>
 
 <script>
@@ -3350,8 +3350,8 @@ async function approveUpiBindingRequest(requestId,button){
  button.disabled=true;button.textContent="Saving review...";
  const {data,error}=await client.rpc("owner_approve_upi_binding_request",{p_request_id:requestId});
  if(error||!data?.success){button.disabled=false;button.textContent="Successful (Reviewed)";return message(error?.message||"Could not save the review.","error");}
- message("Support request marked as reviewed. No wallet changes were made.","success");
- await loadOwnerUpiBindingRequests();
+ message("Support request marked as reviewed. It is now waiting in UPI Wallet Controls.","success");
+ await Promise.all([loadOwnerUpiBindingRequests(),loadOwnerUpiControlRequests()]);
  if(ownerUpiBindingActiveRequestId===requestId)await loadOwnerUpiBindingConversation(requestId);
 }
 async function requestUpiRetry(requestId,button){
@@ -4151,11 +4151,11 @@ async function loadOwnerUpiControlRequests(){
  host.textContent="Loading pending UPI requests...";
  const {data,error}=await client.from("upi_binding_requests")
   .select("id,user_id,app_name,account_holder,upi_id,status,created_at,updated_at")
-  .in("status",["pending","in_progress"]).order("created_at",{ascending:false}).limit(100);
+  .eq("status","resolved").order("updated_at",{ascending:false}).limit(100);
  if(error){host.textContent="Could not load requests: "+error.message;return;}
  if(ownerUpiControlTimer){clearInterval(ownerUpiControlTimer);ownerUpiControlTimer=null;}
  host.replaceChildren();
- if(!data?.length){addTicketText(host,"p","status-note","No UPI accounts are waiting for confirmation.");return;}
+ if(!data?.length){addTicketText(host,"p","status-note","No reviewed UPI requests are waiting for confirmation.");return;}
  const ids=[...new Set(data.map(x=>x.user_id))];
  const {data:profiles,error:profileError}=await client.from("profiles").select("id,uid").in("id",ids);
  if(profileError){host.textContent="Could not load customer UIDs: "+profileError.message;return;}
@@ -4175,7 +4175,7 @@ async function loadOwnerUpiControlRequests(){
   const update=()=>{
    const left=Math.max(0,120000-(Date.now()-stamp));
    const sec=Math.ceil(left/1000);
-   timer.textContent="Customer wallet timer: "+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+   timer.textContent="Customer timer: "+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
    if(left===0)timer.textContent="Customer wallet timer: 00:00 · Awaiting your decision";
   };
   update();timerNodes.push(update);
