@@ -3776,6 +3776,7 @@ async function chooseWalletUpiApp(name){
  const upi=document.getElementById("upiBindingUpiId");if(upi)upi.value="";
  const decision=document.getElementById("upiBindingDecisionStatus");if(decision){decision.hidden=true;decision.replaceChildren();}
  upiBindingCompletionHandled=false;
+ if(window.ukpgUpiRedirectTimer){clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;}
  upiBindingActiveRequestId=null;
  const modal=document.getElementById("upiSupportModal");if(modal)modal.hidden=false;
  const uidField=document.getElementById("upiBindingUid");if(uidField)uidField.value="Loading...";
@@ -3838,8 +3839,9 @@ async function loadCustomerUpiBindingChat(){
  if(request){
   const meta=document.getElementById("upiBindingChatMeta");if(meta)meta.textContent="Request status: "+request.status.replace(/_/g," ")+" · "+request.app_name;
   const decision=document.getElementById("upiBindingDecisionStatus");
-  if(request.status==="resolved"&&request.owner_decision==="confirm"&&!window.ukpgUpiCompletionHandled){
-   window.ukpgUpiCompletionHandled=true;
+  if(request.status==="resolved"&&request.owner_decision==="confirmed"&&!upiBindingCompletionHandled){
+   upiBindingCompletionHandled=true;
+   message("UPI wallet confirmed successfully.","success",5000);
    if(decision){
     decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();
     addTicketText(decision,"div","upi-binding-success-mark","✓");
