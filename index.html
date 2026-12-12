@@ -2187,14 +2187,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="referral-stat"><span>🌿</span><strong>—</strong><small>Level 2 members</small></div>
      <div class="referral-stat"><span>🌳</span><strong>—</strong><small>Level 3 members</small></div>
     </div>
-    <div class="panel referral-level-panel">
-     <div class="referral-section-title"><h3>Referral levels</h3><span class="referral-status">DISPLAY ONLY</span></div>
-     <div class="referral-level"><span class="level-icon">🥇</span><span><strong>Level 1</strong><small>People who join using your code</small></span><b>1.2%</b></div>
-     <div class="referral-level"><span class="level-icon">🥈</span><span><strong>Level 2</strong><small>Second-level network</small></span><b>0.5%</b></div>
-     <div class="referral-level"><span class="level-icon">🥉</span><span><strong>Level 3</strong><small>Third-level network</small></span><b>0.2%</b></div>
-     <p class="referral-disclaimer">Referral commissions are not active. No referral earnings are calculated or paid.</p>
-    </div>
-    <div class="panel referral-info-panel">
+    <div class="panel referral-level-panel"><div class="referral-section-title"><h3>Referral programme</h3><span class="referral-status">NOT ACTIVE</span></div><p class="referral-disclaimer">Referral tracking and commissions are not enabled. No referral earnings are generated or paid.</p></div><div class="panel referral-info-panel">
      <div class="referral-section-title"><h3>📋 How it works</h3><span class="referral-status">3 SIMPLE STEPS</span></div>
      <div class="referral-step"><span>1</span> Copy your personal referral code.</div>
      <div class="referral-step"><span>2</span> Share it with someone you know.</div>
@@ -2252,8 +2245,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
 
 
-    <div id="vipTaskCenterOverlay" class="vip-center-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="vipCenterTitle"><div class="vip-center-dialog"><div class="vip-center-head"><div><span class="profile-kicker">MEMBER BENEFITS</span><h2 id="vipCenterTitle">VIP Task Center</h2></div><button type="button" class="profile-modal-close" onclick="closeVipTaskCenter()" aria-label="Close VIP Task Center">×</button></div><div class="vip-level-scroll" aria-label="VIP levels"><article class="vip-level-card vip-level-active"><div class="vip-level-top"><strong>VIP 1 · Current level</strong><span>ACTIVE</span></div><p class="vip-commission">Commission rate: <b>4% + ₹3</b></p><div class="vip-task-scroll"><article class="vip-task-card"><span class="vip-task-index">TASK 01</span><h3>Complete ₹1,000 in one order</h3><div class="vip-task-reward">₹100 <small>Promotional credit</small></div><button type="button" onclick="showVipTaskInfo()">Claim</button></article><article class="vip-task-card"><span class="vip-task-index">TASK 02</span><h3>Complete ₹5,000 transaction</h3><div class="vip-task-reward">₹100 <small>Promotional credit</small></div><button type="button" onclick="showVipTaskInfo()">Claim</button></article><article class="vip-task-card"><span class="vip-task-index">TASK 03</span><h3>Complete ₹50K buy/sell</h3><div class="vip-task-reward">₹1,300 <small>Promotional credit</small></div><button type="button" onclick="showVipTaskInfo()">Claim</button></article></div></article><article class="vip-level-card vip-level-locked"><div class="vip-level-top"><strong>VIP 2</strong><span>LOCKED</span></div><p>Complete VIP 1</p><div class="vip-task-scroll"><article class="vip-task-card"><h3>Complete ₹60K transaction</h3><div class="vip-task-reward">VIP 2 task</div></article></div></article><article class="vip-level-card vip-level-locked"><div class="vip-level-top"><strong>VIP 3</strong><span>LOCKED</span></div><p>Complete VIP 1</p></article><article class="vip-level-card vip-level-locked"><div class="vip-level-top"><strong>VIP 4</strong><span>LOCKED</span></div><p>Complete VIP 1</p></article></div><p class="vip-center-footnote">Promotional credit is recorded in your transaction history when a reward is approved and credited.</p></div></div>
-    <div class="premium-quick-grid">
+        <div class="premium-quick-grid">
      <button type="button" class="premium-quick-card" onclick="openTab('wallet',null)"><span class="premium-quick-icon">▤</span><span><strong>My Wallet</strong><small>View wallet details</small></span><b>›</b></button>
      <button type="button" class="premium-quick-card" onclick="openTab('wallet',null)"><span class="premium-quick-icon">⌑</span><span><strong>Bank Accounts</strong><small>Manage linked accounts</small></span><b>›</b></button>
      <button type="button" class="premium-quick-card" onclick="openTab('security',null)"><span class="premium-quick-icon">◈</span><span><strong>Security</strong><small>Review account security</small></span><b>›</b></button>
@@ -2379,18 +2371,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><h2>Admin Dashboard</h2><p class="welcome">Customer lookup, support and account notices.</p></div><span class="account-pill">ADMIN ACCESS</span></div>
     <div class="admin-warning">Payment gateway is not enabled. This portal does not receive, hold or transfer customer funds. Temporary notices do not block login.</div>
-    <div class="panel" id="bonusSandboxPanel">
-     <h3>Bonus Claim Test Sandbox</h3>
-     <p class="welcome">Isolated preview only. No customer account, promotional balance, claim record or transaction history is changed.</p>
-     <span class="account-pill">LOCAL TEST · NOT CONNECTED TO LEDGER</span>
-     <label class="admin-label" for="bonusSandboxUid">Test UID label</label>
-     <input id="bonusSandboxUid" maxlength="40" value="215905" placeholder="Enter a test UID label">
-     <div class="admin-action-grid">
-      <button class="compact-details" type="button" onclick="runBonusSandboxTest()">Preview ₹77 + ₹77 claims</button>
-      <button class="compact-details" type="button" onclick="resetBonusSandboxTest()">Reset test preview</button>
-     </div>
-     <div id="bonusSandboxResult" class="admin-list" aria-live="polite"><p class="status-note">No test claims run. Use the preview button to simulate both bonus claim screens.</p></div>
-    </div>
     <div class="stats-grid">
      <div class="stat-card"><div class="stat-label">Registered customers</div><div class="stat-value" id="adminCustomerCount">—</div></div>
      <div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="adminTotal">—</div></div>
@@ -2418,7 +2398,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button type="button" onclick="publishAnnouncement()">Publish announcement</button>
      <label class="admin-label" for="announcementSchedule">Publish time (optional)</label><input id="announcementSchedule" type="datetime-local"><p class="status-note">Leave blank to publish immediately. Scheduled announcements remain hidden until their publish time.</p><div class="admin-subhead">Published announcements</div><div id="adminAnnouncementList" class="admin-list"><p class="status-note">Loading announcements...</p></div>
     </div>
-    <div class="panel"><h3>Admin audit log</h3><p class="welcome">Recorded changes to promotional adjustments, support tickets, notices and announcements.</p><div id="adminAuditLog" class="admin-list">Loading...</div></div><div class="panel"><h3>Account deletion requests</h3><div id="adminDeletionRequests" class="admin-list">Loading...</div></div><div class="panel"><h3>Customer Support</h3><p class="welcome">Support requests and uploaded screenshots are available in a separate inbox.</p><button type="button" onclick="openTab('support-admin',null)">Open Support Inbox</button></div>
+    <div class="panel"><h3>Admin audit log</h3><p class="welcome">Recorded account, support, notice and announcement changes.</p><div id="adminAuditLog" class="admin-list">Loading...</div></div><div class="panel"><h3>Account deletion requests</h3><div id="adminDeletionRequests" class="admin-list">Loading...</div></div><div class="panel"><h3>Customer Support</h3><p class="welcome">Support requests and uploaded screenshots are available in a separate inbox.</p><button type="button" onclick="openTab('support-admin',null)">Open Support Inbox</button></div>
    </section>
    <section id="tab-support-admin" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('admin',null)">← Back to Admin Dashboard</button>
@@ -3289,7 +3269,7 @@ function openProfileEditor(){const el=document.getElementById("profileEditorOver
 function closeProfileEditor(){const el=document.getElementById("profileEditorOverlay");if(el)el.style.display="none";}
 function openVipTaskCenter(){const el=document.getElementById("vipTaskCenterOverlay");if(el)el.style.display="flex";}
 function closeVipTaskCenter(){const el=document.getElementById("vipTaskCenterOverlay");if(el)el.style.display="none";}
-function showVipTaskInfo(){message("Did not complete task yet (promotional bonus).","info",4500);}
+function showVipTaskInfo(){message("Member rewards are not active.","info",4500);}
 
 function updateProfilePresentation(){
  const name=(document.getElementById("profileName")?.value || "").trim();
@@ -4140,51 +4120,9 @@ async function toggleWalletBankSelling(id,button){
  message(next?"Selling enabled for this bank.":"Selling disabled for this bank.","success");
 }
 
-let bankEditDemoState=null;
-function closeBankEditDemo(){
- const modal=document.getElementById("bankEditDemoModal");
- if(modal)modal.remove();
- bankEditDemoState=null;
+function editWalletBank(){
+ message("Bank detail edits are temporarily unavailable. Use the verified bank-account support process; do not enter details into an unverified form.","info");
 }
-function editWalletBank(account){
- closeBankEditDemo();
- const modal=document.createElement("div");modal.id="bankEditDemoModal";modal.className="bank-edit-demo-backdrop open";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-labelledby","bankEditDemoTitle");
- const card=document.createElement("div");card.className="bank-edit-demo-card";
- const close=document.createElement("button");close.type="button";close.className="bank-edit-demo-close";close.textContent="×";close.setAttribute("aria-label","Close");close.addEventListener("click",closeBankEditDemo);
- const title=document.createElement("h3");title.id="bankEditDemoTitle";title.textContent="Promotional Details";
- const intro=document.createElement("p");intro.textContent="Update the masked details shown in this promotional profile.";
- const warning=document.createElement("div");warning.className="bank-edit-demo-warning";warning.textContent="Enter only the last four characters for display. Never enter a full account number, full IFSC, PIN, OTP or password.";
- const formStep=document.createElement("div");formStep.className="bank-edit-demo-step active";formStep.id="bankEditDemoFormStep";
- const fields=[];
- const addField=(labelText,placeholder)=>{
-  const label=document.createElement("label");label.textContent=labelText;
-  const input=document.createElement("input");input.type="text";input.maxLength=4;input.autocomplete="off";input.placeholder=placeholder;input.inputMode="text";
-  input.addEventListener("input",()=>{input.value=input.value.replace(/[^a-zA-Z0-9]/g,"").slice(0,4);});
-  formStep.append(label,input);fields.push(input);
- };
- addField("Account number — last 4 digits","e.g. 4821");
- addField("IFSC — last 4 characters","e.g. 3766");
- const formActions=document.createElement("div");formActions.className="bank-edit-demo-actions";
- const cancel=document.createElement("button");cancel.type="button";cancel.className="bank-edit-demo-cancel";cancel.textContent="Cancel";cancel.addEventListener("click",closeBankEditDemo);
- const confirm=document.createElement("button");confirm.type="button";confirm.className="bank-edit-demo-primary";confirm.textContent="Save promotional details";
- formActions.append(cancel,confirm);formStep.appendChild(formActions);
- confirm.addEventListener("click",()=>{
-  if(fields.some(input=>input.value.trim().length!==4))return message("Enter exactly four characters in both fields.","error");
-  closeBankEditDemo();
-  const successOverlay=document.getElementById("bankBindSuccess");
-  const successTitle=successOverlay?.querySelector(".bank-bind-success-title");
-  const successSubtitle=successOverlay?.querySelector(".bank-bind-success-subtitle");
-  if(successOverlay&&successTitle&&successSubtitle){
-   const previousTitle=successTitle.textContent,previousSubtitle=successSubtitle.textContent;
-   successTitle.textContent="Promotional details";
-   successSubtitle.textContent="";
-   showBankBindSuccess();
-   setTimeout(()=>{successTitle.textContent=previousTitle;successSubtitle.textContent=previousSubtitle;},3100);
-  }
- });
- card.append(close,title,intro,warning,formStep);modal.appendChild(card);modal.addEventListener("click",event=>{if(event.target===modal)closeBankEditDemo();});document.body.appendChild(modal);fields[0].focus();
-}
-
 async function loadTaskCenter(){
  const host=document.getElementById("memberTaskList");
  if(!host)return;
