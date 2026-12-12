@@ -1752,6 +1752,62 @@ label.admin-label,.profile-fields label{margin:8px 0 4px!important}
   #profileEditorOverlay .premium-details-panel{padding:12px}
 }
 
+
+/* Restore natural vertical scrolling on every dashboard page */
+html,body{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:auto!important;
+}
+body:has(#dashboard[style*="block"]){
+  display:block!important;
+  min-height:100dvh!important;
+  height:auto!important;
+  overflow-y:auto!important;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;
+}
+#dashboard.card{
+  height:auto!important;
+  min-height:calc(100dvh - 24px)!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#dashboard .dash-layout,
+#dashboard .dash-main{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  touch-action:pan-y!important;
+  overscroll-behavior-y:auto!important;
+}
+#dashboard section[id^="tab-"]{
+  min-height:calc(100dvh - 150px);
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding-bottom:24px!important;
+}
+body.page-scroll-lock{
+  height:auto!important;
+  overflow-y:auto!important;
+}
+#dashboard.page-scroll-active{
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#dashboard.page-scroll-active .dash-layout,
+#dashboard.page-scroll-active .dash-main{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+
 </style>
 </head>
 <body>
