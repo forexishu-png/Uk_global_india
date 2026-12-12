@@ -2231,6 +2231,12 @@ function snoozeSecurityNotice(){
 }
 
 function message(text,type,duration){
+ // Suppress transient Turnstile/Supabase security-check fetch notices; keep the CAPTCHA challenge and server-side verification active.
+ if(/security\s*check.*(could\s*not|unable|fail|fetch|load)|could\s*not.*(fetch|load).*security\s*check|captcha.*(fetch|load).*fail/i.test(String(text||""))){
+  const existingToast=document.getElementById("toast");
+  if(existingToast) existingToast.classList.remove("show");
+  return;
+ }
  const toast = document.getElementById("toast");
  const toastText = document.getElementById("toastText");
  const toastIcon = document.getElementById("toastIcon");
