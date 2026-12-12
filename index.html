@@ -1898,6 +1898,15 @@ button,[role="button"]{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @supports(padding:max(0px)){#bottomDock{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
 </style>
+<style id="usdt-quick-link-layout">
+.usdt-quick-link{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;min-width:74px;text-align:center}
+.usdt-quick-link .usdt-icon{width:38px!important;height:38px!important;flex:0 0 38px!important}
+.usdt-quick-link .usdt-copy{align-items:center!important;gap:0!important}
+.usdt-quick-link .usdt-copy>strong,.usdt-quick-link .usdt-rate span{display:none!important}
+.usdt-quick-link .usdt-rate{justify-content:center;display:flex;align-items:center;font-size:15px;line-height:1.1}
+.usdt-quick-link .usdt-rate b{font-size:17px;color:#63d6a9}
+@media(max-width:380px){.usdt-quick-link{min-width:64px;padding:7px 8px!important}.usdt-quick-link .usdt-icon{width:34px!important;height:34px!important;flex-basis:34px!important}.usdt-quick-link .usdt-rate b{font-size:16px}}
+</style>
 </head>
 <body>
 
@@ -2055,8 +2064,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button class="balance-details" type="button" onclick="openBalanceDetails()">Details</button>
     </div>
     <div class="quick-links">
-     <button class="quick-link-btn" type="button" aria-label="USDT information" onclick="openUsdtInfo()">
-      <span class="quick-link-icon usdt-icon" aria-hidden="true">₮</span><span class="quick-link-copy usdt-copy"><strong>USDT</strong><small class="usdt-rate"><b>₹111</b><span>Indicative estimate</span></small></span>
+     <button class="quick-link-btn usdt-quick-link" type="button" aria-label="USDT information" onclick="openUsdtInfo()">
+      <span class="quick-link-icon usdt-icon" aria-hidden="true">₮</span><span class="quick-link-copy usdt-copy"><small class="usdt-rate"><b>₹111</b></small></span>
      </button>
      <div class="vip-level-display" aria-label="VIP Level 1">
       <span class="vip-level-icon" aria-hidden="true">♛</span><span class="vip-level-copy"><strong>VIP LEVEL</strong><small>LEVEL 1</small></span>
