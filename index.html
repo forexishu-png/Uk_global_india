@@ -1448,11 +1448,11 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
 </div>
 <div id="bankBonusDemoModal" role="dialog" aria-modal="true" aria-labelledby="bankBonusDemoTitle" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:18px;background:#000b">
  <div style="width:min(100%,420px);padding:22px;border:1px solid #a98743;border-radius:16px;background:linear-gradient(145deg,#282116,#111);box-shadow:0 18px 50px #000b">
-  <div style="color:#d9b45b;font-size:10px;font-weight:900;letter-spacing:1.4px">PROMOTIONAL DEMO · TEST MODE</div>
+  <div style="color:#d9b45b;font-size:10px;font-weight:900;letter-spacing:1.4px">PROMOTIONAL CREDIT</div>
   <h3 id="bankBonusDemoTitle" style="margin:9px 0;color:#f5dfaa">Bank Bonus · ₹77</h3>
-  <p style="color:#c9bd9d;font-size:13px;line-height:1.6">This is a simulated bank-link step only. No real bank account is connected. Do not enter account numbers, IFSC, OTP, PIN or passwords. The ₹77 credit is display-only and cannot be withdrawn.</p>
+  <p style="color:#c9bd9d;font-size:13px;line-height:1.6">Your saved bank account is used to unlock this one-time ₹77 Promotional Credit. Never share your OTP, PIN or banking passwords. This credit is for promotional use and cannot be withdrawn.</p>
   <div id="bankBonusDemoActions"><button id="simulateBankBindButton" type="button" onclick="simulateBankBonusBinding()">Simulate Bank Binding</button><button type="button" class="secondary" onclick="closeBankBonusModal()">Close</button></div>
-  <div id="bankBonusClaimActions" style="display:none;margin-top:12px"><p style="color:#78d99a;font-size:12px;font-weight:800">Bank verification step completed · ₹77 promotional credit is now claimable.</p><button id="claimBankBonusButton" type="button" onclick="claimBankBonusDemo()">Claim ₹77 Promotional Credit</button><button type="button" class="secondary" onclick="closeBankBonusModal()">Later</button></div>
+  <div id="bankBonusClaimActions" style="display:none;margin-top:12px"><p style="color:#78d99a;font-size:12px;font-weight:800">Bank account saved · ₹77 Promotional Credit is ready to claim.</p><button id="claimBankBonusButton" type="button" onclick="claimBankBonusDemo()">Claim ₹77 Promotional Credit</button><button type="button" class="secondary" onclick="closeBankBonusModal()">Later</button></div>
  </div>
 </div>
 
@@ -2616,7 +2616,7 @@ async function refreshBankBonusTaskStatus(){
  if(!activeUser||activeUser.id!==userId)return;
  if(bankError||claimError){console.error("Bank bonus status refresh failed:",bankError||claimError);return;}
  const bankBound=Array.isArray(accounts)&&accounts.length>0;
- if(status)status.textContent=claim?"PROMOTIONAL REWARD · CLAIMED":(bankBound?"PROMOTIONAL CREDIT · READY TO CLAIM":"BANK ACCOUNT REQUIRED");
+ if(status)status.textContent=claim?"PROMOTIONAL CREDIT · CLAIMED":(bankBound?"PROMOTIONAL CREDIT · READY TO CLAIM":"BANK ACCOUNT REQUIRED");
  const dot=document.getElementById("bankBonusClaimDot");if(dot)dot.classList.toggle("is-visible",bankBound&&!claim);
  updateClaimableBonusIndicators(false,bankBound&&!claim);
 }
@@ -2752,7 +2752,7 @@ async function loadPromotionalCredit(){
  const status=document.getElementById("balanceStatus");
  if(overviewAmount) overviewAmount.textContent=formatted;
  if(detailsAmount) detailsAmount.textContent=formatted;
- if(label) label.textContent="Account Balance";
+ if(label) label.textContent="Promotional Credit";
  if(status) status.textContent=entries.length ? "Promotional Credit" : "No promotional credit";
  const detailsHistory=document.getElementById("balanceDetailsHistory");
  if(detailsHistory){
