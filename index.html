@@ -2934,135 +2934,7 @@ async function saveNewPassword(){
 }
 
 
-function applyDemoBalance(){
- // Refresh the database-backed promotional balance; never overwrite it with zero.
- loadPromotionalCredit();
-}
-
-function resetNewUserBonusButton(){
- const button=document.getElementById("newUserBonusButton");
- if(!button)return;
- button.disabled=false;
- const title=button.querySelector(".new-user-bonus-copy strong");
- const subtitle=button.querySelector(".new-user-bonus-copy small");
- const amount=button.querySelector(".new-user-bonus-amount");
- if(title)title.textContent="UK Payments Reward";
- if(subtitle)subtitle.textContent="One-time promotional reward · Display only";
- if(amount)amount.innerHTML='Claim ₹77 <span aria-hidden="true">›</span>';
-}
-async function refreshNewUserBonusButton(){
- const button=document.getElementById("newUserBonusButton");
- if(!button)return;
- const userId=activeUser?.id;
- resetNewUserBonusButton();
- if(!userId)return;
- const {data,error}=await client.from("user_join_bonus_claims")
-  .select("user_id").eq("user_id",userId).maybeSingle();
- // Ignore a stale response if another account logged in while the query was running.
- if(!activeUser||activeUser.id!==userId)return;
- if(error){
-  console.error("Join bonus status unavailable:",error.message);
-  return;
- }
- updateClaimableBonusIndicators(!!data);
- if(data){
-  button.disabled=true;
-  const title=button.querySelector(".new-user-bonus-copy strong");
-  const subtitle=button.querySelector(".new-user-bonus-copy small");
-  const amount=button.querySelector(".new-user-bonus-amount");
-  if(title)title.textContent="Bonus Already Claimed";
-  if(subtitle)subtitle.textContent="One-time promotional bonus";
-  if(amount)amount.textContent="Claimed ✓";
- }
-}
-function showBankBonusNotice(){
- if(!activeUser)return message("Please log in to continue.","error");
- claimBankBonusDemo();
-}
-function closeBankBonusModal(){const modal=document.getElementById("bankBonusDemoModal");if(modal)modal.style.display="none";}
-async function refreshBankBonusTaskStatus(){
- const status=document.getElementById("bankBonusTaskStatus");if(!activeUser)return;
- const userId=activeUser.id;
- const [{data:accounts,error:bankError},{data:claim,error:claimError}]=await Promise.all([
-  client.rpc("list_my_bank_accounts"),
-  client.from("bank_bonus_demo_claims").select("user_id").eq("user_id",userId).maybeSingle()
- ]);
- if(!activeUser||activeUser.id!==userId)return;
- if(bankError||claimError){console.error("Bank bonus status refresh failed:",bankError||claimError);return;}
- const bankBound=Array.isArray(accounts)&&accounts.length>0;
- if(status)status.textContent=claim?"PROMOTIONAL CREDIT · CLAIMED":(bankBound?"PROMOTIONAL CREDIT · READY TO CLAIM":"BANK ACCOUNT REQUIRED");
- const dot=document.getElementById("bankBonusClaimDot");if(dot)dot.classList.toggle("is-visible",bankBound&&!claim);
- updateClaimableBonusIndicators(false,bankBound&&!claim);
-}
-async function simulateBankBonusBinding(){
- if(!activeUser)return message("Please log in to continue.","error");
- const userId=activeUser.id,button=document.getElementById("simulateBankBindButton");if(button)button.disabled=true;
- const {error}=await client.from("bank_bonus_demo_bindings").insert({user_id:userId,simulated_bank_linked:true});
- if(!activeUser||activeUser.id!==userId)return;
- if(error&&error.code!=="23505"){if(button)button.disabled=false;return message("Demo bank step could not be saved. Please try again.","error");}
- await refreshBankBonusTaskStatus();
- message("Bank verification step completed. ₹77 promotional credit is now claimable.","success");
-}
-async function claimBankBonusDemo(){
- if(!activeUser)return message("Please log in to continue.","error");
- const userId=activeUser.id,button=document.getElementById("claimBankBonusButton");
- if(button)button.disabled=true;
- try{
-  const {data,error}=await client.rpc("claim_bank_bonus_promotional_credit");
-  if(!activeUser||activeUser.id!==userId)return;
-  if(error)throw error;
-  if(!data?.success){
-   if(data?.code==="BANK_ACCOUNT_REQUIRED"){
-    message("Please add and enable a bank account before claiming this Promotional Credit.","error");
-   }else if(data?.code==="ALREADY_CLAIMED"){
-    message("This Promotional Credit has already been claimed.","info");
-   }else{
-    message("Promotional Credit could not be claimed. Please try again.","error");
-   }
-   await loadPromotionalCredit();
-   await refreshBankBonusTaskStatus();
-   return;
-  }
-  message("₹77 Promotional Credit claimed and added to your promotional balance.","success");
-  closeBankBonusModal();
-  await loadPromotionalCredit();
-  await refreshBankBonusTaskStatus();
- }catch(error){
-  console.error("Bank promotional credit claim failed:",error);
-  message("Promotional Credit could not be claimed. Please try again.","error");
- }finally{
-  if(button)button.disabled=false;
- }
-}
-function updateClaimableBonusIndicators(joinBonusClaimed,bankBonusClaimable){
- const bankDot=document.getElementById("bankBonusClaimDot");
- const bankAvailable=typeof bankBonusClaimable==="boolean"?bankBonusClaimable:!!bankDot&&bankDot.classList.contains("is-visible");
- const joinAvailable=!!activeUser&&!joinBonusClaimed,anyAvailable=joinAvailable||bankAvailable;
- const home=document.getElementById("homeTaskClaimDot"),join=document.getElementById("joinBonusClaimDot");
- if(home)home.classList.toggle("is-visible",anyAvailable);
- if(join)join.classList.toggle("is-visible",joinAvailable);
-}
-async function claimNewUserBonus(){
- if(!activeUser)return message("Please log in to continue.","error");
- const button=document.getElementById("newUserBonusButton");
- if(!button||button.disabled)return;
- button.disabled=true;
- const {error}=await client.from("user_join_bonus_claims").insert({user_id:activeUser.id});
- if(error){
-  if(error.code==="23505"){
-   message("This one-time join bonus has already been claimed.","info");
-   await refreshNewUserBonusButton();
-  }else{
-   console.error("Join bonus claim failed:",error.message);
-   button.disabled=false;
-   message("Promotional bonus could not be added. Please try again later.","error");
-  }
-  return;
- }
- await loadPromotionalCredit();
- await refreshNewUserBonusButton();
- message("₹77 promotional reward claimed successfully!","success");
-}
+function refreshPaymentBalance(){loadPromotionalCredit();}
 
 let activityFilter = "all";
 function setActivityFilter(value){activityFilter=value;loadPromotionalCredit();}
@@ -3087,7 +2959,7 @@ async function loadPromotionalCredit(){
 
 function showDashboard(user){
  activeUser = user;
- resetNewUserBonusButton();
+
  startLiveUpdates();
  document.getElementById("auth").style.display = "none";
  document.getElementById("resetBox").style.display = "none";
@@ -3100,7 +2972,7 @@ function showDashboard(user){
   const initialTab=restorableTabs.includes(savedTab)&&document.getElementById("tab-"+savedTab)?savedTab:"overview";
   openTab(initialTab,document.querySelector('[data-tab="'+initialTab+'"]'));
  loadPromotionalCredit();
- refreshNewUserBonusButton();
+
  loadSellingPreference();
  loadProfile();
  checkAdminAccess();
@@ -3178,7 +3050,7 @@ async function ensureAccountUid(existingUid){
   currentAccountUid = existingUid;
   document.getElementById("headerUid").textContent = existingUid;
   updateReferralLink();
-  applyDemoBalance();
+  refreshPaymentBalance();
   return;
  }
  for(let attempt=0;attempt<20;attempt++){
@@ -4075,7 +3947,7 @@ async function saveWalletBankAccount(event){
   form.reset();closeBankSetupModal();showBankBindSuccess();
   await loadWalletBankAccounts();
   // Refresh eligibility only. The user claims the one-time Promotional Credit from the Bank Bonus card.
-  await refreshBankBonusTaskStatus();
+
   await loadPromotionalCredit();
  }catch(error){const errorText=error?.message||"Bank account could not be saved.";if(errorText.toLowerCase().includes("this account already exists")){alert("This account already exists.");}else{message(errorText,"error",5500);}}
  finally{btn.disabled=false;btn.textContent="Save Bank Account";}
@@ -4867,18 +4739,6 @@ function renderBonusSandboxPreview(){
  const total=bonusSandboxPreview.reduce((sum,x)=>sum+x.amount,0);
  addTicketText(host,"p","status-note","Simulated total: ₹"+total.toFixed(2)+" · This amount is not added to any balance.");
 }
-function runBonusSandboxTest(){
- if(!isSupportAdmin)return message("Admin access required.","error");
- const uid=(document.getElementById("bonusSandboxUid")?.value||"").trim();
- if(!uid)return message("Enter a test UID label.","error");
- bonusSandboxPreview=[
-  {title:"New User Bonus",amount:77,status:"Preview only"},
-  {title:"Bank Bonus",amount:77,status:"Preview only"}
- ];
- renderBonusSandboxPreview();
- message("Sandbox preview generated. No account or ledger was changed.","success");
-}
-function resetBonusSandboxTest(){
  if(!isSupportAdmin)return message("Admin access required.","error");
  bonusSandboxPreview=[];
  renderBonusSandboxPreview();
@@ -5041,7 +4901,7 @@ async function logout(){
  const controlPanel=document.getElementById("ownerUpiControlPanel");if(controlPanel){controlPanel.classList.remove("is-open");controlPanel.style.display="none";}
  if(ownerUpiControlTimer){clearInterval(ownerUpiControlTimer);ownerUpiControlTimer=null;}
  const ownerPanel=document.getElementById("ownerUpiBindingPanel");if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.display="none";}
- resetNewUserBonusButton();
+
  sessionStorage.removeItem("ukpg_last_tab");
  document.getElementById("dashboard").classList.remove("page-scroll-active");
  document.body.classList.remove("page-scroll-lock");
