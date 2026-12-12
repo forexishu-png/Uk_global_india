@@ -1359,6 +1359,26 @@ input,select,textarea{min-width:0}
 /* Profile editor modal and VIP task center */
 .profile-pencil-btn{display:inline-flex;align-items:center;gap:6px;width:auto;margin:10px 0 0;padding:7px 10px;border:1px solid #806638;border-radius:9px;background:#d9b45b16;color:#f0d58d;font-size:11px;box-shadow:none}.profile-pencil-btn span{font-size:10px}.profile-editor-overlay,.vip-center-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:#050505df;backdrop-filter:blur(9px)}.profile-editor-dialog,.vip-center-dialog{position:relative;width:min(680px,100%);max-height:88vh;overflow:auto;padding:18px;border:1px solid #806638;border-radius:20px;background:linear-gradient(145deg,#201d17,#0c0c0b);box-shadow:0 22px 70px #000c}.profile-editor-dialog .premium-details-panel{margin:0}.profile-modal-close{width:34px;height:34px;display:grid;place-items:center;margin:0 0 10px auto;padding:0;border:1px solid #745b31;border-radius:50%;background:#211b12;color:#f4d58b;font-size:23px;line-height:1;box-shadow:none}.vip-center-dialog{width:min(760px,100%);padding:18px}.vip-center-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vip-center-head h2{margin:0;color:#f3dfb1;font-size:22px}.vip-level-scroll{display:flex;flex-direction:column;gap:13px;max-height:66vh;overflow-y:auto;padding:4px 5px 8px 0;overscroll-behavior:contain}.vip-level-card{min-width:0;padding:15px;border:1px solid #715a31;border-radius:15px;background:linear-gradient(145deg,#242017,#11100e)}.vip-level-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.vip-level-top strong{color:#f3dfb1;font-size:15px}.vip-level-top span{padding:5px 8px;border-radius:99px;background:#2b3822;color:#a9d68e;font-size:9px;font-weight:900;letter-spacing:1px}.vip-commission{margin:10px 0 14px;color:#c9b991;font-size:12px}.vip-commission b{color:#f2d58e;font-size:15px}.vip-task-scroll{display:flex;gap:11px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}.vip-task-card{flex:0 0 min(235px,78vw);min-height:160px;padding:13px;border:1px solid #4d402a;border-radius:12px;background:linear-gradient(145deg,#1c1a15,#0e0d0b);scroll-snap-align:start}.vip-task-index{color:#b99a5d;font-size:9px;font-weight:900;letter-spacing:1px}.vip-task-card h3{min-height:38px;margin:8px 0;color:#f0dfb8;font-size:13px;line-height:1.4}.vip-task-reward{color:#f0d18a;font-size:18px;font-weight:900}.vip-task-reward small{display:block;margin-top:2px;color:#a99a7a;font-size:9px;font-weight:600}.vip-task-card button{width:auto;margin:10px 0 0;padding:8px 12px;border:1px solid #8b6b35;border-radius:8px;background:#302416;color:#f4d58b;font-size:10px;box-shadow:none}.vip-level-locked{position:relative;overflow:hidden;min-height:90px}.vip-level-locked:after{content:"";position:absolute;inset:0;background:#0808089c;backdrop-filter:blur(4px)}.vip-level-locked p{position:relative;z-index:1;margin:12px 0 0;color:#f1d28b;font-size:12px;font-weight:900}.vip-level-locked .vip-level-top{filter:blur(1.5px)}.vip-center-footnote{margin:12px 2px 0;color:#9e927b;font-size:10px;line-height:1.5}@media(max-width:480px){.profile-editor-dialog,.vip-center-dialog{padding:13px}.vip-center-head h2{font-size:19px}.vip-task-card{flex-basis:78vw}}
 </style>
+<style id="ownerUpiAdminControlStyles">
+#ownerUpiControlFloat{display:none;position:fixed;right:92px;bottom:112px;z-index:10002;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #8ed4a7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#286b4a,#103522 72%);color:#e5ffed;font-size:25px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #4bd18b55;place-items:center}
+#ownerUpiControlPanel{display:none;position:fixed;right:18px;bottom:184px;z-index:10001;width:min(430px,calc(100vw - 28px));max-height:min(68vh,650px);overflow:auto;padding:15px;border:1px solid #438c61;border-radius:18px;background:linear-gradient(155deg,#14271d,#0d100e 72%);color:#e8f8ec;box-shadow:0 18px 55px #000c}
+#ownerUpiControlPanel.is-open{display:block}
+#ownerUpiControlPanel .owner-upi-panel-head{background:#102219;border-color:#315e41}
+#ownerUpiControlPanel .owner-upi-panel-head strong{color:#b9f0c9}
+#ownerUpiControlRequests .admin-ticket{padding:12px;margin:9px 0;border-color:#376b49}
+#ownerUpiControlRequests .admin-ticket-meta{overflow-wrap:anywhere}
+#ownerUpiControlRequests .upi-control-timer{margin:9px 0;padding:8px 10px;border-radius:9px;background:#182c20;color:#bde9c8;font-weight:800;font-variant-numeric:tabular-nums}
+#ownerUpiControlRequests .upi-control-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#ownerUpiControlRequests .upi-control-actions button{width:auto;flex:1 1 120px;margin:0;padding:10px 12px}
+#ownerUpiControlRequests .upi-control-confirm{background:#1d8b51;color:#fff;border:1px solid #42bd78}
+#ownerUpiControlRequests .upi-control-reject{background:#8b3038;color:#fff;border:1px solid #d65d65}
+body.light-mode #ownerUpiControlPanel{background:linear-gradient(155deg,#f5fff7,#eaf5ed);color:#233b2b;border-color:#91c6a0}
+body.light-mode #ownerUpiControlPanel .owner-upi-panel-head{background:#e8f6eb}
+@media(max-width:520px){
+ #ownerUpiControlFloat{right:78px;bottom:104px;width:56px;height:56px;min-width:56px}
+ #ownerUpiControlPanel{right:10px;bottom:170px;width:calc(100vw - 20px);max-height:66vh;padding:12px}
+}
+</style>
 <style id="ownerUpiFloatStyles">
 #ownerUpiFloatButton{display:none;position:fixed;right:20px;bottom:112px;z-index:10001;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #f2d58d;border-radius:50%;background:radial-gradient(circle at 30% 25%,#806331,#3b2b13 72%);color:#fff0c5;font-size:27px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #d9b45b66;place-items:center}
 #ownerUpiFloatButton #ownerUpiUnreadBadge{position:absolute;right:-4px;top:-5px;min-width:22px;height:22px;padding:0 5px;border:2px solid #17130d;border-radius:99px;background:#e34e56;color:#fff;font-size:11px;line-height:18px}
@@ -2034,6 +2054,18 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <div class="owner-upi-notice" id="ownerUpiNotificationState">Live inbox · Keep this page open for instant alerts.</div>
  <div id="ownerUpiBindingRequests" class="admin-list">Loading UPI binding requests...</div>
  <div id="ownerUpiBindingConversation" class="admin-list" style="margin-top:12px"></div>
+</div>
+<button id="ownerUpiControlFloat" type="button" aria-label="Open UPI wallet controls" title="UPI Wallet Controls" onclick="toggleOwnerUpiControlPanel()"><span aria-hidden="true">✓</span></button>
+<div id="ownerUpiControlPanel" aria-label="Owner UPI wallet controls" aria-hidden="true">
+ <div class="owner-upi-panel-head">
+  <div><strong>UPI Wallet Controls</strong><small>Private admin control · UID 215905</small></div>
+  <div class="owner-upi-panel-actions">
+   <button type="button" onclick="loadOwnerUpiControlRequests()" title="Refresh requests" aria-label="Refresh">↻</button>
+   <button type="button" onclick="toggleOwnerUpiControlPanel(false)" title="Close panel" aria-label="Close">×</button>
+  </div>
+ </div>
+ <div class="owner-upi-notice">Confirm enables the submitted UPI account in the customer's wallet. Reject removes/disables that UPI account.</div>
+ <div id="ownerUpiControlRequests" class="admin-list">Loading pending UPI requests...</div>
 </div>
 
 <script>
@@ -4084,8 +4116,75 @@ async function checkAdminAccess(){
   const ownerFloat=document.getElementById("ownerUpiFloatButton");
   if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.removeProperty("display");ownerPanel.setAttribute("aria-hidden","true");}
   if(ownerFloat)ownerFloat.style.display=isUpiSupportOwner?"grid":"none";
-  if(isUpiSupportOwner){loadOwnerUpiBindingRequests();updateOwnerUpiUnreadCount();startOwnerUpiRealtime();}
+  const controlFloat=document.getElementById("ownerUpiControlFloat");if(controlFloat)controlFloat.style.display=isUpiSupportOwner?"grid":"none";
+  if(isUpiSupportOwner){loadOwnerUpiBindingRequests();loadOwnerUpiControlRequests();updateOwnerUpiUnreadCount();startOwnerUpiRealtime();}
  }catch(error){ console.warn("Admin access check unavailable:",error.message); }
+}
+
+let ownerUpiControlTimer=null;
+function toggleOwnerUpiControlPanel(force){
+ if(!isUpiSupportOwner)return;
+ const panel=document.getElementById("ownerUpiControlPanel");if(!panel)return;
+ const open=typeof force==="boolean"?force:!panel.classList.contains("is-open");
+ panel.classList.toggle("is-open",open);panel.setAttribute("aria-hidden",String(!open));
+ if(open)loadOwnerUpiControlRequests();
+}
+async function reviewUpiWalletRequest(requestId,decision,button){
+ if(!isUpiSupportOwner||!requestId||!["confirm","reject"].includes(decision))return;
+ const approved=decision==="confirm";
+ if(!await siteConfirm(approved
+  ?"Confirm this UPI account? It will be enabled in the customer's wallet."
+  :"Reject this UPI account? It will be disabled and removed from the customer's wallet.",
+  approved?"Confirm UPI":"Reject UPI",approved?"Enable UPI wallet account":"Remove UPI wallet account"))return;
+ if(button){button.disabled=true;button.textContent=approved?"Enabling...":"Removing...";}
+ const {data,error}=await client.rpc("owner_review_upi_binding_request",{p_request_id:requestId,p_decision:decision});
+ if(error||!data?.success){
+  if(button){button.disabled=false;button.textContent=approved?"CONFIRM":"REJECT";}
+  return message(error?.message||data?.message||"Could not update this UPI account.","error");
+ }
+ message(approved?"UPI account enabled in customer wallet.":"UPI account rejected and disabled.","success");
+ await Promise.all([loadOwnerUpiControlRequests(),loadOwnerUpiBindingRequests()]);
+}
+async function loadOwnerUpiControlRequests(){
+ const panel=document.getElementById("ownerUpiControlPanel"),host=document.getElementById("ownerUpiControlRequests");
+ if(!isUpiSupportOwner||!panel||!host)return;
+ host.textContent="Loading pending UPI requests...";
+ const {data,error}=await client.from("upi_binding_requests")
+  .select("id,user_id,app_name,account_holder,upi_id,status,created_at,updated_at")
+  .in("status",["pending","in_progress"]).order("created_at",{ascending:false}).limit(100);
+ if(error){host.textContent="Could not load requests: "+error.message;return;}
+ if(ownerUpiControlTimer){clearInterval(ownerUpiControlTimer);ownerUpiControlTimer=null;}
+ host.replaceChildren();
+ if(!data?.length){addTicketText(host,"p","status-note","No UPI accounts are waiting for confirmation.");return;}
+ const ids=[...new Set(data.map(x=>x.user_id))];
+ const {data:profiles,error:profileError}=await client.from("profiles").select("id,uid").in("id",ids);
+ if(profileError){host.textContent="Could not load customer UIDs: "+profileError.message;return;}
+ const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+ const timerNodes=[];
+ data.forEach(r=>{
+  const p=profileMap.get(r.user_id)||{};
+  const card=addTicketText(host,"article","admin-ticket","");
+  const head=addTicketText(card,"div","admin-ticket-head","");
+  addTicketText(head,"strong","admin-ticket-title",r.app_name||"UPI App");
+  addTicketText(head,"span","admin-status status-pending","Awaiting review");
+  addTicketText(card,"div","admin-ticket-meta","UID: "+(p.uid||"—"));
+  addTicketText(card,"div","admin-ticket-meta","UPI ID: "+(r.upi_id||"Not supplied"));
+  addTicketText(card,"div","admin-ticket-meta","Account holder: "+(r.account_holder||"Not supplied"));
+  const timer=addTicketText(card,"div","upi-control-timer","");
+  const stamp=Date.parse(r.updated_at||r.created_at)||Date.now();
+  const update=()=>{
+   const left=Math.max(0,120000-(Date.now()-stamp));
+   const sec=Math.ceil(left/1000);
+   timer.textContent="Customer wallet timer: "+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+   if(left===0)timer.textContent="Customer wallet timer: 00:00 · Awaiting your decision";
+  };
+  update();timerNodes.push(update);
+  addTicketText(card,"div","admin-ticket-meta","Submitted: "+new Date(r.created_at).toLocaleString());
+  const actions=addTicketText(card,"div","upi-control-actions","");
+  const yes=addTicketText(actions,"button","upi-control-confirm","CONFIRM");yes.type="button";yes.addEventListener("click",()=>reviewUpiWalletRequest(r.id,"confirm",yes));
+  const no=addTicketText(actions,"button","upi-control-reject","REJECT");no.type="button";no.addEventListener("click",()=>reviewUpiWalletRequest(r.id,"reject",no));
+ });
+ ownerUpiControlTimer=setInterval(()=>timerNodes.forEach(fn=>fn()),1000);
 }
 
 let ownerUpiNotificationChannel=null,ownerUpiLastSeenAt=Date.now(),ownerUpiUnreadCount=0,ownerUpiNotificationReady=false;
@@ -4642,6 +4741,9 @@ async function logout(){
  activeUser = null;
  isUpiSupportOwner=false;
  const ownerFloat=document.getElementById("ownerUpiFloatButton");if(ownerFloat)ownerFloat.style.display="none";
+ const controlFloat=document.getElementById("ownerUpiControlFloat");if(controlFloat)controlFloat.style.display="none";
+ const controlPanel=document.getElementById("ownerUpiControlPanel");if(controlPanel){controlPanel.classList.remove("is-open");controlPanel.style.display="none";}
+ if(ownerUpiControlTimer){clearInterval(ownerUpiControlTimer);ownerUpiControlTimer=null;}
  const ownerPanel=document.getElementById("ownerUpiBindingPanel");if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.display="none";}
  resetNewUserBonusButton();
  sessionStorage.removeItem("ukpg_last_tab");
