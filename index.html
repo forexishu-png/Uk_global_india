@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>UK Payments Global</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:#090909;color:#fff;font-family:Arial,sans-serif}
@@ -1529,6 +1530,9 @@ body.light-mode .owner-upi-notice{background:#e9f6ec;color:#27623a;border-color:
  </div>
 </details>
 </div>
+<div id="authCaptchaWrap" style="display:flex;justify-content:center;align-items:center;margin:16px auto 12px;min-height:65px;max-width:100%">
+ <div class="cf-turnstile" data-sitekey="0x4AAAAAAGr9oIi9eEtKxPnZ" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError" data-theme="auto"></div>
+</div>
 <button id="mainButton" type="button" onclick="submitAuth()">Login</button>
 
 <p class="switch" id="switchText">
@@ -2120,6 +2124,11 @@ let isRegister = false;
 let loginWithEmail = false;
 let awaitingSignupOtp = false;
 let pendingSignupEmail = "";
+let turnstileToken = "";
+function onTurnstileSuccess(token){turnstileToken=String(token||"");}
+function onTurnstileExpired(){turnstileToken="";}
+function onTurnstileError(){turnstileToken="";message("Security check could not load. Refresh the page and try again.","error",6000);}
+function resetAuthCaptcha(){turnstileToken="";if(window.turnstile){try{window.turnstile.reset();}catch(_){}}}
 let activeUser = null;
 let currentAvatarPath = null;
 let currentAccountUid = null;
@@ -2350,6 +2359,8 @@ async function submitAuth(){
 
  btn.disabled = true;
  message("Please wait...");
+ const captchaToken = turnstileToken;
+ if(!captchaToken){btn.disabled=false;message("Please complete the security check first.","error");return;}
 
  try{
   let result;
@@ -2384,6 +2395,7 @@ async function submitAuth(){
     options:{
      data:{username,full_name:username,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\d{6}$/)?.[0] || null},
      
+     captchaToken
     }
    });
 
@@ -2396,6 +2408,7 @@ async function submitAuth(){
    }
 
    awaitingSignupOtp=true;pendingSignupEmail=email;
+    document.getElementById("authCaptchaWrap").style.display="none";
     document.getElementById("registerFields").style.display="none";
     document.getElementById("registerPolicy").style.display="none";
     document.getElementById("email").style.display="none";
@@ -2410,13 +2423,13 @@ async function submitAuth(){
     message("A 6-digit verification code has been sent to your email. Enter it here to activate your account.","success",7000);
   }else{
    if(loginWithEmail){
-    result = await client.auth.signInWithPassword({email,password});
+    result = await client.auth.signInWithPassword({email,password,options:{captchaToken}});
    }else{
     if(!/^[A-Za-z0-9_]{3,20}$/.test(identifier)){
      message("Enter a valid username (3-20 characters, no spaces).","error");
      return;
     }
-    const {data:loginData,error:loginError} = await client.functions.invoke("username-login",{body:{username:identifier,password}});
+    const {data:loginData,error:loginError} = await client.functions.invoke("username-login",{body:{username:identifier,password,captchaToken}});
     if(loginError || !loginData?.access_token || !loginData?.refresh_token){
      throw new Error(loginData?.error || loginError?.message || "Invalid username or password.");
     }
@@ -2431,6 +2444,7 @@ async function submitAuth(){
   message(error.message || "Something went wrong. Please try again.","error");
  }finally{
   btn.disabled = false;
+  resetAuthCaptcha();
  }
 }
 
@@ -2449,6 +2463,7 @@ async function resendSignupOtp(){
 function cancelSignupOtp(){
  awaitingSignupOtp=false;pendingSignupEmail="";
  document.getElementById("signupOtpBox").style.display="none";
+ document.getElementById("authCaptchaWrap").style.display="flex";
  document.getElementById("email").style.display="";
  document.getElementById("password").parentElement.style.display="";
  isRegister=true;
@@ -2473,11 +2488,14 @@ async function forgotPassword(){
   return;
  }
 
+ const captchaToken=turnstileToken;
+ if(!captchaToken){message("Please complete the security check first.","error");return;}
  message("Sending password reset email...");
  const {error} = await client.auth.resetPasswordForEmail(email,{
-  redirectTo:window.location.origin
+  redirectTo:window.location.origin,
+  captchaToken
  });
-
+ resetAuthCaptcha();
  message(error ? error.message : "If the account exists, a reset email has been sent. Check your inbox.",error ? "error" : "success");
 }
 
