@@ -4014,9 +4014,20 @@ async function loadTaskCenter(){
  host.replaceChildren();
  if(error||subError){const p=document.createElement("p");p.className="status-note";p.textContent="Tasks could not be loaded. Please refresh and try again.";host.append(p);if(count)count.textContent="—";return;}
  const submitted=new Map((subs||[]).map(x=>[x.task_id,x]));
- if(count)count.textContent=String((tasks||[]).length);
+ const addInfoCard=(iconText,titleText,descriptionText,buttonText,handler)=>{
+  const card=document.createElement("article");card.className="panel";card.style.cssText="border:1px solid #66512d;background:linear-gradient(145deg,#282116,#12110e);";
+  const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:12px;margin-bottom:9px;";
+  const icon=document.createElement("span");icon.style.cssText="font-size:25px";icon.textContent=iconText;
+  const title=document.createElement("strong");title.style.cssText="color:#f4dfaa;font-size:15px";title.textContent=titleText;top.append(icon,title);
+  const desc=document.createElement("p");desc.className="welcome";desc.textContent=descriptionText;card.append(top,desc);
+  const btn=document.createElement("button");btn.type="button";btn.className="compact-details";btn.textContent=buttonText;btn.onclick=handler;card.append(btn);host.append(card);
+ };
+ addInfoCard("🏦","Bank Bind Bonus","Bank-linking eligibility information. Any promotional credit is subject to verification and review; no automatic credit is issued here.","Open Wallet",()=>openTab("wallet",null));
+ addInfoCard("📱","UPI Bind Bonus","UPI-linking eligibility information. Never share your UPI PIN or OTP. Any promotional credit remains non-withdrawable and subject to review.","Open Wallet",()=>openTab("wallet",null));
+ addInfoCard("🎁","Promotional Credit","Approved promotional entries are non-withdrawable and will appear in your promotional balance only after they are recorded and verified. There is no instant claim or cash withdrawal.","View Balance",()=>openBalanceDetails());
+ if(count)count.textContent=String((tasks||[]).length+2);
  if(summary)summary.textContent=(subs||[]).length+" submission(s) · "+(subs||[]).filter(x=>x.status==="pending").length+" awaiting review";
- if(!tasks?.length){const empty=document.createElement("div");empty.className="panel";empty.textContent="No active tasks are available right now.";host.append(empty);return;}
+ if(!tasks?.length){const empty=document.createElement("div");empty.className="panel";empty.textContent="No additional custom tasks are available right now.";host.append(empty);return;}
  (tasks||[]).forEach(task=>{
   const card=document.createElement("article");card.className="panel";card.style.cssText="border:1px solid #51452f;background:linear-gradient(145deg,#211d15,#12110e);";
   const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:12px;margin-bottom:10px;";
