@@ -2136,6 +2136,13 @@ function siteConfirm(messageText,yesLabel="Confirm",titleText="Please confirm"){
 }
 
 
+// Keep the production portal on one canonical Vercel URL, including auth callbacks.
+const CANONICAL_APP_URL = "https://uk-payments-global.vercel.app";
+if (location.protocol === "https:" && location.hostname !== "uk-payments-global.vercel.app") {
+ const canonicalTarget = CANONICAL_APP_URL + location.pathname + location.search + location.hash;
+ location.replace(canonicalTarget);
+}
+
 const SUPABASE_URL = "https://unmtuehziyldsbsqtqpg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OvUt0OiHsjqj2skDmRUvqw_EG_fl_8p";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -2371,7 +2378,7 @@ async function signInWithGoogle(){
   const {data,error}=await client.auth.signInWithOAuth({
    provider:"google",
    options:{
-    redirectTo:window.location.origin+window.location.pathname,
+    redirectTo:CANONICAL_APP_URL+window.location.pathname,
     queryParams:{prompt:"select_account"}
    }
   });
@@ -2527,7 +2534,7 @@ async function forgotPassword(){
  if(!captchaToken){message("Please complete the security check first.","error");return;}
  message("Sending password reset email...");
  const {error} = await client.auth.resetPasswordForEmail(email,{
-  redirectTo:window.location.origin,
+  redirectTo:CANONICAL_APP_URL,
   captchaToken
  });
  resetAuthCaptcha();
