@@ -2592,7 +2592,7 @@ function siteConfirm(messageText,yesLabel="Confirm",titleText="Please confirm"){
 
 
 // Keep the production portal on one canonical Vercel URL, including auth callbacks.
-const CANONICAL_APP_URL = "https://uk-payments-global.vercel.app";
+const CANONICAL_APP_URL = "https://uk-payments-global.up.railway.app";
 if (location.protocol === "https:" && location.hostname !== "uk-payments-global.vercel.app") {
  const canonicalTarget = CANONICAL_APP_URL + location.pathname + location.search + location.hash;
  location.replace(canonicalTarget);
