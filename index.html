@@ -1433,12 +1433,12 @@ input,select,textarea{min-width:0}
 #dashboard .quick-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}
 #dashboard .quick-links>*:nth-child(n+3){display:none!important;}
 #dashboard .quick-links>.quick-link-btn{width:100%!important;min-width:0!important;}
-.promo-transaction-compact{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:11px 4px;border-bottom:1px solid #ffffff0d;text-align:left}
+.promo-transaction-compact{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-bottom:1px solid #ffffff0d;text-align:left}
 .promo-transaction-compact .home-transaction-title{font-size:13px;font-weight:800;color:#ead9b4}
-.promo-transaction-compact .home-transaction-meta{margin:0;font-size:11px;color:#b6a98f;overflow-wrap:anywhere}
+.promo-transaction-compact .home-transaction-meta{margin-top:4px;font-size:11px;color:#b6a98f;overflow-wrap:anywhere}
 #tab-task .task-amount-pill strong,#tab-task .new-user-bonus-amount{display:inline-flex;align-items:center;justify-content:center;min-width:86px;padding:7px 10px;border:1px solid #65b982;border-radius:9px;background:linear-gradient(145deg,#173b28,#10251b);color:#a8f0bd!important;font-size:11px!important;font-weight:900;letter-spacing:.7px}
 #tab-task #claimDemoNewUserBonus,#tab-task #claimDemoBankBindBonus{min-height:42px;text-align:center;letter-spacing:1px}
-@media(max-width:480px){.promo-transaction-compact{padding:10px 2px}.promo-transaction-compact .home-transaction-meta{font-size:10px}}
+@media(max-width:480px){.promo-transaction-compact{padding:10px 2px;flex-direction:row;align-items:center}.promo-transaction-compact .home-transaction-meta{font-size:10px}}
 
 /* Promotional transaction amounts and premium Task Center wallet cards */
 .home-transaction-row.promo-transaction-compact{align-items:center;gap:12px}.home-transaction-copy{min-width:0;flex:1}.home-transaction-amount{font-size:14px;font-weight:900;white-space:nowrap}.promo-task-card{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:13px!important;border:1px solid #66512d!important;border-radius:15px!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;box-shadow:0 8px 22px #0006!important}.promo-task-brand{display:flex;align-items:center;gap:11px;min-width:0;color:#f1e5c9;font-weight:750;font-size:13px}.promo-task-brand>span{display:flex;align-items:center;gap:10px;min-width:0}.promo-task-brand img{width:28px;height:28px;object-fit:contain}.promo-task-action{display:flex;align-items:center;gap:10px;flex:0 0 auto}.promo-task-amount{color:#8ee5a0;font-size:16px;font-weight:900;white-space:nowrap}.promo-task-claim{width:auto;min-width:78px;margin:0;padding:9px 12px;border:1px solid #b18a42;border-radius:10px;background:linear-gradient(145deg,#ffe49a,#c89d43);color:#20180b;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 3px 0 #68491a}.promo-task-claim:disabled{background:#173d2b;color:#a9edbf;border-color:#477b55;box-shadow:none;opacity:1}@media(max-width:420px){.promo-task-card{gap:7px;padding:10px!important}.promo-task-brand{font-size:12px;gap:7px}.promo-task-action{gap:7px}.promo-task-amount{font-size:14px}.promo-task-claim{min-width:68px;padding:8px 9px;font-size:9px}}
@@ -2257,7 +2257,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div style="position:relative;overflow:hidden;margin:0 0 22px;padding:22px 20px;border:1px solid #a98743;border-radius:18px;background:radial-gradient(circle at 90% 0%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005">
       <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">TOTAL PROMOTIONAL OFFERS</div>
       <div id="taskPromotionalTotal" style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹525</div>
-      <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">11 promotional offers · no cash value</div>
+      <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">11 promotional offers</div>
      </div>
      <button type="button" id="claimDemoSignupBonus" onclick="claimDemoPromotionalBonus('signup-bonus',99,'Signup Bonus')" style="display:block;width:100%;margin:0 0 12px;padding:16px;border:1px solid #b18a42;border-radius:14px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900;text-align:left">🎉 Signup Bonus <strong style="float:right">₹99</strong><small style="display:block;margin-top:5px;color:#d8c28f;font-weight:600">Promotional credit · No cash value</small></button>
      <div class="new-user-bonus-btn" role="button" tabindex="0" aria-label="Claim New User Bonus ₹77" onclick="claimDemoPromotionalBonus('new-user',77,'New User Bonus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();claimDemoPromotionalBonus('new-user',77,'New User Bonus')}" style="width:100%;max-width:none;margin:0 0 8px;cursor:pointer;position:relative;z-index:2;pointer-events:auto">
@@ -3059,7 +3059,7 @@ function updateTaskCenterClaimableLabels(){
  const totalEl=document.getElementById("taskPromotionalTotal");
  const countEl=document.getElementById("taskPromotionalCount");
  if(totalEl)totalEl.textContent="₹"+total.toLocaleString("en-IN");
- if(countEl)countEl.textContent=Object.keys(PROMO_OFFER_VALUES).length+" promotional offers · no cash value";
+ if(countEl)countEl.textContent=Object.keys(PROMO_OFFER_VALUES).length+" promotional offers";
  renderPremiumPromoTaskCards();
  const signup=document.getElementById("claimDemoSignupBonus");
  if(signup){const done=claims.some(row=>row.key==="signup-bonus");const amount=signup.querySelector("strong");if(amount)amount.textContent=done?"CLAIMED":"₹99";signup.disabled=done;}
