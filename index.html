@@ -3548,11 +3548,14 @@ async function saveNewPassword(){
 
 const PROMO_OFFER_VALUES={"signup-bonus":99,"new-user":77,"bank-bind":77,"paytm":51,"phonepe":25,"mobikwik":25,"navi":10,"freecharge":10,"paytm-business":101,"phonepe-business":25,"gpay-business":25};
 const PROMO_OFFER_NAMES={"paytm":"Paytm","phonepe":"PhonePe","mobikwik":"MobiKwik","navi":"Navi","freecharge":"Freecharge","paytm-business":"Paytm Business","phonepe-business":"PhonePe Business","gpay-business":"GPay Business"};
-function setPromoTaskClaimButton(card,claimed){
+function setPromoTaskClaimButton(card,state){
  const button=card?.querySelector(".promo-task-claim");if(!button)return;
- button.innerHTML=claimed?'<span class="claim-check" aria-hidden="true">✓</span><span>CLAIMED</span>':"CLAIM";
- button.classList.toggle("is-claimed",!!claimed);button.disabled=false;
- button.setAttribute("aria-label",claimed?"Already claimed":"Claim promotional offer");
+ const claimed=state==="claimed";
+ button.textContent=claimed?"CLAIMED":state==="eligible"?"CLAIM":"COMPLETE TASK";
+ button.classList.toggle("is-claimed",claimed);
+ button.classList.toggle("is-eligible",state==="eligible");
+ button.disabled=claimed;
+ button.setAttribute("aria-label",claimed?"Already claimed":state==="eligible"?"Claim promotional offer":"Complete wallet binding first");
 }
 function promoTaskIsComplete(key,accounts){
  const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
@@ -3569,19 +3572,31 @@ function promoTaskIsComplete(key,accounts){
 async function refreshPromoTaskClaimStates(){
  const root=document.getElementById("tab-task");if(!root||!activeUser)return;
  const {data,error}=await client.rpc("list_my_upi_accounts");
- if(error)return;
+ if(error){root.querySelectorAll(".promo-task-card[data-promo-key]").forEach(card=>setPromoTaskClaimButton(card,"incomplete"));return;}
  const claims=getDemoPromotionalClaims();
+ let claimsChanged=false;
+ // Remove stale local "claimed" flags for these two offers when the required
+ // active wallet binding does not exist. This repairs old false-positive states.
+ for(const key of ["phonepe","paytm-business"]){
+  if(!promoTaskIsComplete(key,data)){
+   const before=claims.length;
+   for(let i=claims.length-1;i>=0;i--)if(claims[i]?.key===key)claims.splice(i,1);
+   if(claims.length!==before)claimsChanged=true;
+  }
+ }
+ if(claimsChanged)localStorage.setItem("ukpg_demo_promotional_claims_"+activeUser.id,JSON.stringify(claims));
  root.querySelectorAll(".promo-task-card[data-promo-key]").forEach(card=>{
   const key=card.dataset.promoKey;
   const taskDone=promoTaskIsComplete(key,data);
   const wasClaimed=claims.some(row=>row.key===key);
-  setPromoTaskClaimButton(card,taskDone&&wasClaimed);
+  setPromoTaskClaimButton(card,wasClaimed&&taskDone?"claimed":taskDone?"eligible":"incomplete");
  });
+ if(claimsChanged)loadPromotionalCredit();
 }
 function renderPremiumPromoTaskCards(){
  const root=document.getElementById("tab-task");if(!root)return;
  root.querySelectorAll('article[onclick*="completeDemoTaskAndClaim"]').forEach(card=>{
-  if(card.dataset.promoPremiumRendered==="1"){setPromoTaskClaimButton(card,false);return;}
+  if(card.dataset.promoPremiumRendered==="1")return;
   const handler=card.getAttribute("onclick")||"";
   const match=handler.match(/completeDemoTaskAndClaim\('([^']+)'\s*,\s*(\d+)\s*,\s*'([^']+)'\)/);
   if(!match)return;
@@ -3589,8 +3604,8 @@ function renderPremiumPromoTaskCards(){
   const brand=card.querySelector(":scope > span")?.cloneNode(true);
   const amountNode=document.createElement("strong");amountNode.className="promo-task-amount";amountNode.textContent="₹"+amount.toLocaleString("en-IN");
   const action=document.createElement("button");action.type="button";action.className="promo-task-claim";
-  action.textContent="CLAIM";action.disabled=false;
-  action.setAttribute("aria-label","Claim promotional offer");
+  action.textContent="COMPLETE TASK";action.disabled=false;
+  action.setAttribute("aria-label","Complete wallet binding first");
   action.addEventListener("click",event=>{event.stopPropagation();if(getDemoPromotionalClaims().some(row=>row.key===key)){message("Already claimed.","info",2500);return;}completeDemoTaskAndClaim(key,amount,title);});
   const left=document.createElement("div");left.className="promo-task-brand";
   if(brand){brand.removeAttribute("style");left.appendChild(brand);}else left.textContent=title;
@@ -3599,22 +3614,6 @@ function renderPremiumPromoTaskCards(){
   card.classList.add("promo-task-card");card.dataset.promoPremiumRendered="1";card.dataset.promoKey=key;
  });
  refreshPromoTaskClaimStates();
-}
-function updateTaskCenterClaimableLabels(){
- const root=document.getElementById("tab-task");if(!root)return;
- const claims=getDemoPromotionalClaims();
- const total=Object.values(PROMO_OFFER_VALUES).reduce((sum,value)=>sum+value,0);
- const totalEl=document.getElementById("taskPromotionalTotal");
- const countEl=document.getElementById("taskPromotionalCount");
- if(totalEl)totalEl.textContent="₹"+total.toLocaleString("en-IN");
- if(countEl)countEl.textContent=Object.keys(PROMO_OFFER_VALUES).length+" promotional offers";
- renderPremiumPromoTaskCards();
- const signup=document.getElementById("claimDemoSignupBonus");
- if(signup){const done=claims.some(row=>row.key==="signup-bonus");const amount=signup.querySelector("strong");if(amount)amount.textContent=done?"CLAIMED":"₹99";signup.disabled=done;}
- const newUser=document.getElementById("claimDemoNewUserBonus");
- if(newUser){const done=claims.some(row=>row.key==="new-user");newUser.textContent=done?"CLAIMED":"CLAIM";newUser.disabled=done;}
- const bank=document.getElementById("claimDemoBankBindBonus");
- if(bank){const done=claims.some(row=>row.key==="bank-bind");bank.textContent=done?"CLAIMED":"CLAIM";bank.disabled=done;}
 }
 async function checkPromotionalBinding(key){
  if(key==="bank-bind"){
