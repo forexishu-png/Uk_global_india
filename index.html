@@ -6099,15 +6099,10 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
  window.addEventListener("online",connectionBanner);
  window.addEventListener("offline",connectionBanner);
  window.addEventListener("error",event=>{console.error("UKPG page error:",event.message||"Unknown error");});
- let lastUnhandledActionNoticeAt=0;
-  window.addEventListener("unhandledrejection",event=>{
-   console.error("UKPG unhandled action error:",event.reason);
-   const now=Date.now();
-   if(typeof message==="function"&&navigator.onLine&&now-lastUnhandledActionNoticeAt>30000){
-    lastUnhandledActionNoticeAt=now;
-    message("A background action could not finish. Please retry the action; if it keeps happening, contact support.","error",4500);
-   }
-  });
+ window.addEventListener("unhandledrejection",event=>{
+  // Keep diagnostics for developers, but never show the generic background-action toast to customers.
+  console.error("UKPG background action rejected:",event.reason);
+ });
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",connectionBanner,{once:true});else connectionBanner();
 })();
 
