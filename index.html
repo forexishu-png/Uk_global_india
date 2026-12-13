@@ -3113,7 +3113,7 @@ async function claimDemoPromotionalBonus(key,amount,title){
  loadPromotionalCredit();
  message("Claimed successfully","success",2500);
 }
-async async function loadPromotionalCredit(){
+async function loadPromotionalCredit(){
  if(!activeUser)return;
  const claims=getDemoPromotionalClaims();
  const {data:adminRows,error:adminRowsError}=await client.from("promotional_credit_adjustments")
