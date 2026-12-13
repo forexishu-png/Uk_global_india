@@ -315,16 +315,6 @@ textarea{resize:vertical;line-height:1.5}
 #securityNotice .security-skip{margin:7px 0 0;padding:7px;background:transparent;border:0;box-shadow:none;color:#b9ad91;font-size:11px;text-decoration:underline}
 #securityNotice .security-skip:hover{transform:none;box-shadow:none;color:#f3d58d}
 @media(max-width:420px){#securityNotice .security-card{padding:20px}}
-/* USDT information popup */
-#usdtInfoNotice{position:fixed;inset:0;z-index:12010;display:none;align-items:center;justify-content:center;padding:18px;background:#000d;backdrop-filter:blur(8px)}
-#usdtInfoNotice.open{display:flex}
-.usdt-info-card{width:min(100%,420px);padding:25px 22px;text-align:center;border:1px solid #b18a42;border-radius:18px;background:linear-gradient(145deg,#211d15,#111);box-shadow:0 22px 70px #000c,0 0 28px #d9b45b25;color:#eee5d0}
-.usdt-info-tag{display:inline-block;margin-bottom:14px;padding:6px 11px;border:1px solid #80652f;border-radius:20px;background:#2b2111;color:#f3d58d;font-size:10px;font-weight:800;letter-spacing:1.1px}
-.usdt-info-card h2{margin:0 0 11px;color:#f3d58d;font-size:21px}
-.usdt-info-card p{margin:0 0 18px;color:#c9bea7;font-size:13px;line-height:1.65}
-.usdt-info-card .usdt-info-note{font-size:11px;color:#a99d84;margin:0 0 18px}
-.usdt-info-card button{width:100%;margin:8px 0 0;padding:12px}
-.usdt-info-card .usdt-info-close{background:transparent;border:1px solid #66512d;box-shadow:none;color:#d8cbb1}
 /* Timed account notice */
 #timedAccountNotice{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:18px;background:#000d;backdrop-filter:blur(8px)}
 #timedAccountNotice.open{display:flex}
@@ -2491,16 +2481,6 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
   </div>
  </div>
 </div>
-<div id="usdtInfoNotice" role="dialog" aria-modal="true" aria-labelledby="usdtInfoTitle">
- <div class="usdt-info-card">
-  <div class="usdt-info-tag">SERVICE INFORMATION</div>
-  <h2 id="usdtInfoTitle">USDT Information</h2>
-  <p>Please contact official customer support for information about available services.</p>
-  <p class="usdt-info-note">For your security, never share your OTP, password, wallet recovery phrase or private keys.</p>
-  <button type="button" onclick="openExternalCustomerService()">Contact Customer Support</button>
-  <button type="button" class="usdt-info-close" onclick="closeUsdtInfo()">Close</button>
- </div>
-</div>
 
 <div id="securityNotice" role="dialog" aria-modal="true" aria-labelledby="securityNoticeTitle">
  <div class="security-card">
@@ -2664,7 +2644,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      </div>
     </div>
     <div class="quick-links">
-     <button class="quick-link-btn usdt-quick-link" type="button" aria-label="USDT information" onclick="openUsdtInfo()">
+     <button class="quick-link-btn usdt-quick-link" type="button" aria-label="USDT" onclick="openTab('usdt',null)">
       <span class="quick-link-icon usdt-icon" aria-hidden="true">$</span><span class="quick-link-copy usdt-copy"><strong>USDT</strong><small class="usdt-rate"><b>1 USD = 111₹</b></small></span>
      </button>
      <button class="quick-link-btn task-center-quick-link" type="button" onclick="openTab('task',null)">
@@ -2677,6 +2657,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div id="homeTransactions" class="transactions-empty">Loading transactions...</div>
     </div>
    </section>
+
+   <section id="tab-usdt" style="display:none"></section>
 
    <section id="tab-payment" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -3285,15 +3267,6 @@ function showSecurityNotice(){
  const snoozedUntil = Number(localStorage.getItem("ukpg_security_notice_snoozed_until") || 0);
  if(Date.now() < snoozedUntil) return;
  document.getElementById("securityNotice").classList.add("open");
-}
-
-function openUsdtInfo(){
- const modal=document.getElementById("usdtInfoNotice");
- if(modal) modal.classList.add("open");
-}
-function closeUsdtInfo(){
- const modal=document.getElementById("usdtInfoNotice");
- if(modal) modal.classList.remove("open");
 }
 
 function dismissSecurityNotice(){
@@ -5205,7 +5178,7 @@ function openTab(name,button){
  window.scrollTo(0,0);
  document.documentElement.scrollTop=0;
  if(name!=="admin"&&name!=="support-admin")sessionStorage.setItem("ukpg_last_tab",name);
- ["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
+ ["overview","balance-details","task","activity","profile","login","security","payment","usdt","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
