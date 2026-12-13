@@ -6331,10 +6331,12 @@ function showUsdtDemoNotice(){
  document.getElementById("usdtDemoAddress").textContent="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
  calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
 }
-function copyUsdtDemoAddress(){
+async function copyUsdtDemoAddress(){
  const value="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
- if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>alert("Example crypto ID copied. Demo only." )).catch(()=>alert(value));}
- else alert(value);
+ try{
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);}
+  else{const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();}
+ }catch(error){/* Keep the copy interaction silent; no browser popup. */}
 }
 // Global connection and error resilience.
 (function(){
