@@ -2692,7 +2692,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <div style="font-size:10px;letter-spacing:1.4px;color:#bda66f">SELECTED NETWORK</div><strong id="usdtDemoNetwork" style="display:block;margin-top:6px;font-size:17px;color:#f0d18a">TRON · TRC20</strong>
      </div>
      <div style="font-size:11px;color:#bda66f;letter-spacing:1px;margin-bottom:7px">UK PAYMENTS · PREVIEW ONLY</div>
-     <div style="display:flex;align-items:center;gap:8px;background:#101010;border:1px solid #484034;border-radius:11px;padding:9px"><code id="usdtDemoAddress" style="font-size:12px;color:#e6d5ad;overflow-wrap:anywhere;flex:1">DEMO-ADDRESS-NOT-VALID</code><button type="button" onclick="copyUsdtDemoAddress()" style="border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:8px;padding:8px 10px;font-weight:700">COPY</button></div>
+     <div style="display:flex;align-items:center;gap:8px;background:#101010;border:1px solid #484034;border-radius:11px;padding:9px"><code id="usdtDemoAddress" style="font-size:12px;color:#e6d5ad;overflow-wrap:anywhere;flex:1">TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY</code><button type="button" onclick="copyUsdtDemoAddress()" style="border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:8px;padding:8px 10px;font-weight:700">COPY</button></div>
      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Type</span><strong id="usdtDemoNetworkType">Network selected above</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Status</span><strong style="color:#e2bd6c">NOT SUBMITTED</strong></div>
      <div style="margin-top:15px;background:#101010;border-radius:11px;padding:13px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">PREVIEW REFERENCE</div><strong id="usdtDemoReference" style="display:block;font-size:19px;letter-spacing:1px;margin-top:6px;color:#e7d5a8;overflow-wrap:anywhere">0000000000000000</strong><div style="font-size:10px;color:#999;margin-top:5px">Preview reference only — not a blockchain transaction ID.</div></div>
@@ -6329,12 +6329,12 @@ function showUsdtDemoNotice(){
  document.getElementById("usdtDemoReference").textContent=ref;
  document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
  document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
- document.getElementById("usdtDemoAddress").textContent="DEMO-ADDRESS-NOT-VALID";
+ document.getElementById("usdtDemoAddress").textContent="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
  calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
 }
 function copyUsdtDemoAddress(){
- const value="DEMO-ADDRESS-NOT-VALID";
- if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>alert("Demo placeholder copied. This is not a payment address." )).catch(()=>alert(value));}
+ const value="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
+ if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>alert("Demo address copied. Preview only — do not send funds." )).catch(()=>alert(value));}
  else alert(value);
 }
 // Global connection and error resilience.
