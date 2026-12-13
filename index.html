@@ -1449,8 +1449,6 @@ input,select,textarea{min-width:0}
 
 /* Promotional transaction amounts and premium Task Center wallet cards */
 .home-transaction-row.promo-transaction-compact{align-items:center;gap:12px}.home-transaction-copy{min-width:0;flex:1}.home-transaction-amount{font-size:14px;font-weight:900;white-space:nowrap}.promo-task-card{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:13px!important;border:1px solid #66512d!important;border-radius:15px!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;box-shadow:0 8px 22px #0006!important}.promo-task-brand{display:flex;align-items:center;gap:11px;min-width:0;color:#f1e5c9;font-weight:750;font-size:13px}.promo-task-brand>span{display:flex;align-items:center;gap:10px;min-width:0}.promo-task-brand img{width:28px;height:28px;object-fit:contain}.promo-task-action{display:flex;align-items:center;gap:10px;flex:0 0 auto}.promo-task-amount{color:#8ee5a0;font-size:16px;font-weight:900;white-space:nowrap}.promo-task-claim{width:auto;min-width:78px;margin:0;padding:9px 12px;border:1px solid #b18a42;border-radius:10px;background:linear-gradient(145deg,#ffe49a,#c89d43);color:#20180b;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 3px 0 #68491a}.promo-task-claim:disabled{background:#173d2b;color:#a9edbf;border-color:#477b55;box-shadow:none;opacity:1}.promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;color:#e3ffeb!important;border:1px solid #58b77c!important;box-shadow:0 0 12px #38c87955!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}.promo-task-claim.is-claimed .claim-check{font-size:15px;line-height:1;font-weight:1000}@media(max-width:420px){.promo-task-card{gap:7px;padding:10px!important}.promo-task-brand{font-size:12px;gap:7px}.promo-task-action{gap:7px}.promo-task-amount{font-size:14px}.promo-task-claim{min-width:68px;padding:8px 9px;font-size:9px}}
-/* UKPG entry splash */
-#startupSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 42%,#382b17 0%,#15120d 36%,#090909 78%);opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}#startupSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.startup-mark{width:116px;height:116px;position:relative;display:grid;place-items:center}.startup-mark img{width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 0 18px #d7ae5b66);z-index:1}.startup-orbit{position:absolute;inset:4px;border:2px solid transparent;border-top-color:#f1d18a;border-right-color:#a77c35;border-bottom-color:#6e5125;border-radius:50%;animation:ukpgOrbit 1.05s cubic-bezier(.45,.05,.55,.95) infinite;box-shadow:0 0 20px #d4a94c22,inset 0 0 14px #d4a94c12}.startup-orbit:after{content:"";position:absolute;width:8px;height:8px;right:9px;top:14px;border-radius:50%;background:#ffe4a6;box-shadow:0 0 12px #ffdb8a}.startup-name{margin-top:8px;color:#f2d89b;font-size:14px;font-weight:850;letter-spacing:2.4px}.startup-caption{color:#9d8a65;font-size:9px;font-weight:700;letter-spacing:3px}@keyframes ukpgOrbit{to{transform:rotate(360deg)}}#auth #registerFields{display:grid;gap:9px}#auth #registerFields input{margin:0}#auth #email{margin-top:8px}#auth #registerPolicy{display:block}#auth #rememberOption{display:flex;align-items:center;min-height:35px}@media(prefers-reduced-motion:reduce){.startup-orbit{animation:none}#startupSplash{transition:none}}
 </style>
 <style id="premiumRewardCenterStyles">
 /* UI-only Reward Center refresh. Existing reward IDs, values, and handlers remain untouched. */
@@ -2386,16 +2384,16 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
  </div>
 </div>
 
-<div id="startupSplash" aria-hidden="true"><div class="startup-mark"><span class="startup-orbit"></span><img src="/uk-logo.svg" alt="UK Payments Global"></div><div class="startup-name">UK PAYMENTS GLOBAL</div><div class="startup-caption">BUY · SELL · GROW</div></div>
 <div id="toast" class="info" role="status" aria-live="polite"><span id="toastIcon">ℹ️</span><span id="toastText"></span></div>
 
 <div class="card" id="auth">
 <div class="auth-brand"><img src="/uk-logo.svg" alt="UK logo"><h1>UK PAYMENTS GLOBAL</h1></div>
-<p class="auth-eyebrow" id="authEyebrow">CREATE YOUR ACCOUNT</p><p class="sub" id="authSubtitle">Register using username and password</p>
+<p class="auth-eyebrow">WELCOME BACK</p><p class="sub">Sign in to your account</p>
 
 <div id="registerFields" style="display:none">
 <input id="name" type="text" placeholder="Username (3-20 characters, no spaces)" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}">
-<input id="inviteCode" type="text" placeholder="Invite code (optional)" autocomplete="off" inputmode="numeric" maxlength="6">
+<input id="registerMobile" type="tel" placeholder="Mobile number (10 digits)" inputmode="numeric" autocomplete="tel-national" maxlength="10">
+<p style="color:#a99b7d;font-size:11px;line-height:1.45;margin:0 2px 8px">Mobile number is saved as unverified. You can complete phone verification later from your profile.</p>
 </div>
 
 <input id="email" type="text" placeholder="Username" autocomplete="username">
@@ -2410,11 +2408,11 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
  <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.93 13.72 17.49 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.96 46.98 31.86 46.98 24.55Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.2 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.17 2.3-6.51 0-12.07-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
  <span>Continue with Google</span>
 </button>
-<div class="auth-divider"><span id="authDividerText">OR REGISTER WITH PASSWORD</span></div>
-<div class="auth-option" id="rememberOption" style="display:none"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember me</span></label></div>
-<div id="registerPolicy">
+<div class="auth-divider"><span>OR SIGN IN WITH PASSWORD</span></div>
+<div class="auth-option" id="rememberOption" style="display:none"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember username on this device</span></label></div>
+<div id="registerPolicy" style="display:none">
 <div class="auth-option policy-option">
- <label><input id="acceptPolicy" type="checkbox"> <span>I agree to the <a href="#privacyPolicy" onclick="document.getElementById('privacyPolicy').open=true">Privacy Policy</a>.</span></label>
+ <label><input id="acceptPolicy" type="checkbox"> <span>I have read and agree to the <a href="#privacyPolicy" onclick="document.getElementById('privacyPolicy').open=true">Privacy Policy</a>.</span></label>
 </div>
 <details id="privacyPolicy" class="privacy-policy">
  <summary>Read Privacy Policy</summary>
@@ -2447,9 +2445,9 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 <button id="mainButton" type="button" onclick="submitAuth()">Login</button>
 
 <p class="switch auth-register-switch" id="switchText">
-Already have an account? <a onclick="toggleMode()">Login</a>
+Don't have an account? <a onclick="toggleMode()">Register</a>
 </p>
-<p class="switch" id="forgotPasswordLink"><a onclick="forgotPassword()">Forgot password?</a></p>
+<p class="switch"><a onclick="forgotPassword()">Forgot password?</a></p>
 <p id="message"></p>
 <div class="auth-controls"><button class="auth-control" type="button" onclick="toggleTheme()">◐ Appearance</button><button class="auth-control" type="button" onclick="toggleLanguage()">EN / हिन्दी</button></div><p class="small">Protected sign-in · Authentication powered by Supabase</p>
 </div>
@@ -3052,12 +3050,13 @@ document.addEventListener("DOMContentLoaded",()=>{
  renderSellingState();
  if(localStorage.getItem("ukpg_theme")==="light")document.body.classList.add("light-mode");
  applyLanguage(localStorage.getItem("ukpg_language")||"en");
- toggleMode();
- const savedLogin=localStorage.getItem("ukpg_saved_login")||"";
- if(savedLogin){document.getElementById("email").value=savedLogin;document.getElementById("rememberEmail").checked=true;}
- const inviteFromLink=(new URLSearchParams(window.location.search).get("ref")||"").trim();
- if(/^\\d{6}$/.test(inviteFromLink))document.getElementById("inviteCode").value=inviteFromLink;
- const splash=document.getElementById("startupSplash");window.setTimeout(()=>splash?.classList.add("is-hidden"),1450);
+ const savedLogin = localStorage.getItem("ukpg_saved_login") || localStorage.getItem("ukpg_saved_email");
+ if(savedLogin){
+  document.getElementById("email").value = savedLogin;
+  document.getElementById("rememberEmail").checked = true;
+  if(savedLogin.includes("@")) loginWithEmail = true;
+  updateLoginIdentifierUI();
+ }
 });
 
 let timedNoticeInterval = null;
@@ -3155,24 +3154,40 @@ function message(text,type,duration){
  toastTimer = setTimeout(()=>toast.classList.remove("show"),duration || 4000);
 }
 
-function updateLoginIdentifierUI(){const field=document.getElementById("email");if(!field)return;field.type="text";field.placeholder="Username";field.autocomplete="username";document.getElementById("rememberLabel").textContent="Remember me";}
-function toggleLoginMethod(){return;}
+function updateLoginIdentifierUI(){
+ const field=document.getElementById("email");
+ if(!field || isRegister) return;
+ field.type=loginWithEmail?"email":"text";
+ field.placeholder=loginWithEmail?"Email address":"Username";
+ field.autocomplete=loginWithEmail?"email":"username";
+ document.getElementById("rememberLabel").textContent=loginWithEmail?"Remember email on this device":"Remember username on this device";
+ document.getElementById("loginMethodToggle").innerHTML=loginWithEmail
+  ? 'Login using username <a onclick="toggleLoginMethod()">Switch</a>'
+  : '<a onclick="toggleLoginMethod()">Login using email and password</a>';
+}
+function toggleLoginMethod(){
+ if(isRegister) return;
+ loginWithEmail=!loginWithEmail;
+ updateLoginIdentifierUI();
+ document.getElementById("email").value="";
+ message("");
+}
+
 function toggleMode(){
- isRegister=!isRegister;loginWithEmail=false;
- document.getElementById("registerFields").style.display=isRegister?"grid":"none";
- document.getElementById("email").style.display=isRegister?"none":"block";
- document.getElementById("registerPolicy").style.display="block";
- document.getElementById("loginMethodToggle").style.display="none";
- document.getElementById("rememberOption").style.display=isRegister?"none":"flex";
- document.getElementById("email").type="text";document.getElementById("email").placeholder="Username";document.getElementById("email").autocomplete="username";
- document.getElementById("rememberLabel").textContent="Remember me";document.getElementById("password").autocomplete=isRegister?"new-password":"current-password";
- document.getElementById("authEyebrow").textContent=isRegister?"CREATE YOUR ACCOUNT":"WELCOME BACK";
- document.getElementById("authSubtitle").textContent=isRegister?"Register using username and password":"Login to your account";
- document.getElementById("authDividerText").textContent=isRegister?"OR REGISTER WITH PASSWORD":"OR LOGIN WITH PASSWORD";
- document.getElementById("mainButton").textContent=isRegister?"Register":"Login";
- document.getElementById("forgotPasswordLink").style.display=isRegister?"none":"block";
- document.getElementById("switchText").innerHTML=isRegister?'Already have an account? <a onclick="toggleMode()">Login</a>':'Don\'t have an account? <a onclick="toggleMode()">Register</a>';
- document.getElementById("password").value="";document.getElementById("acceptPolicy").checked=false;message("");
+ isRegister = !isRegister;
+ document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
+ document.getElementById("registerPolicy").style.display = isRegister ? "block" : "none";
+ document.getElementById("loginMethodToggle").style.display = isRegister ? "none" : "block";
+ document.getElementById("email").type = isRegister || loginWithEmail ? "email" : "text";
+ document.getElementById("email").placeholder = isRegister || loginWithEmail ? "Email address" : "Username";
+ document.getElementById("email").autocomplete = isRegister || loginWithEmail ? "email" : "username";
+ document.getElementById("rememberLabel").textContent = isRegister || loginWithEmail ? "Remember email on this device" : "Remember username on this device";
+ document.getElementById("password").autocomplete = isRegister ? "new-password" : "current-password";
+ document.getElementById("mainButton").textContent = isRegister ? "Create Account" : "Login";
+ document.getElementById("switchText").innerHTML = isRegister
+ ? 'Already registered? <a onclick="toggleMode()">Login</a>'
+ : "Don't have an account? <a onclick=\"toggleMode()\">Register</a>";
+ message("");
 }
 
 
@@ -3258,16 +3273,23 @@ function togglePassword(){
 }
 
 async function submitAuth(){
- const identifier=document.getElementById("email").value.trim();
- const username=isRegister?document.getElementById("name").value.trim():identifier;
- const password=document.getElementById("password").value;
- const rememberMe=document.getElementById("rememberEmail").checked;
- const btn=document.getElementById("mainButton");
- if(!isRegister&&rememberMe&&identifier)localStorage.setItem("ukpg_saved_login",identifier);else if(!rememberMe){localStorage.removeItem("ukpg_saved_login");localStorage.removeItem("ukpg_saved_email");}
- if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){message("Enter a valid username (3-20 characters, letters, numbers and underscore only).","error");return;}
- if(!password){message("Enter your password.");return;}
- if(!document.getElementById("acceptPolicy").checked){message("Please agree to the Privacy Policy before continuing.","error");return;}
+  const identifier = document.getElementById("email").value.trim();
+ const email = isRegister || loginWithEmail ? identifier : "";
+ const password = document.getElementById("password").value;
+ const rememberEmail = document.getElementById("rememberEmail").checked;
+ const btn = document.getElementById("mainButton");
 
+ if(rememberEmail && identifier){
+  localStorage.setItem("ukpg_saved_login",identifier);
+ }else{
+  localStorage.removeItem("ukpg_saved_login");
+  localStorage.removeItem("ukpg_saved_email");
+ }
+
+ if(!identifier || !password){
+  message(isRegister || loginWithEmail ? "Enter your email and password." : "Enter your username and password.");
+  return;
+ }
 
  btn.disabled = true;
  message("Please wait...");
@@ -3278,22 +3300,73 @@ async function submitAuth(){
   let result;
 
   if(isRegister){
-   if(password.length<10||!/[A-Z]/.test(password)||!/[a-z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){message("Password needs 10+ characters, uppercase, lowercase, number and symbol.","error");return;}
-   const inviteCode=document.getElementById("inviteCode").value.trim();
-   if(inviteCode&&!/^\\d{6}$/.test(inviteCode)){message("Invite code must be a 6-digit referral code.","error");return;}
-   const {data:registrationData,error:registrationError}=await client.functions.invoke("username-register",{body:{username,password,inviteCode,captchaToken}});
-   if(registrationError||!registrationData?.access_token||!registrationData?.refresh_token){
-    let detail=registrationData?.error||"";
-    if(registrationError?.context&&typeof registrationError.context.clone==="function"){try{const edgeBody=await registrationError.context.clone().json();detail=edgeBody?.error||edgeBody?.message||detail;}catch(_){}}
-    throw new Error(detail||"Registration could not be completed. Please try again.");
+   const username = document.getElementById("name").value.trim();
+   if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){
+    message("Username must be 3-20 characters with no spaces. Use letters, numbers or underscore only.");
+    return;
    }
-   result=await client.auth.setSession({access_token:registrationData.access_token,refresh_token:registrationData.refresh_token});
-   if(result.error)throw result.error;
-   sessionStorage.removeItem("ukpg_last_tab");showDashboard(result.data.user);openTab("overview",document.querySelector('[data-tab="overview"]'));await recordLogin(result.data.user);
-   message("Account created successfully. Welcome to UK Payments Global!","success",5000);
+   const mobile = document.getElementById("registerMobile").value.replace(/\D/g,"");
+   if(!/^[6-9][0-9]{9}$/.test(mobile)){
+    message("Enter a valid 10-digit Indian mobile number.","error");
+    return;
+   }
+   const {data:usernameAvailable,error:usernameCheckError} = await client.rpc("is_username_available",{p_username:username});
+   if(usernameCheckError) throw usernameCheckError;
+   if(usernameAvailable !== true){
+    message("Username already exists. Please use another username.","error");
+    return;
+   }
+   if(!document.getElementById("acceptPolicy").checked){
+    message("Please read and accept the Privacy Policy before registering.");
+    return;
+   }
+
+   if(password.length < 10 || !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password) || !/[0-9]/.test(password) ||
+      !/[^A-Za-z0-9]/.test(password)){
+    message("Password needs 10+ characters, uppercase, lowercase, number and symbol.");
+    return;
+   }
+
+   result = await client.auth.signUp({
+    email,
+    password,
+    options:{
+     data:{username,full_name:username,mobile,email_verification_skipped:true,demo_signup_bonus_pending:true,referred_by_code:(new URLSearchParams(window.location.search).get("ref") || "").match(/^\d{6}$/)?.[0] || null},
+     
+     captchaToken
+    }
+   });
+
+   if(result.error){
+    const errText = String(result.error.message || "");
+    if(result.error.code === "23505" || /profiles_username_lower_unique|duplicate key/i.test(errText)){
+     throw new Error("Username already exists. Please use another username.");
+    }
+    throw result.error;
+   }
+
+   if(!result.data?.user){
+    throw new Error("Account could not be created. Please check your details and try again.");
+   }
+
+   // Email confirmation remains enabled. A created account without a session
+   // is a successful registration, but must confirm email before signing in.
+   if(!result.data.session){
+    message("Registration successful! Please check your email and confirm your address before logging in.","success",7000);
+    return;
+   }
+
+   // Only a real authenticated session may enter the dashboard.
+   sessionStorage.removeItem("ukpg_last_tab");
+   showDashboard(result.data.user);
+   openTab("overview",document.querySelector('[data-tab="overview"]'));
+   await recordLogin(result.data.user);
+   message("Account created and signed in successfully.","success",5000);
   }else{
-   if(loginWithEmail)throw new Error("Please log in using your username.");
-   else{
+   if(loginWithEmail){
+    result = await client.auth.signInWithPassword({email,password,options:{captchaToken}});
+   }else{
     if(!/^[A-Za-z0-9_]{3,20}$/.test(identifier)){
      message("Enter a valid username (3-20 characters, no spaces).","error");
      return;
@@ -3325,8 +3398,13 @@ async function submitAuth(){
 }
 
 async function forgotPassword(){
- if(!isRegister && !loginWithEmail){message("For username-only accounts, contact customer support to recover your password.","info",6500);return;}
- 
+ if(!isRegister && !loginWithEmail){
+  loginWithEmail = true;
+  updateLoginIdentifierUI();
+  document.getElementById("email").value = "";
+  message("Enter your registered email address, then select Forgot password again.","info");
+  return;
+ }
  const email = document.getElementById("email").value.trim();
  if(!email){
   message("Enter your email address first.");
