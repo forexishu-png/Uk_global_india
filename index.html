@@ -2663,9 +2663,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div style="margin:8px 0 12px"><div style="font-size:11px;letter-spacing:1.2px;color:#b99b5b;font-weight:800;text-align:center;margin:4px 0 12px">UK PAYMENTS · CRYPTO TRC20 · PREVIEW</div><h2 style="margin:5px 0 3px;font-size:21px">USDT Recharge</h2><p style="margin:0;color:#999;font-size:13px">Choose your network and preview the estimated credit.</p></div>
     <div id="usdtCalculatorView"><div style="background:#151515;border:1px solid #34302a;border-radius:14px;padding:12px;margin-bottom:13px">
      <div style="font-size:11px;letter-spacing:1.4px;color:#bda66f;font-weight:700;margin-bottom:12px">01 · SELECT NETWORK</div>
-     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+     <div style="display:grid;grid-template-columns:1fr;gap:8px">
       <button id="usdtTronBtn" type="button" onclick="selectUsdtNetwork('TRC20')" aria-pressed="true" style="border:1px solid #b99b5b;background:#292318;color:#f0d18a;border-radius:12px;padding:11px 9px;text-align:left"><strong style="display:block;font-size:16px">TRON</strong><span style="font-size:12px;opacity:.8">TRC20</span><span id="usdtTronCheck" style="float:right">✓</span></button>
-      <button id="usdtBepBtn" type="button" onclick="selectUsdtNetwork('BEP20')" aria-pressed="false" style="border:1px solid #3c3932;background:#1b1b1b;color:#eee;border-radius:12px;padding:15px 10px;text-align:left"><strong style="display:block;font-size:16px">BNB SMART CHAIN</strong><span style="font-size:12px;opacity:.8">BEP20</span><span id="usdtBepCheck" style="float:right;visibility:hidden">✓</span></button>
      </div>
      <div style="margin-top:9px;padding:9px 10px;border-radius:10px;background:#211d14;color:#d7c49a;font-size:12px;line-height:1.5"><strong>⚠ Network warning</strong><br>Send only through the selected network. Transfers on an unsupported or incorrect network may be permanently lost. This demo does not accept deposits.</div>
     </div>
@@ -6298,18 +6297,8 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
  });
 }
 
-let selectedUsdtNetwork="TRC20";
-function selectUsdtNetwork(network){
- selectedUsdtNetwork=network;
- const tron=network==="TRC20";
- const a=document.getElementById("usdtTronBtn"),b=document.getElementById("usdtBepBtn");
- if(!a||!b)return;
- a.setAttribute("aria-pressed",String(tron));b.setAttribute("aria-pressed",String(!tron));
- a.style.borderColor=tron?"#b99b5b":"#3c3932";a.style.background=tron?"#292318":"#1b1b1b";a.style.color=tron?"#f0d18a":"#eee";
- b.style.borderColor=tron?"#3c3932":"#b99b5b";b.style.background=tron?"#1b1b1b":"#292318";b.style.color=tron?"#eee":"#f0d18a";
- document.getElementById("usdtTronCheck").style.visibility=tron?"visible":"hidden";
- document.getElementById("usdtBepCheck").style.visibility=tron?"hidden":"visible";
-}
+const selectedUsdtNetwork="TRC20";
+function selectUsdtNetwork(){ /* TRC20 is the only supported network in this preview. */ }
 function updateUsdtEstimate(){
  const input=document.getElementById("usdtRechargeAmount");if(!input)return;
  const amount=Number(input.value);
@@ -6323,7 +6312,7 @@ function showUsdtDemoNotice(){
  if(!Number.isFinite(amount)||amount<10){if(input){input.focus();input.setCustomValidity("Minimum amount is 10 USDT.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});}return;}
  const calculator=document.getElementById("usdtCalculatorView"),details=document.getElementById("usdtDemoDetails");
  const ref="UKP-"+Math.random().toString(36).slice(2,10).toUpperCase();
- const networkName=selectedUsdtNetwork==="TRC20"?"TRON · TRC20":"BNB SMART CHAIN · BEP20";
+ const networkName="TRON · TRC20";
  document.getElementById("usdtDemoNetwork").textContent=networkName;document.getElementById("usdtDemoNetworkType").textContent=selectedUsdtNetwork;
  document.getElementById("usdtDemoReference").textContent=ref;
  document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
