@@ -4272,8 +4272,7 @@ async function submitUpiBindingRequest(){
   await loadWalletUpiAccount();
   await loadCustomerUpiBindingChat();
   // Keep the customer-side status poll running after the chat's first refresh.
-  if(upiBindingChatPoll)clearInterval(upiBindingChatPoll);
-  upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,1500);
+  startCustomerUpiChatPolling();
   message("Request submitted. You can now chat with Customer Service.","success");
  }catch(error){message("Could not submit request: "+(error.message||"Please try again."),"error");}
  finally{if(button){button.disabled=false;button.textContent="Verify Now";}}
