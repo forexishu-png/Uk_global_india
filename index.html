@@ -2594,6 +2594,9 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button class="quick-link-btn task-center-quick-link" type="button" onclick="openTab('task',null)">
       <span class="quick-link-icon task-icon" aria-hidden="true"><span class="task-logo-mark">💰</span></span><span class="quick-link-copy task-glow-copy"><strong>TASK CENTER</strong></span>
      </button>
+      <button class="quick-link-btn vip-level-display" type="button" onclick="showVipTaskInfo()" aria-label="VIP level status">
+       <span class="vip-level-icon" aria-hidden="true">★</span><span class="vip-level-copy"><strong>VIP LEVEL</strong><small>NOT ASSIGNED</small></span>
+      </button>
     </div>
     <div class="transactions-preview">
      <div class="transactions-heading"><h3>Transaction</h3><button type="button" class="see-all-link" onclick="openTab('activity',null)">See all</button></div>
@@ -3655,41 +3658,54 @@ async function claimDemoPromotionalBonus(key,amount,title){
 async function loadPromotionalCredit(){
  if(!activeUser)return;
  const claims=getDemoPromotionalClaims();
- const {data:adminRows,error:adminRowsError}=await client.from("promotional_credit_adjustments")
-  .select("amount_inr,transaction_id,description,created_at")
-  .eq("user_id",activeUser.id).eq("reference_code","ADMIN-ADJUSTMENT")
-  .order("created_at",{ascending:false}).limit(100);
- const adminEntries=adminRowsError?[]:(adminRows||[]).map(row=>({
-  amount:Number(row.amount_inr)||0,title:row.description||"",
-  claimedAt:row.created_at,demoRef:String(row.transaction_id||"").replace(/^UKPG-ADMIN-/i,"UKPG-"),type:Number(row.amount_inr)<0?"Promotional Debit":"Promotional Credit",
-  recordType:Number(row.amount_inr)<0?"debit":"credit"
+ const [adjustmentResult,baseCreditResult,demoHistoryResult]=await Promise.all([
+  client.from("promotional_credit_adjustments").select("amount_inr,transaction_id,description,created_at").eq("user_id",activeUser.id).eq("reference_code","ADMIN-ADJUSTMENT").order("created_at",{ascending:false}).limit(100),
+  client.from("promotional_credits").select("amount_inr,transaction_id,description,status,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(50),
+  client.from("transaction_history_demo").select("id,record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",activeUser.id).eq("demo_only",true).order("created_at",{ascending:false}).limit(100)
+ ]);
+ if(adjustmentResult.error)console.error("UKPG promotional adjustment history failed:",adjustmentResult.error);
+ if(baseCreditResult.error)console.error("UKPG promotional credit history failed:",baseCreditResult.error);
+ if(demoHistoryResult.error)console.error("UKPG demo transaction history failed:",demoHistoryResult.error);
+ const adminEntries=(adjustmentResult.data||[]).map(row=>({
+  amount:Number(row.amount_inr)||0,title:row.description||"Promotional balance adjustment",claimedAt:row.created_at,
+  refLabel:"TRX ID: "+String(row.transaction_id||"—"),
+  type:Number(row.amount_inr)<0?"Promotional Debit":"Promotional Credit",recordType:Number(row.amount_inr)<0?"debit":"credit"
  }));
- const allEntries=[...claims,...adminEntries].sort((a,b)=>(Date.parse(b.claimedAt)||0)-(Date.parse(a.claimedAt)||0));
- const points=claims.reduce((sum,row)=>sum+(Number(row.amount)||0),0)+adminEntries.reduce((sum,row)=>sum+row.amount,0);
+ const baseEntries=(baseCreditResult.data||[]).map(row=>({
+  amount:Number(row.amount_inr)||0,title:row.description||"Promotional Credit",claimedAt:row.created_at,
+  refLabel:"TRX ID: "+String(row.transaction_id||"—"),type:"Promotional Credit",recordType:"credit"
+ }));
+ const demoEntries=(demoHistoryResult.data||[]).map(row=>({
+  amount:Number(row.amount_inr)||0,title:row.description||String(row.record_type||"Demo activity").replace(/_/g," "),
+  claimedAt:row.created_at,refLabel:"DEMO RECORD ID: "+String(row.id||"—").slice(0,8).toUpperCase(),
+  type:row.record_type||"demo",recordType:row.record_type||"demo",status:row.status,demoOnly:true
+ }));
+ const claimEntries=claims.map(row=>({...row,refLabel:row.demoRef?"TRX ID: "+row.demoRef:"PROMOTIONAL CLAIM · DISPLAY ONLY",demoOnly:true}));
+ const allEntries=[...claimEntries,...baseEntries,...adminEntries,...demoEntries].sort((a,b)=>(Date.parse(b.claimedAt||b.created_at)||0)-(Date.parse(a.claimedAt||a.created_at)||0));
+ const points=claims.reduce((sum,row)=>sum+(Number(row.amount)||0),0)+adminEntries.reduce((sum,row)=>sum+row.amount,0)+baseEntries.reduce((sum,row)=>sum+row.amount,0);
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
  const status=document.getElementById("balanceStatus");
  if(overviewAmount)overviewAmount.textContent="₹"+points.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  if(detailsAmount)detailsAmount.textContent="₹"+points.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
- if(label)label.textContent="Account Balance";
- if(status)status.textContent="Promotional balance · no cash value · non-transferable · not withdrawable";
+ if(label)label.textContent="Promotional Balance";
+ if(status)status.textContent="Promotional/demo display only · no cash value · non-transferable · not withdrawable";
  const renderRows=target=>{
   if(!target)return;
   target.replaceChildren();
-  if(!allEntries.length){target.textContent="No promotional transactions yet.";return;}
+  if(!allEntries.length){target.textContent="No transaction records yet.";return;}
   const rows=target.id==="homeTransactions"?allEntries.slice(0,5):allEntries;
   rows.forEach(entry=>{
-   const stamp=Date.parse(entry.claimedAt)||Date.now();
-   const ref=entry.demoRef||("UPG-PROMO-"+stamp.toString(36).toUpperCase());
    const raw=Number(entry.amount)||0;
-   const isDebit=raw<0||/debit|deduction/i.test(String(entry.type||entry.recordType||""));
+   const isDebit=raw<0||/debit|deduction|withdrawal/i.test(String(entry.type||entry.recordType||""));
    const amount=document.createElement("strong");
    amount.className="home-transaction-amount "+(isDebit?"amount-debit":"amount-credit");
    amount.textContent=(isDebit?"−":"+")+"₹"+Math.abs(raw).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
    const left=document.createElement("div");left.className="home-transaction-copy";
-   const name=document.createElement("div");name.className="home-transaction-title";name.textContent=entry.title||"Promotional Credit";
-   const trx=document.createElement("div");trx.className="home-transaction-meta";trx.textContent="TRX ID: "+ref;
+   const name=document.createElement("div");name.className="home-transaction-title";name.textContent=entry.title||"Account activity";
+   const trx=document.createElement("div");trx.className="home-transaction-meta";trx.textContent=entry.refLabel||"Promotional/demo record";
+   if(entry.status)trx.textContent+=" · "+String(entry.status).replace(/_/g," ");
    left.append(name,trx);
    const row=document.createElement("article");row.className="home-transaction-row promo-transaction-compact";
    row.append(left,amount);target.appendChild(row);
@@ -3704,8 +3720,20 @@ async function loadPromotionalCredit(){
   if(claimButton&&claims.some(row=>row.key===key)){claimButton.disabled=true;claimButton.textContent="Claimed ₹"+Number(amount).toLocaleString("en-IN")+" Promotional Bonus";claimButton.style.opacity=".65";}
  });
 }
+function ensureFloatingSupportVisible(){
+ const bubble=document.getElementById("floatingSupport");
+ if(!bubble)return;
+ if(bubble.parentElement!==document.body)document.body.appendChild(bubble);
+ bubble.style.position="fixed";
+ bubble.style.display="grid";
+ bubble.style.visibility="visible";
+ bubble.style.opacity="1";
+ bubble.style.pointerEvents="auto";
+ bubble.style.zIndex="99999";
+}
 function showDashboard(user){
  activeUser = user;
+ ensureFloatingSupportVisible();
 
  startLiveUpdates();
  document.getElementById("auth").style.display = "none";
@@ -3796,45 +3824,27 @@ function generateSixDigitUid(){
  return String(100000 + (values[0] % 900000));
 }
 
+function applyAccountUidDisplay(uid){
+ currentAccountUid=String(uid||"");
+ const header=document.getElementById("headerUid");if(header)header.textContent=currentAccountUid||"—";
+ const home=document.getElementById("homeAccountUid");if(home)home.textContent=currentAccountUid||"—";
+ const profile=document.getElementById("profileUidDisplay");if(profile)profile.textContent=currentAccountUid||"Loading...";
+ updateReferralLink();
+ if(typeof updateProfilePresentation==="function")updateProfilePresentation();
+}
 async function ensureAccountUid(existingUid){
- if(existingUid){
-  currentAccountUid = existingUid;
-  document.getElementById("headerUid").textContent = existingUid;
-  const homeUid=document.getElementById("homeAccountUid");if(homeUid)homeUid.textContent=existingUid;
-  updateReferralLink();
-  refreshPaymentBalance();
-  return;
- }
+ if(existingUid){applyAccountUidDisplay(existingUid);refreshPaymentBalance();return existingUid;}
+ if(!activeUser?.id)throw new Error("Please sign in again to load your account UID.");
  for(let attempt=0;attempt<20;attempt++){
-  const {data:current,error:readError} = await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
-  if(readError) throw readError;
-  if(current?.uid){
-   currentAccountUid = current.uid;
-   document.getElementById("headerUid").textContent = current.uid;
-   const homeUid=document.getElementById("homeAccountUid");if(homeUid)homeUid.textContent=current.uid;
-   updateReferralLink();
-   return;
-  }
-
-  const candidate = generateSixDigitUid();
+  const {data:current,error:readError}=await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
+  if(readError)throw readError;
+  if(current?.uid){applyAccountUidDisplay(current.uid);return current.uid;}
+  const candidate=generateSixDigitUid();
   let result;
-  if(current){
-   result = await client.from("profiles").update({uid:candidate}).eq("id",activeUser.id).is("uid",null).select("uid").maybeSingle();
-  }else{
-   result = await client.from("profiles").insert({id:activeUser.id,uid:candidate}).select("uid").maybeSingle();
-  }
-
-  if(result.error){
-   if(result.error.code === "23505") continue;
-   throw result.error;
-  }
-  if(result.data?.uid){
-   currentAccountUid = result.data.uid;
-   document.getElementById("headerUid").textContent = result.data.uid;
-   const homeUid=document.getElementById("homeAccountUid");if(homeUid)homeUid.textContent=result.data.uid;
-   updateReferralLink();
-   return;
-  }
+  if(current)result=await client.from("profiles").update({uid:candidate}).eq("id",activeUser.id).is("uid",null).select("uid").maybeSingle();
+  else result=await client.from("profiles").insert({id:activeUser.id,uid:candidate}).select("uid").maybeSingle();
+  if(result.error){if(result.error.code==="23505")continue;throw result.error;}
+  if(result.data?.uid){applyAccountUidDisplay(result.data.uid);return result.data.uid;}
  }
  throw new Error("Could not assign a unique UID. Please reload and try again.");
 }
@@ -3926,24 +3936,37 @@ function updateProfilePresentation(){
 }
 
 async function loadProfile(){
- if(!activeUser) return;
- const {data,error} = await client.from("profiles").select("uid,username,full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
- if(error){ message("Profile could not be loaded: " + error.message,"error"); return; }
- await ensureAccountUid(data?.uid || null);
- document.getElementById("profileUsername").value = data?.username || activeUser.user_metadata?.username || "Not set";
- document.getElementById("headerUsername").textContent = data?.username || activeUser.user_metadata?.username || "—";
- document.getElementById("profileName").value = data?.full_name || activeUser.user_metadata?.full_name || "";
- document.getElementById("profilePhone").value = data?.mobile || "";
- document.getElementById("profileTelegram").value = data?.telegram_id || "";
- document.getElementById("userEmail").value = activeUser.email || "";
- currentAvatarPath = data?.avatar_path || null;
- updateProfilePresentation();
- if(currentAvatarPath){
-  const {data:photo,error:photoError} = await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
-  if(!photoError && photo?.signedUrl) document.getElementById("avatarPreview").src = photo.signedUrl;
+ if(!activeUser)return;
+ try{
+  const {data,error}=await client.from("profiles").select("uid,username,full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
+  if(error)throw error;
+  const profile=data||{};
+  const setValue=(id,value)=>{const el=document.getElementById(id);if(el)el.value=value??"";};
+  const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value??"—";};
+  setValue("profileUsername",profile.username||activeUser.user_metadata?.username||"Not set");
+  setText("headerUsername",profile.username||activeUser.user_metadata?.username||"—");
+  setValue("profileName",profile.full_name||activeUser.user_metadata?.full_name||"");
+  setValue("profilePhone",profile.mobile||"");
+  setValue("profileTelegram",profile.telegram_id||"");
+  setValue("userEmail",activeUser.email||"");
+  currentAvatarPath=profile.avatar_path||null;
+  updateProfilePresentation();
+  if(profile.uid)applyAccountUidDisplay(profile.uid);
+  else{
+   try{await ensureAccountUid(null);}
+   catch(uidError){console.error("UKPG UID assignment failed:",uidError);setText("profileUidDisplay","UID unavailable · retry later");}
+  }
+  if(currentAvatarPath){
+   const {data:photo,error:photoError}=await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
+   if(!photoError&&photo?.signedUrl){const avatar=document.getElementById("avatarPreview");if(avatar)avatar.src=photo.signedUrl;}
+   else if(photoError)console.warn("UKPG avatar preview could not be loaded:",photoError.message);
+  }
+  updateProfilePresentation();
+ }catch(error){
+  console.error("UKPG profile load failed:",error);
+  message("Profile could not be loaded: "+(error?.message||"Please retry."),"error",5500);
  }
 }
-
 function openAvatarUpload(){
  openProfileEditor();
  document.getElementById("avatarFile").click();
@@ -3966,49 +3989,51 @@ function previewAvatar(event){
 }
 
 async function saveProfile(){
- if(!activeUser){ message("Please log in again.","error"); return false; }
- const fullName = document.getElementById("profileName").value.trim();
- const mobile = document.getElementById("profilePhone").value.trim();
- const telegram = document.getElementById("profileTelegram").value.trim();
- const btn = document.getElementById("saveProfileBtn");
- if(!fullName){ message("Enter your full name.","error"); return false; }
- if(mobile && !/^[6-9][0-9]{9}$/.test(mobile)){ message("Enter a valid 10-digit Indian mobile number.","error"); return false; }
- if(telegram && !/^@?[A-Za-z0-9_]{5,32}$/.test(telegram)){ message("Enter a valid Telegram username.","error"); return false; }
- btn.disabled = true;
- btn.textContent = "Saving...";
+ if(!activeUser){message("Please log in again.","error");return false;}
+ const fullName=document.getElementById("profileName")?.value.trim()||"";
+ const mobile=document.getElementById("profilePhone")?.value.trim()||"";
+ const telegram=document.getElementById("profileTelegram")?.value.trim()||"";
+ const btn=document.getElementById("saveProfileBtn");
+ if(!fullName){message("Enter your full name.","error");return false;}
+ if(mobile&&!/^[6-9][0-9]{9}$/.test(mobile)){message("Enter a valid 10-digit Indian mobile number.","error");return false;}
+ if(telegram&&!/^@?[A-Za-z0-9_]{5,32}$/.test(telegram)){message("Enter a valid Telegram username.","error");return false;}
+ if(btn){btn.disabled=true;btn.textContent="Saving...";}
+ let avatarWarning="";
  try{
+  try{if(!currentAccountUid)await ensureAccountUid(null);}
+  catch(uidError){console.warn("UID could not be refreshed while saving profile:",uidError);}
   if(selectedAvatarFile){
-   const ext = selectedAvatarFile.type === "image/png" ? "png" : selectedAvatarFile.type === "image/webp" ? "webp" : "jpg";
-   const path = activeUser.id + "/avatar." + ext;
-   const {error:uploadError} = await client.storage.from("avatars").upload(path,selectedAvatarFile,{upsert:true,contentType:selectedAvatarFile.type,cacheControl:"3600"});
-   if(uploadError) throw uploadError;
-   currentAvatarPath = path;
+   const ext=selectedAvatarFile.type==="image/png"?"png":selectedAvatarFile.type==="image/webp"?"webp":"jpg";
+   const path=activeUser.id+"/avatar."+ext;
+   const {error:uploadError}=await client.storage.from("avatars").upload(path,selectedAvatarFile,{upsert:true,contentType:selectedAvatarFile.type,cacheControl:"3600"});
+   if(uploadError)avatarWarning=uploadError.message||"Photo upload failed.";
+   else currentAvatarPath=path;
   }
-  const {error} = await client.from("profiles").upsert({
-   id:activeUser.id,
-   full_name:fullName,
-   mobile:mobile || null,
-   telegram_id:telegram || null,
-   avatar_path:currentAvatarPath
-  },{onConflict:"id"});
-  if(error) throw error;
-  selectedAvatarFile = null;
-  document.getElementById("avatarFile").value = "";
-  if(avatarPreviewUrl){ URL.revokeObjectURL(avatarPreviewUrl); avatarPreviewUrl = null; }
-  if(currentAvatarPath){
-   const {data:photo} = await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
-   if(photo?.signedUrl) document.getElementById("avatarPreview").src = photo.signedUrl;
+  const updates={id:activeUser.id,full_name:fullName,mobile:mobile||null,telegram_id:telegram||null,avatar_path:currentAvatarPath||null};
+  const {data:saved,error}=await client.from("profiles").upsert(updates,{onConflict:"id"}).select("id,full_name,mobile,telegram_id,avatar_path").maybeSingle();
+  if(error)throw error;
+  if(!saved?.id){
+   const verify=await client.from("profiles").select("id,full_name,mobile,telegram_id,avatar_path").eq("id",activeUser.id).maybeSingle();
+   if(verify.error)throw verify.error;
+   if(!verify.data?.id)throw new Error("Profile save could not be verified. Please try again.");
+  }
+  if(!avatarWarning){selectedAvatarFile=null;const fileInput=document.getElementById("avatarFile");if(fileInput)fileInput.value="";}
+  if(avatarPreviewUrl){URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;}
+  if(currentAvatarPath&&!avatarWarning){
+   const {data:photo,error:photoError}=await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
+   if(!photoError&&photo?.signedUrl){const avatar=document.getElementById("avatarPreview");if(avatar)avatar.src=photo.signedUrl;}
   }
   updateProfilePresentation();
-  message("Profile saved successfully.","success");
+  if(avatarWarning)message("Profile details saved, but photo upload failed: "+avatarWarning,"warning",6000);
+  else message("Profile saved successfully.","success");
   closeProfileEditor();
   return true;
  }catch(error){
-  message(error.message || "Could not save profile. Please try again.","error");
+  console.error("UKPG profile save failed:",error);
+  message("Profile save failed: "+(error?.message||"Please try again."),"error",6500);
   return false;
  }finally{
-  btn.disabled = false;
-  btn.textContent = "Save profile";
+  if(btn){btn.disabled=false;btn.textContent="Save profile";}
  }
 }
 function toggleAccountMenu(){
