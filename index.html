@@ -4028,8 +4028,13 @@ async function loadCustomerUpiBindingChat(){
     setTimeout(()=>{walletSuccess.classList.remove("show");walletSuccess.setAttribute("aria-hidden","true");},2600);
    }
    if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
-  }else if(request.status==="rejected"&&request.retry_after){
-   showCustomerUpiRetryCountdown(request.retry_after);
+  }else if(request.status==="rejected"){
+   if(request.retry_after)showCustomerUpiRetryCountdown(request.retry_after);
+   else if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-retry";decision.textContent="UPI binding rejected. Please bind again."}
+   if(document.getElementById("tab-wallet")?.style.display!=="none")loadWalletUpiAccount();
+  }else if(request.status==="resolved"&&!request.owner_decision){
+   if(document.getElementById("tab-wallet")?.style.display!=="none")loadWalletUpiAccount();
+   if(decision&&!upiBindingCompletionHandled){decision.hidden=false;decision.className="upi-binding-decision-status is-pending";decision.textContent="Admin review successful. Your UPI is in the 2-minute verification stage and is not active yet."}
   }else if((request.status==="pending"||request.status==="in_progress")&&decision&&!upiBindingCompletionHandled){
    decision.hidden=false;decision.className="upi-binding-decision-status is-pending";decision.textContent="Request received. Your details are awaiting review. Estimated review time: 2–3 minutes; actual timing may vary.";
   }
@@ -4040,10 +4045,10 @@ function showCustomerUpiRetryCountdown(retryAfter){
  const decision=document.getElementById("upiBindingDecisionStatus");if(!decision)return;
  if(upiRetryCountdownInterval){clearInterval(upiRetryCountdownInterval);upiRetryCountdownInterval=null;}
  decision.hidden=false;decision.className="upi-binding-decision-status is-retry";decision.replaceChildren();
- addTicketText(decision,"strong","","Please try again");
- addTicketText(decision,"p","","You can submit a new request when the countdown ends.");
+ addTicketText(decision,"strong","","UPI binding rejected · Please bind again");
+ addTicketText(decision,"p","","This UPI was not added to your wallet. You can submit a new binding request when the countdown ends.");
  const timer=addTicketText(decision,"div","upi-binding-retry-countdown","");
- const retry=addTicketText(decision,"button","upi-support-telegram","Try again");retry.type="button";retry.disabled=true;
+ const retry=addTicketText(decision,"button","upi-support-telegram","Bind again");retry.type="button";retry.disabled=true;
  const update=()=>{
   const seconds=Math.max(0,Math.ceil((new Date(retryAfter).getTime()-Date.now())/1000));
   timer.textContent=seconds>0?"You can retry in "+seconds+" seconds":"You can submit your request again.";
@@ -4082,8 +4087,8 @@ async function approveUpiBindingRequest(requestId,button){
  if(!isUpiSupportOwner||!requestId)return;
  button.disabled=true;button.textContent="Saving review...";
  const {data,error}=await client.rpc("owner_approve_upi_binding_request",{p_request_id:requestId});
- if(error||!data?.success){button.disabled=false;button.textContent="Successful (Reviewed)";return message(error?.message||"Could not save the review.","error");}
- message("Support request marked as reviewed. It is now waiting in UPI Wallet Controls.","success");
+ if(error||!data?.success){button.disabled=false;button.textContent="SUCCESS · Start 2-min timer";return message(error?.message||"Could not save the review.","error");}
+ message("Admin review successful. The customer wallet now shows a 2-minute verification timer; final confirmation is still required.","success");
  await Promise.all([loadOwnerUpiBindingRequests(),loadOwnerUpiControlRequests()]);
  if(ownerUpiBindingActiveRequestId===requestId)await loadOwnerUpiBindingConversation(requestId);
 }
@@ -4151,7 +4156,7 @@ async function loadOwnerUpiBindingRequests(){
   addTicketText(details,"div","",new Date(r.created_at).toLocaleString());
   let detailButton;detailButton=adminButton(card,"User Details",()=>{details.hidden=!details.hidden;detailButton.textContent=details.hidden?"User Details":"Hide Details";});
   if(r.status==="pending"||r.status==="in_progress"){
-   adminButton(card,"Mark reviewed",function(){approveUpiBindingRequest(r.id,this);});
+   adminButton(card,"SUCCESS · Start 2-min timer",function(){approveUpiBindingRequest(r.id,this);});
    adminButton(card,"Request retry",function(){requestUpiRetry(r.id,this);});
   }else if(r.status==="rejected"&&r.retry_after){
    const timer=addTicketText(card,"div","admin-ticket-meta upi-admin-retry-timer","");
@@ -4212,13 +4217,14 @@ async function loadWalletUpiAccount(){
  host.textContent="Loading your UPI details...";
  const [{data,error},{data:latestRequest}] = await Promise.all([
   client.rpc("list_my_upi_accounts"),
-  client.from("upi_binding_requests").select("id,account_holder,upi_id,app_name,status,owner_decision,updated_at,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
+  client.from("upi_binding_requests").select("id,account_holder,upi_id,app_name,status,owner_decision,retry_after,updated_at,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
  if(error){host.textContent="UPI details could not be loaded. Please refresh and try again.";return;}
  const accounts=Array.isArray(data)?data:[];const linkCount=document.getElementById("walletUpiLinkCount");if(linkCount)linkCount.textContent="LINK "+Math.min(accounts.length,5)+"/5";host.replaceChildren();
  if(walletPendingUpiTimer){clearInterval(walletPendingUpiTimer);walletPendingUpiTimer=null;}
  if(latestRequest?.status==="resolved"&&!latestRequest?.owner_decision&&latestRequest.upi_id)renderWalletPendingUpiVerification(host,latestRequest);
- if(!accounts.length&&!(latestRequest?.status==="resolved"&&!latestRequest?.owner_decision)){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
+ if(latestRequest?.status==="rejected"&&latestRequest.upi_id)renderWalletRejectedUpiRetry(host,latestRequest);
+ if(!accounts.length&&!(latestRequest?.status==="resolved"&&!latestRequest?.owner_decision)&&latestRequest?.status!=="rejected"){const empty=addTicketText(host,"div","wallet-upi-empty","");addTicketText(empty,"strong","","No UPI bound right now");addTicketText(empty,"p","","Your UPI details will appear here once added by an authorized admin.");return;}
  accounts.forEach(account=>{
   const card=addTicketText(host,"article","wallet-upi-card","");
   const available=account.is_available!==false;
@@ -4252,6 +4258,32 @@ async function loadWalletUpiAccount(){
    message("UPI account deleted.","success");await loadWalletUpiAccount();
   });
  });
+}
+function renderWalletRejectedUpiRetry(host,request){
+ const card=addTicketText(host,"article","wallet-upi-card wallet-upi-rejected-verification","");
+ const head=addTicketText(card,"div","wallet-upi-card-head","");
+ const app=addTicketText(head,"div","wallet-upi-app","");
+ const logo=addTicketText(app,"span","wallet-upi-brand "+upiBrandClass(request.app_name),"");logo.setAttribute("aria-hidden","true");
+ const logoImage=document.createElement("img");logoImage.src=upiBrandLogoUrl(request.app_name);logoImage.alt="";logoImage.loading="lazy";logoImage.decoding="async";
+ logoImage.addEventListener("error",()=>{logo.classList.add("logo-fallback");logo.textContent=upiBrandLetter(request.app_name);},{once:true});logo.appendChild(logoImage);
+ const appText=addTicketText(app,"div","","");addTicketText(appText,"strong","",request.app_name||"UPI App");addTicketText(appText,"small","","BINDING REQUEST");
+ addTicketText(head,"span","wallet-upi-review-pill is-rejected","Rejected");
+ addTicketText(card,"div","wallet-upi-holder",request.account_holder||"Account holder");
+ addTicketText(card,"div","wallet-upi-id-label","UPI ID");
+ const idRow=addTicketText(card,"div","wallet-upi-id-row","");addTicketText(idRow,"span","wallet-upi-id",request.upi_id);
+ addTicketText(card,"strong","wallet-upi-rejected-title","Please bind again");
+ addTicketText(card,"p","wallet-upi-verification-note","This UPI request was rejected and has not been added to your wallet. Submit a new request after the retry timer ends.");
+ const retry=addTicketText(card,"button","wallet-upi-add-cta","Bind again");retry.type="button";retry.disabled=true;
+ const retryAt=Date.parse(request.retry_after||"")||Date.now();
+ const update=()=>{
+  const left=Math.max(0,Math.ceil((retryAt-Date.now())/1000));
+  retry.disabled=left>0;
+  retry.textContent=left>0?"Bind again · "+left+"s":"Bind again";
+  if(left===0&&walletPendingUpiTimer){clearInterval(walletPendingUpiTimer);walletPendingUpiTimer=null;}
+ };
+ retry.addEventListener("click",()=>{if(!retry.disabled)openUpiAppPicker();});
+ update();
+ if(Date.now()<retryAt)walletPendingUpiTimer=setInterval(update,1000);
 }
 function renderWalletPendingUpiVerification(host,request){
  const card=addTicketText(host,"article","wallet-upi-card wallet-upi-pending-verification","");
