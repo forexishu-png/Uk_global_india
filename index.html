@@ -1393,6 +1393,42 @@ input,select,textarea{min-width:0}
 /* Profile editor modal and VIP task center */
 .profile-pencil-btn{display:inline-flex;align-items:center;gap:6px;width:auto;margin:10px 0 0;padding:7px 10px;border:1px solid #806638;border-radius:9px;background:#d9b45b16;color:#f0d58d;font-size:11px;box-shadow:none}.profile-pencil-btn span{font-size:10px}.profile-editor-overlay,.vip-center-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:#050505df;backdrop-filter:blur(9px)}.profile-editor-dialog,.vip-center-dialog{position:relative;width:min(680px,100%);max-height:88vh;overflow:auto;padding:18px;border:1px solid #806638;border-radius:20px;background:linear-gradient(145deg,#201d17,#0c0c0b);box-shadow:0 22px 70px #000c}.profile-editor-dialog .premium-details-panel{margin:0}.profile-modal-close{width:34px;height:34px;display:grid;place-items:center;margin:0 0 10px auto;padding:0;border:1px solid #745b31;border-radius:50%;background:#211b12;color:#f4d58b;font-size:23px;line-height:1;box-shadow:none}.vip-center-dialog{width:min(760px,100%);padding:18px}.vip-center-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vip-center-head h2{margin:0;color:#f3dfb1;font-size:22px}.vip-level-scroll{display:flex;flex-direction:column;gap:13px;max-height:66vh;overflow-y:auto;padding:4px 5px 8px 0;overscroll-behavior:contain}.vip-level-card{min-width:0;padding:15px;border:1px solid #715a31;border-radius:15px;background:linear-gradient(145deg,#242017,#11100e)}.vip-level-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.vip-level-top strong{color:#f3dfb1;font-size:15px}.vip-level-top span{padding:5px 8px;border-radius:99px;background:#2b3822;color:#a9d68e;font-size:9px;font-weight:900;letter-spacing:1px}.vip-commission{margin:10px 0 14px;color:#c9b991;font-size:12px}.vip-commission b{color:#f2d58e;font-size:15px}.vip-task-scroll{display:flex;gap:11px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}.vip-task-card{flex:0 0 min(235px,78vw);min-height:160px;padding:13px;border:1px solid #4d402a;border-radius:12px;background:linear-gradient(145deg,#1c1a15,#0e0d0b);scroll-snap-align:start}.vip-task-index{color:#b99a5d;font-size:9px;font-weight:900;letter-spacing:1px}.vip-task-card h3{min-height:38px;margin:8px 0;color:#f0dfb8;font-size:13px;line-height:1.4}.vip-task-reward{color:#f0d18a;font-size:18px;font-weight:900}.vip-task-reward small{display:block;margin-top:2px;color:#a99a7a;font-size:9px;font-weight:600}.vip-task-card button{width:auto;margin:10px 0 0;padding:8px 12px;border:1px solid #8b6b35;border-radius:8px;background:#302416;color:#f4d58b;font-size:10px;box-shadow:none}.vip-level-locked{position:relative;overflow:hidden;min-height:90px}.vip-level-locked:after{content:"";position:absolute;inset:0;background:#0808089c;backdrop-filter:blur(4px)}.vip-level-locked p{position:relative;z-index:1;margin:12px 0 0;color:#f1d28b;font-size:12px;font-weight:900}.vip-level-locked .vip-level-top{filter:blur(1.5px)}.vip-center-footnote{margin:12px 2px 0;color:#9e927b;font-size:10px;line-height:1.5}@media(max-width:480px){.profile-editor-dialog,.vip-center-dialog{padding:13px}.vip-center-head h2{font-size:19px}.vip-task-card{flex-basis:78vw}}
 
+
+/* UKPG VIP membership page */
+.ukp-vip-page{width:min(820px,100%);background:linear-gradient(150deg,#1d1a14,#0b0b0a)!important;border-color:#806638!important}
+.ukp-vip-current{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:14px 16px;border:1px solid #98763b;border-radius:14px;background:linear-gradient(110deg,#302516,#17130d)}
+.ukp-vip-current small,.ukp-vip-reward small{display:block;color:#b8a57e;font-size:9px;font-weight:800;letter-spacing:1px}
+.ukp-vip-current strong{display:block;margin-top:5px;color:#f4d58b;font-size:17px}
+.ukp-vip-current-tag{padding:6px 10px;border:1px solid #527d4b;border-radius:99px;background:#1c3420;color:#a8dfa0;font-size:9px;font-weight:900}
+.ukp-vip-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px;color:#f1dfb5;font-size:15px}
+.ukp-vip-section-title small{color:#9f9278;font-size:9px;font-weight:600}
+.ukp-vip-levels{display:flex;gap:12px;overflow-x:auto;padding:3px 2px 12px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.ukp-vip-level{flex:0 0 min(245px,78vw);min-height:210px;padding:15px;border:1px solid #69532f;border-radius:16px;background:radial-gradient(circle at 100% 0,#5c472333,transparent 45%),linear-gradient(145deg,#252016,#11100e);scroll-snap-align:start}
+.ukp-vip-level.is-current{border-color:#d5ad59;box-shadow:inset 0 0 0 1px #d5ad5925,0 0 18px #d5ad5918}
+.ukp-vip-emblem{float:right;width:42px;height:42px;display:grid;place-items:center;border:1px solid #a98645;border-radius:13px;background:linear-gradient(145deg,#594321,#20180d);color:#f3d68f;font-weight:900;font-size:16px}
+.ukp-vip-level>small{color:#b99a5d;font-size:9px;font-weight:900;letter-spacing:1.3px}
+.ukp-vip-level h3{margin:5px 0 13px;color:#f3dfb1;font-size:20px;letter-spacing:1px}
+.ukp-vip-benefit{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #3e3423;color:#bcb09a;font-size:11px}
+.ukp-vip-benefit b{color:#f0d58f;text-align:right}
+.ukp-vip-level em{display:block;margin-top:12px;color:#c8a65e;font-size:9px;font-style:normal;font-weight:900;letter-spacing:.7px}
+.ukp-vip-unset p{color:#9e927b;font-size:12px}
+.ukp-vip-explain{margin:-3px 0 12px;color:#a99c83;font-size:11px;line-height:1.5}
+.ukp-vip-rewards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ukp-vip-reward{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;padding:13px;border:1px solid #514128;border-radius:13px;background:linear-gradient(145deg,#211c13,#11100d)}
+.ukp-vip-reward>div:first-child strong{display:block;margin-top:5px;color:#f2e1bd;font-size:17px}
+.ukp-vip-reward-value{color:#f3d58b;font-size:19px;font-weight:900;text-align:right}
+.ukp-vip-reward-value small{margin-top:2px;text-align:right}
+.ukp-vip-reward button{grid-column:1/-1;width:100%;margin:2px 0 0;padding:9px 10px;border:1px solid #79613a;border-radius:8px;background:#302719;color:#f1d18a;font-size:10px;box-shadow:none}
+.ukp-vip-reward button:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.2)}
+.ukp-vip-claim-note{margin-top:10px;padding:10px 12px;border:1px solid #5b4b2b;border-radius:10px;background:#211b10;color:#c6b48b;font-size:10px;line-height:1.5}
+.ukp-vip-locked-rewards{position:relative;overflow:hidden;min-height:112px;padding:17px;border:1px solid #4b402d;border-radius:14px;background:linear-gradient(145deg,#211d16,#111)}
+.ukp-vip-blur-content{filter:blur(4px);opacity:.65}
+.ukp-vip-blur-content strong{color:#e9d39c;font-size:13px}
+.ukp-vip-blur-content p{color:#b7aa8e;font-size:11px}
+.ukp-vip-blur-content span{color:#c6a45d;font-size:9px;font-weight:900;letter-spacing:1px}
+.ukp-vip-lock-message{position:absolute;inset:0;display:grid;place-items:center;color:#f2d58e;font-size:13px;font-weight:900;text-shadow:0 2px 12px #000}
+@media(max-width:520px){.ukp-vip-rewards{grid-template-columns:1fr}.ukp-vip-current strong{font-size:15px}.ukp-vip-level{flex-basis:80vw}}
+
 /* Simplified authentication screen */
 #auth.card{max-width:410px;padding:28px 26px 24px;border-radius:22px;background:linear-gradient(155deg,#1b1915,#111);border:1px solid #57472b;box-shadow:0 24px 70px #0009,0 0 32px #d9b45b0c}
 #auth .auth-brand{justify-content:center;margin-bottom:18px}
@@ -4003,9 +4039,47 @@ async function copyAccountUid(){
 
 function openProfileEditor(){const el=document.getElementById("profileEditorOverlay");if(el)el.style.display="flex";}
 function closeProfileEditor(){const el=document.getElementById("profileEditorOverlay");if(el)el.style.display="none";}
-function openVipTaskCenter(){const el=document.getElementById("vipTaskCenterOverlay");if(el)el.style.display="flex";}
+function buildVipTaskCenter(){
+ if(document.getElementById("vipTaskCenterOverlay"))return;
+ const overlay=document.createElement("div");
+ overlay.id="vipTaskCenterOverlay";
+ overlay.className="vip-center-overlay";
+ overlay.style.display="none";
+ overlay.innerHTML=`
+  <section class="vip-center-dialog ukp-vip-page" role="dialog" aria-modal="true" aria-labelledby="ukpVipTitle">
+   <div class="vip-center-head">
+    <div><span class="profile-kicker">UK PAYMENTS GLOBAL</span><h2 id="ukpVipTitle">VIP MEMBERSHIP</h2><p class="welcome">Membership benefits and reward milestones</p></div>
+    <button type="button" class="profile-modal-close" aria-label="Close VIP page" onclick="closeVipTaskCenter()">×</button>
+   </div>
+   <div class="ukp-vip-current"><div><small>CURRENT MEMBERSHIP</small><strong>VIP 1 · SHADOW</strong></div><span class="ukp-vip-current-tag">ACTIVE</span></div>
+   <h3 class="ukp-vip-section-title">Explore VIP levels <small>Swipe to view</small></h3>
+   <div class="ukp-vip-levels">
+    <article class="ukp-vip-level is-current"><div class="ukp-vip-emblem">I</div><small>VIP 1</small><h3>SHADOW</h3><div class="ukp-vip-benefit"><span>Commission</span><b>3.9% + ₹3</b></div><div class="ukp-vip-benefit"><span>Selling Boost</span><b>12 hours</b></div><em>CURRENT LEVEL</em></article>
+    <article class="ukp-vip-level"><div class="ukp-vip-emblem">II</div><small>VIP 2</small><h3>PHANTOM</h3><div class="ukp-vip-benefit"><span>Commission</span><b>4% + ₹6</b></div><div class="ukp-vip-benefit"><span>Selling Boost</span><b>14 hours</b></div><em>UNLOCK TARGET · ₹60,000</em></article>
+    <article class="ukp-vip-level"><div class="ukp-vip-emblem">III</div><small>VIP 3</small><h3>VENOM</h3><div class="ukp-vip-benefit"><span>Commission</span><b>4.2% + ₹6</b></div><div class="ukp-vip-benefit"><span>Selling Boost</span><b>16 hours</b></div><em>UPCOMING LEVEL</em></article>
+    <article class="ukp-vip-level"><div class="ukp-vip-emblem">IV</div><small>VIP 4</small><h3>ASSASSIN</h3><div class="ukp-vip-benefit"><span>Commission</span><b>4.3% + ₹9 max</b></div><div class="ukp-vip-benefit"><span>Selling Boost</span><b>To be confirmed</b></div><em>UPCOMING LEVEL</em></article>
+    <article class="ukp-vip-level ukp-vip-unset"><div class="ukp-vip-emblem">V</div><small>VIP 5</small><h3>REAPER</h3><p>Benefits to be announced</p></article>
+    <article class="ukp-vip-level ukp-vip-unset"><div class="ukp-vip-emblem">VI</div><small>VIP 6</small><h3>OVERLORD</h3><p>Benefits to be announced</p></article>
+   </div>
+   <h3 class="ukp-vip-section-title">VIP 1 reward milestones</h3>
+   <p class="ukp-vip-explain">Complete each milestone to become eligible for its listed reward.</p>
+   <div class="ukp-vip-rewards">
+    <article class="ukp-vip-reward"><div><small>COMPLETION TARGET</small><strong>₹1,000</strong></div><div class="ukp-vip-reward-value">₹100 <small>REWARD</small></div><button type="button" disabled>CLAIM REWARD</button></article>
+    <article class="ukp-vip-reward"><div><small>COMPLETION TARGET</small><strong>₹5,000</strong></div><div class="ukp-vip-reward-value">₹130 <small>REWARD</small></div><button type="button" disabled>CLAIM REWARD</button></article>
+    <article class="ukp-vip-reward"><div><small>COMPLETION TARGET</small><strong>₹20,000</strong></div><div class="ukp-vip-reward-value">₹1,300 <small>REWARD</small></div><button type="button" disabled>CLAIM REWARD</button></article>
+    <article class="ukp-vip-reward"><div><small>COMPLETION TARGET</small><strong>₹50,000</strong></div><div class="ukp-vip-reward-value">₹2,100 <small>REWARD</small></div><button type="button" disabled>CLAIM REWARD</button></article>
+   </div>
+   <div class="ukp-vip-claim-note">Claim buttons are displayed, but reward claiming is not active yet. Server-side eligibility checks and claim records must be connected before a claim can be submitted.</div>
+   <h3 class="ukp-vip-section-title">More VIP rewards</h3>
+   <div class="ukp-vip-locked-rewards"><div class="ukp-vip-blur-content"><strong>VIP 2 · PHANTOM REWARDS</strong><p>Exclusive membership rewards and benefits</p><span>REWARD COLLECTION</span></div><div class="ukp-vip-lock-message">🔒 Reach VIP 2 to unlock</div></div>
+   <p class="vip-center-footnote">Displayed benefits and milestones are informational. Completion measurement, eligibility, claim processing and reward terms must be confirmed in the official rules before rewards are activated.</p>
+  </section>`;
+ document.body.appendChild(overlay);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)closeVipTaskCenter();});
+}
+function openVipTaskCenter(){buildVipTaskCenter();const el=document.getElementById("vipTaskCenterOverlay");if(el)el.style.display="flex";}
 function closeVipTaskCenter(){const el=document.getElementById("vipTaskCenterOverlay");if(el)el.style.display="none";}
-function showVipTaskInfo(){message("Member rewards are not active.","info",4500);}
+function showVipTaskInfo(){message("Reward claiming is not active yet. Eligibility checks are not connected.","info",4500);}
 
 function updateProfilePresentation(){
  const name=(document.getElementById("profileName")?.value || "").trim();
