@@ -3813,7 +3813,7 @@ async function loadPromotionalCredit(){
    amount:Number(row.amount_inr)||0,
    title:isUsdtDeposit?"USDT Deposit":(description||String(row.record_type||"Demo activity").replace(/_/g," ")),
    claimedAt:row.created_at,
-   refLabel:usdtMatch?"INTERNAL DEMO REF: "+usdtMatch[2]:"DEMO RECORD ID: "+String(row.id||"—").slice(0,8).toUpperCase(),
+   refLabel:usdtMatch?usdtMatch[2]:"DEMO RECORD ID: "+String(row.id||"—").slice(0,8).toUpperCase(),
    type:row.record_type||"demo",recordType:row.record_type||"demo",status:isDepositRequest?"pending":row.status,demoOnly:true,
    usdtAmount:usdtMatch?Number(usdtMatch[1]):(isDepositRequest?Number(row.amount_inr)||0:null)
   };
@@ -3821,8 +3821,8 @@ async function loadPromotionalCredit(){
  const localUsdtRows=(()=>{try{return JSON.parse(localStorage.getItem("ukpg_usdt_preview_history_"+activeUser.id)||"[]");}catch(_){return [];}})();
  const localUsdtEntries=localUsdtRows.map(row=>({
   amount:0,usdtAmount:Number(row.amount)||0,title:"USDT Recharge Preview",
-  claimedAt:row.created_at,refLabel:"DEMO ONLY · "+String(row.ref||"—"),
-  type:"demo_preview",recordType:"demo_preview",status:"demo_pending",demoOnly:true
+  claimedAt:row.created_at,refLabel:String(row.ref||"—"),
+  type:"demo_preview",recordType:"demo_preview",status:"pending",demoOnly:true
  }));
  const claimEntries=claims.map(row=>({...row,refLabel:row.demoRef?"TRX ID: "+row.demoRef:"PROMOTIONAL CLAIM · DISPLAY ONLY",demoOnly:true}));
  const allEntries=[...claimEntries,...baseEntries,...adminEntries,...demoEntries,...localUsdtEntries].sort((a,b)=>(Date.parse(b.claimedAt||b.created_at)||0)-(Date.parse(a.claimedAt||a.created_at)||0));
@@ -6330,7 +6330,7 @@ async function showUsdtDemoNotice(){
  if(!activeUser?.id)return message("Please sign in before creating a demo preview.","error");
  const continueButton=document.querySelector('#usdtCalculatorView button[onclick="showUsdtDemoNotice()"]');
  if(continueButton){continueButton.disabled=true;continueButton.textContent="OPENING...";}
- const ref="UKP-"+Math.random().toString(36).slice(2,10).toUpperCase();
+ const ref="UKPG-"+String(Math.floor(100000000000+Math.random()*900000000000));
  const calculator=document.getElementById("usdtCalculatorView"),details=document.getElementById("usdtDemoDetails");
  try{
   document.getElementById("usdtDemoNetwork").textContent="TRON · TRC20";
