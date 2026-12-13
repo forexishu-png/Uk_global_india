@@ -2224,6 +2224,37 @@ button{touch-action:manipulation}
  }
 }
 
+
+/* Auth screen: keep the dashboard out of view and prevent page-level scrolling. */
+html:has(#auth:not([style*="display: none"])){
+ height:100%;
+ overflow:hidden!important;
+}
+body:has(#auth:not([style*="display: none"])){
+ height:100dvh!important;
+ min-height:100dvh!important;
+ max-height:100dvh!important;
+ overflow:hidden!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ padding:16px!important;
+}
+body:has(#auth:not([style*="display: none"])) #dashboard{
+ display:none!important;
+}
+body:has(#auth:not([style*="display: none"])) #auth.card{
+ flex:0 1 auto;
+ max-height:calc(100dvh - 32px);
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ margin:0 auto!important;
+}
+@media(max-height:700px){
+ body:has(#auth:not([style*="display: none"])){align-items:flex-start!important;padding-top:12px!important;padding-bottom:12px!important}
+ body:has(#auth:not([style*="display: none"])) #auth.card{max-height:calc(100dvh - 24px)}
+}
 </style>
 
 </head>
