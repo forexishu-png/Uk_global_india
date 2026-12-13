@@ -2399,6 +2399,33 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-bubble p{color:#302b23}
 body.light-mode #ownerUpiBindingConversation .upi-chat-line.is-admin .upi-chat-bubble{background:#f6e8c8;border-color:#d5b66f}
 body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5eddd;border-color:#d6c49c}
 @media(max-width:520px){#ownerUpiBindingConversation .upi-chat-thread{max-height:250px;padding:9px}#ownerUpiBindingConversation .upi-chat-bubble{max-width:94%}#ownerUpiBindingConversation .upi-chat-send{min-width:78px;padding:10px 9px}}
+
+/* Homepage refinements: true horizontal announcement rail, lighter shortcuts and transaction feed */
+#dashboard .account-identity{display:none!important}
+#dashboard .home-announcement-rotator{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 12px;margin:0 0 18px;overscroll-behavior-x:contain}
+#dashboard .home-announcement-rotator::-webkit-scrollbar{display:none}
+#dashboard .home-announcement-rotator .announcement-card{flex:0 0 min(82%,360px);min-width:0;min-height:104px;scroll-snap-align:start;margin:0;padding:13px 15px;border:0;border-left:3px solid #b99348;border-radius:8px;background:linear-gradient(110deg,#211d14,#14120e);box-shadow:none}
+#dashboard .home-announcement-rotator .announcement-card.severity-warning{border-left-color:#d28b45}
+#dashboard .home-announcement-rotator .announcement-card.severity-success{border-left-color:#55a978}
+#dashboard .home-announcement-rotator .announcement-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dashboard .quick-links{display:flex!important;gap:26px!important;justify-content:flex-start!important;align-items:center!important;max-width:620px;min-height:66px;margin:0 auto 20px;padding:8px 4px!important;border:0!important;border-bottom:1px solid #ffffff16!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#dashboard .quick-links>.quick-link-btn{flex:0 0 auto!important;width:auto!important;min-width:132px!important;min-height:48px!important;justify-content:flex-start!important;flex-direction:row!important;gap:10px!important;padding:5px 8px!important;border:0!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important}
+#dashboard .quick-links>.quick-link-btn:hover{background:#ffffff0a!important;transform:none!important}
+#dashboard .quick-links>.quick-link-btn .quick-link-icon{width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:50%!important}
+#dashboard .usdt-icon{background:#169b72!important;color:#fff!important;font-size:25px!important;font-weight:900!important;border:0!important;box-shadow:none!important}
+#dashboard .usdt-copy>strong{font-size:15px!important;letter-spacing:.8px!important}
+#dashboard .task-center-quick-link .task-icon{background:#3b2d18!important;border:1px solid #9b793e!important;box-shadow:none!important;font-size:22px!important}
+#dashboard .task-logo-mark{font-size:21px}
+#dashboard .task-glow-copy strong{font-size:13px!important;text-shadow:none!important}
+#dashboard .transactions-preview{max-width:620px;margin:0 auto 24px;padding:5px 2px 10px;border:0;border-radius:0;background:transparent;box-shadow:none}
+#dashboard .transactions-heading{padding:0 2px 10px;margin-bottom:2px;border-bottom:1px solid #ffffff1a}
+#dashboard .transactions-heading h3{font-size:17px;letter-spacing:.2px;color:#f0dfb8}
+#dashboard .promo-transaction-compact{padding:13px 3px;border-bottom:1px solid #ffffff12}
+#dashboard .promo-transaction-compact:last-child{border-bottom:0}
+#dashboard .promo-transaction-compact .home-transaction-title{font-size:13px;color:#eee2c7}
+#dashboard .promo-transaction-compact .home-transaction-meta{font-size:10px;color:#928873}
+#dashboard .promo-transaction-compact .home-transaction-amount{font-size:14px;font-weight:800}
+@media(max-width:420px){#dashboard .quick-links{gap:14px!important}#dashboard .quick-links>.quick-link-btn{min-width:0!important;flex:1 1 0!important}#dashboard .home-announcement-rotator .announcement-card{flex-basis:86%}}
 </style>
 </head>
 <body>
@@ -2533,7 +2560,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <header class="dash-top">
   <div class="dash-brand"><img src="/uk-logo.svg" alt="UK logo"><div><div class="brand-mini">UK PAYMENTS GLOBAL</div><p class="sub">Buy Sell Grow</p></div></div>
   <div class="account-menu-wrap">
-   <div class="account-identity"><div class="account-username"><span>Username:</span><strong id="headerUsername">—</strong></div><div class="account-uid"><span>UID:</span><strong id="headerUid">------</strong><button class="uid-copy" id="copyUidBtn" type="button" onclick="copyAccountUid()" aria-label="Copy UID" title="Copy UID">⧉</button></div></div>
+   
    <button class="header-language-toggle" type="button" onclick="toggleLanguage()" aria-label="Change language">EN / हिं</button>
    <button class="menu-trigger" id="accountMenuTrigger" type="button" aria-label="Open account menu" aria-expanded="false" onclick="toggleAccountMenu()">⋮</button>
    <div class="account-menu" id="accountMenu">
@@ -2566,10 +2593,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
     <div class="quick-links">
      <button class="quick-link-btn usdt-quick-link" type="button" aria-label="USDT information" onclick="openUsdtInfo()">
-      <span class="quick-link-icon usdt-icon" aria-hidden="true">₮</span><span class="quick-link-copy usdt-copy"><strong>USDT</strong><small class="usdt-rate"><b>1 USD = ₹111</b></small></span>
+      <span class="quick-link-icon usdt-icon" aria-hidden="true">$</span><span class="quick-link-copy usdt-copy"><strong>USDT</strong></span>
      </button>
      <button class="quick-link-btn task-center-quick-link" type="button" onclick="openTab('task',null)">
-      <span class="quick-link-icon task-icon" aria-hidden="true"><span class="task-logo-mark">▤</span></span><span class="quick-link-copy task-glow-copy"><strong>TASK CENTER</strong><small>Explore available tasks</small></span>
+      <span class="quick-link-icon task-icon" aria-hidden="true"><span class="task-logo-mark">💰</span></span><span class="quick-link-copy task-glow-copy"><strong>TASK CENTER</strong></span>
      </button>
     </div>
     <div class="transactions-preview">
@@ -5048,21 +5075,24 @@ async function loadAnnouncements(){
  if(error){console.warn("Announcements unavailable:",error.message);return;}
  const items=data||[];
  if(!items.length){host.style.display="none";return;}
- host.style.display="block";
- let activeIndex=0;
- const render=()=>{
-  host.replaceChildren();
-  const item=items[activeIndex];
-  const card=addTicketText(host,"article","announcement-card severity-"+item.severity,"");
+ host.style.display="flex";
+ items.forEach((item)=>{
+  const card=addTicketText(host,"article","announcement-card severity-"+(item.severity||"info"),"");
   const meta=addTicketText(card,"div","announcement-meta","");
   addTicketText(meta,"span","",item.severity==="warning"?"Important notice":item.severity==="success"?"Service update":"Announcement");
   addTicketText(meta,"time","",new Date(item.created_at).toLocaleDateString());
-  addTicketText(card,"strong","",item.title);
-  addTicketText(card,"p","",item.message);
-  if(items.length>1){const dots=addTicketText(host,"div","home-announcement-dots","");items.forEach((_,i)=>{const dot=addTicketText(dots,"span",i===activeIndex?"is-active":"","");});}
- };
- render();
- if(items.length>1)homeAnnouncementRotationTimer=setInterval(()=>{activeIndex=(activeIndex+1)%items.length;render();},3000);
+  addTicketText(card,"strong","",""+item.title);
+  addTicketText(card,"p","",item.message||"");
+ });
+ host.scrollLeft=0;
+ let activeIndex=0;
+ if(items.length>1){
+  homeAnnouncementRotationTimer=setInterval(()=>{
+   activeIndex=(activeIndex+1)%items.length;
+   const card=host.children[activeIndex];
+   if(card)host.scrollTo({left:card.offsetLeft-host.offsetLeft,behavior:"smooth"});
+  },3000);
+ }
 }
 async function loadAdminAnnouncements(){
  if(!isSupportAdmin)return;
