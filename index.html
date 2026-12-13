@@ -60,7 +60,7 @@ body:has(#dashboard[style*="block"]){display:block;padding:24px;background:radia
 #claimDemoNewUserBonus:disabled,#claimDemoBankBindBonus:disabled{cursor:not-allowed!important;pointer-events:none!important}
 .new-user-bonus-btn[role="button"],[role="button"][aria-label="Claim Bank Bind Bonus ₹77"]{touch-action:manipulation;user-select:none}
 
-.balance-card{position:relative;overflow:hidden;max-width:620px;margin:24px auto;padding:30px 28px 24px;border:1px solid #b18a42;border-radius:18px;background:radial-gradient(ellipse at 92% 8%,#51401f 0%,#272116 32%,#171511 68%,#111 100%);box-shadow:0 18px 45px #0008,0 0 28px #d9b45b24}.balance-watermark{position:absolute;top:18px;right:20px;width:58px;height:58px;object-fit:contain;opacity:.88;filter:drop-shadow(0 0 10px #d9b45b55)}.balance-label{position:relative;z-index:1;color:#d5c49c;font-size:15px;letter-spacing:.4px}.promo-note{position:relative;z-index:1;margin-top:10px;color:#d8bd7a;font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
+.ukp-vip-mini{display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;margin:13px 0 0;padding:7px 11px 7px 7px;border:1px solid #c69b4c66;border-radius:12px;background:linear-gradient(105deg,#211a10ee,#101010dd 75%);box-shadow:inset 0 1px #fff2,0 4px 14px #0005;position:relative;overflow:hidden}.ukp-vip-mini:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#d9b45b12,transparent 55%);pointer-events:none}.ukp-vip-crest{position:relative;display:flex;align-items:center;justify-content:center;gap:1px;width:34px;height:38px;flex:0 0 34px;clip-path:polygon(50% 0,94% 15%,88% 72%,50% 100%,12% 72%,6% 15%);background:linear-gradient(145deg,#f5dc91 0%,#b98936 48%,#60431b 100%);color:#171108;font-weight:1000;text-shadow:0 1px #fff8;box-shadow:0 0 13px #d9b45b55}.ukp-vip-crest span{font-size:14px}.ukp-vip-crest b{font-size:12px}.ukp-vip-mini-copy{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0}.ukp-vip-mini-copy strong{font-size:10px;line-height:1.2;letter-spacing:.65px;color:#f5dda0;white-space:nowrap}.ukp-vip-mini-copy strong span{color:#fff;font-weight:950}.ukp-vip-mini-copy small{font-size:8px;line-height:1.2;letter-spacing:1.35px;color:#bca36f;font-weight:800}.ukp-vip-mini-mark{position:relative;margin-left:4px;color:#e8c36d;font-size:16px;text-shadow:0 0 9px #d9b45b88}@media(max-width:420px){.ukp-vip-mini{margin-top:11px;padding:6px 9px 6px 6px}.ukp-vip-crest{width:31px;height:35px;flex-basis:31px}.ukp-vip-mini-copy strong{font-size:9px}}.balance-card{position:relative;overflow:hidden;max-width:620px;margin:24px auto;padding:30px 28px 24px;border:1px solid #b18a42;border-radius:18px;background:radial-gradient(ellipse at 92% 8%,#51401f 0%,#272116 32%,#171511 68%,#111 100%);box-shadow:0 18px 45px #0008,0 0 28px #d9b45b24}.balance-watermark{position:absolute;top:18px;right:20px;width:58px;height:58px;object-fit:contain;opacity:.88;filter:drop-shadow(0 0 10px #d9b45b55)}.balance-label{position:relative;z-index:1;color:#d5c49c;font-size:15px;letter-spacing:.4px}.promo-note{position:relative;z-index:1;margin-top:10px;color:#d8bd7a;font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
 .balance-amount{margin:18px 0 22px;color:#f5d98e;font-size:clamp(34px,8vw,48px);font-weight:800;letter-spacing:.5px}.balance-details{display:block;width:auto;min-width:120px;padding:10px 22px;margin:0 0 0 auto;border-radius:9px}.compact-details{min-width:0;width:auto;padding:6px 12px;margin:0;font-size:11px;border-radius:8px;box-shadow:0 2px 0 #68491a,0 4px 10px #d9b45b22}.quick-links{gap:14px;justify-content:space-between;padding:7px 12px}
 .quick-link-btn{min-height:58px;flex:1 1 0;justify-content:center}
 .task-center-quick-link .task-icon{border-radius:11px;background:linear-gradient(145deg,#806332,#3c2d18);font-size:19px}
@@ -2617,8 +2617,12 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="balance-card">
      <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
      <div class="balance-label" id="balanceLabel" style="font-size:25px!important;font-weight:900!important;letter-spacing:.2px!important;text-transform:none!important;line-height:1.15">Account Balance</div>
-     <div id="balanceTier" style="margin-top:3px;color:#d9b45b;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase">Promotional VIP-1</div>
      <div class="balance-amount" id="availableBalance">₹0.00</div>
+     <div class="ukp-vip-mini" aria-label="UKP VIP 1 Shadow member level">
+      <span class="ukp-vip-crest" aria-hidden="true"><span>V</span><b>1</b></span>
+      <span class="ukp-vip-mini-copy"><strong><span>UKP</span> · VIP 1 — SHADOW</strong><small>DARK ELITE MEMBER</small></span>
+      <span class="ukp-vip-mini-mark" aria-hidden="true">✦</span>
+     </div>
     </div>
     <div class="quick-links">
      <button class="quick-link-btn usdt-quick-link" type="button" aria-label="USDT information" onclick="openUsdtInfo()">
@@ -2627,9 +2631,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button class="quick-link-btn task-center-quick-link" type="button" onclick="openTab('task',null)">
       <span class="quick-link-icon task-icon" aria-hidden="true"><span class="task-logo-mark">💰</span></span><span class="quick-link-copy task-glow-copy"><strong>TASK CENTER</strong></span>
      </button>
-      <button class="quick-link-btn vip-level-display" type="button" onclick="showVipTaskInfo()" aria-label="VIP level status">
-       <span class="vip-level-icon" aria-hidden="true">★</span><span class="vip-level-copy"><strong>VIP LEVEL</strong><small>PROMOTIONAL VIP-1</small></span>
-      </button>
+
     </div>
     <div class="transactions-preview">
      <div class="transactions-heading"><h3>Transaction</h3><button type="button" class="see-all-link" onclick="openTab('activity',null)">See all</button></div>
