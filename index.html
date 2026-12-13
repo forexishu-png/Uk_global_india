@@ -5073,7 +5073,7 @@ async function saveWalletBankAccount(event){
   // Refresh eligibility only. The user claims the one-time Promotional Credit from the Bank Bonus card.
 
   await loadPromotionalCredit();
- }catch(error){const errorText=error?.message||"Bank account could not be saved.";if(errorText.toLowerCase().includes("this account already exists")){alert("This account already exists.");}else{message(errorText,"error",5500);}}
+ }catch(error){const errorText=error?.message||"Bank account could not be saved.";if(errorText.toLowerCase().includes("this account already exists")){message("This account already exists.","error",4500);}else{message(errorText,"error",5500);}}
  finally{btn.disabled=false;btn.textContent="Save Bank Account";}
 }
 async function setWalletPrimaryBank(id){
@@ -6284,7 +6284,7 @@ async function installPwaApp(){
   ? "To install: tap Share, then choose Add to Home Screen."
   : "To install on Android: open this site in Chrome, tap the ⋮ menu, then choose Install app or Add to Home screen.";
  if(typeof message === "function") message(instructions,"info",6500);
- else alert(instructions);
+ else {/* No native browser alert popups. */}
 }
 if("serviceWorker" in navigator && location.protocol === "https:"){
  window.addEventListener("load", async () => {
