@@ -4331,6 +4331,17 @@ function upiSuccessWasShown(requestId){
 function markUpiSuccessShown(requestId){
  try{localStorage.setItem("ukpg_upi_success_seen_"+activeUser?.id+"_"+requestId,"1");}catch(e){}
 }
+let customerUpiChatPollInFlight=false;
+function startCustomerUpiChatPolling(){
+ if(upiBindingChatPoll)clearInterval(upiBindingChatPoll);
+ upiBindingChatPoll=setInterval(async()=>{
+  if(customerUpiChatPollInFlight||!activeUser||!upiBindingActiveRequestId)return;
+  customerUpiChatPollInFlight=true;
+  try{await loadCustomerUpiBindingChat();}
+  catch(error){console.warn("Customer UPI chat background poll failed:",error?.message||error);}
+  finally{customerUpiChatPollInFlight=false;}
+ },1500);
+}
 async function loadCustomerUpiBindingChat(){
  if(!activeUser||!upiBindingActiveRequestId)return;
  const host=document.getElementById("upiBindingCustomerMessages");if(!host)return;
@@ -4362,7 +4373,7 @@ async function loadCustomerUpiBindingChat(){
    if(upiReviewCountdownInterval){clearInterval(upiReviewCountdownInterval);upiReviewCountdownInterval=null;upiReviewCountdownRequestId=null;}
    if(request.retry_after)showCustomerUpiRetryCountdown(request.retry_after);
    else if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-retry";decision.textContent="UPI binding rejected. Please bind again."}
-   if(document.getElementById("tab-wallet")?.style.display!=="none")loadWalletUpiAccount();
+   if(document.getElementById("tab-wallet")?.style.display!=="none")await loadWalletUpiAccount();
   }else if(request.status==="resolved"&&!request.owner_decision){
    if(document.getElementById("tab-wallet")?.style.display!=="none")loadWalletUpiAccount();
    if(!upiBindingCompletionHandled)renderCustomerUpiReviewAnimation(request);
@@ -4587,7 +4598,7 @@ async function loadWalletUpiAccount(){
  if(error){host.textContent="UPI details could not be loaded. Please refresh and try again.";return;}
  if(latestRequest?.id&&!upiBindingCompletionHandled){
   upiBindingActiveRequestId=latestRequest.id;
-  if(!upiBindingChatPoll)upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,1500);
+  if(!upiBindingChatPoll)startCustomerUpiChatPolling();
  }
  const accounts=Array.isArray(data)?data:[];const linkCount=document.getElementById("walletUpiLinkCount");if(linkCount)linkCount.textContent="LINK "+Math.min(accounts.length,5)+"/5";host.replaceChildren();
  if(walletPendingUpiTimer){clearInterval(walletPendingUpiTimer);walletPendingUpiTimer=null;}
