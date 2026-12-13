@@ -3805,14 +3805,17 @@ async function loadPromotionalCredit(){
   refLabel:"TRX ID: "+String(row.transaction_id||"—"),type:"Promotional Credit",recordType:"credit"
  }));
  const demoEntries=(demoHistoryResult.data||[]).map(row=>{
-  const usdtMatch=String(row.description||"").match(/^USDT_RECHARGE\|amount=([0-9]+(?:\.[0-9]+)?))\|ref=([A-Z0-9-]+)/);
+  const description=String(row.description||"");
+  const usdtMatch=description.match(/^USDT_RECHARGE\\|amount=([0-9]+(?:\\.[0-9]+)?)\\|ref=([A-Z0-9-]+)/);
+  const isDepositRequest=row.record_type==="deposit_demo_request"&&description==="Demo request created: demo_deposit";
+  const isUsdtDeposit=Boolean(usdtMatch)||isDepositRequest;
   return {
    amount:Number(row.amount_inr)||0,
-   title:usdtMatch?"USDT":(row.description||String(row.record_type||"Demo activity").replace(/_/g," ")),
+   title:isUsdtDeposit?"USDT Deposit":(description||String(row.record_type||"Demo activity").replace(/_/g," ")),
    claimedAt:row.created_at,
    refLabel:usdtMatch?"INTERNAL DEMO REF: "+usdtMatch[2]:"DEMO RECORD ID: "+String(row.id||"—").slice(0,8).toUpperCase(),
-   type:row.record_type||"demo",recordType:row.record_type||"demo",status:row.status,demoOnly:true,
-   usdtAmount:usdtMatch?Number(usdtMatch[1]):null
+   type:row.record_type||"demo",recordType:row.record_type||"demo",status:isDepositRequest?"pending":row.status,demoOnly:true,
+   usdtAmount:usdtMatch?Number(usdtMatch[1]):(isDepositRequest?Number(row.amount_inr)||0:null)
   };
  });
  const claimEntries=claims.map(row=>({...row,refLabel:row.demoRef?"TRX ID: "+row.demoRef:"PROMOTIONAL CLAIM · DISPLAY ONLY",demoOnly:true}));
