@@ -2690,13 +2690,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div style="background:#211d14;border:1px solid #4a3d25;border-radius:13px;padding:11px;margin-bottom:10px">
       <div style="font-size:10px;letter-spacing:1.4px;color:#bda66f">SELECTED NETWORK</div><strong id="usdtDemoNetwork" style="display:block;margin-top:6px;font-size:17px;color:#f0d18a">TRON · TRC20</strong>
      </div>
-     <div style="margin-top:8px;padding:10px;border:1px solid #4a3d25;border-radius:10px;background:#211d14;color:#d7c49a;font-size:12px">Demo mode only · No live deposit address or blockchain payment is enabled.</div>
+     <div style="display:flex;align-items:center;gap:7px;background:#101010;border:1px solid #484034;border-radius:9px;padding:6px 8px;margin-top:4px"><span style="font-size:11px;color:#bda66f;white-space:nowrap">Demo address:</span><code id="usdtDemoAddress" style="font-size:12px;color:#e6d5ad;flex:1">TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY</code><button type="button" onclick="copyUsdtDemoAddress()" style="width:auto;margin:0;padding:5px 8px;border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:7px;font-size:10px;font-weight:700;box-shadow:none">COPY</button></div>
      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Type</span><strong id="usdtDemoNetworkType">Network selected above</strong></div>
-     <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Request status</span><strong id="usdtDemoStatus" style="color:#e2bd6c">NOT SUBMITTED</strong></div>
-      <div style="margin-top:12px;background:#101010;border-radius:9px;padding:10px 11px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">INTERNAL REQUEST ID · NOT A BLOCKCHAIN TXID</div><strong id="usdtDemoReference" style="display:block;font-size:16px;letter-spacing:1px;margin-top:5px;color:#e7d5a8;overflow-wrap:anywhere">UKP-USDT-PREVIEW</strong></div>
-      <button id="submitUsdtDemoRequestBtn" type="button" onclick="submitUsdtDemoRequest()" style="width:100%;margin-top:14px;border:0;border-radius:11px;padding:12px;background:linear-gradient(135deg,#d6bd80,#9b793e);color:#17130c;font-weight:800;letter-spacing:.6px">SUBMIT DEMO REQUEST</button>
-      <p style="font-size:11px;color:#999;text-align:center;line-height:1.5;margin:9px 0 0">Saves a pending demo request to your account. It does not verify a transfer or add funds.</p>
-      <div style="margin-top:16px"><div style="font-size:11px;letter-spacing:1px;color:#bda66f;font-weight:700;margin-bottom:8px">MY USDT REQUESTS</div><div id="usdtRequestHistory" class="status-note">Loading saved requests…</div></div>
+     <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Status</span><strong style="color:#e2bd6c">NOT SUBMITTED</strong></div>
+     <div style="margin-top:12px;background:#101010;border-radius:9px;padding:10px 11px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">DEMO ID</div><strong id="usdtDemoReference" style="display:block;font-size:16px;letter-spacing:1px;margin-top:5px;color:#e7d5a8;overflow-wrap:anywhere">UKP-00000000</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Recharge amount</span><strong id="usdtDemoAmount">10 USDT</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span style="color:#aaa">Estimated credit</span><strong id="usdtDemoCredit" style="color:#e7c77c">₹1,110.00</strong></div>
      
@@ -5230,7 +5227,6 @@ function openTab(name,button){
   dock.style.display="grid";
   dock.querySelectorAll("[data-dock]").forEach(item=>item.classList.toggle("active",item.dataset.dock===name));
  }
- if(name === "usdt") loadUsdtDemoRequests();
  if(name === "login") loadLoginHistory();
  if(name === "security") loadSecurityCenter();
  if(name === "activity"||name === "balance-details") loadPromotionalCredit();
@@ -6126,7 +6122,6 @@ async function searchAdminCustomer(){
  activity("Promotional credit history",[...(base?[{label:"₹"+Number(base.amount_inr).toFixed(2)+" · "+base.description+" · "+base.transaction_id,date:base.created_at}]:[]),...adjust.map(x=>({label:(Number(x.amount_inr)>=0?"+":"")+"₹"+Number(x.amount_inr).toFixed(2)+" · "+x.description+" · "+x.transaction_id,date:x.created_at}))]);
  activity("Recent login history",(l.data||[]).map(x=>({label:[x.device_label,x.browser_name,x.platform_name].filter(Boolean).join(" · ")||"Login",date:x.logged_in_at})));
  activity("Transaction activity (demo records only)",(h.data||[]).map(x=>({label:[x.record_type,x.description,"₹"+Number(x.amount_inr||0).toFixed(2),x.status,"Demo only"].join(" · "),date:x.created_at})));
-  activity("USDT recharge requests · demo only",(requests||[]).filter(x=>x.request_type==="demo_deposit"&&String(x.note||"").startsWith("USDT_DEMO|TRC20|")).map(x=>({label:[Number(x.amount).toLocaleString("en-IN")+" USDT","TRC20",(String(x.note).split("|")[2]||"Internal reference"),x.status==="submitted"?"PENDING":x.status,"No blockchain transfer verified"].join(" · "),date:x.created_at})));
 }
 async function createAdminSuspension(){
  if(!isSupportAdmin||!adminCurrentCustomerId)return message("Select a customer first.","error");
@@ -6312,59 +6307,25 @@ function updateUsdtEstimate(){
  output.textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  calc.textContent=amount.toLocaleString("en-IN")+" USDT × ₹111 · "+selectedUsdtNetwork;
 }
-let currentUsdtDemoAmount=0;
-let currentUsdtDemoRef="";
 function showUsdtDemoNotice(){
  const input=document.getElementById("usdtRechargeAmount"),amount=Number(input?.value);
  if(!Number.isFinite(amount)||amount<10){if(input){input.focus();input.setCustomValidity("Minimum amount is 10 USDT.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});}return;}
- if(!activeUser)return message("Please sign in to save a request.","error");
- currentUsdtDemoAmount=Number(amount.toFixed(2));
- currentUsdtDemoRef="UKP-USDT-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
  const calculator=document.getElementById("usdtCalculatorView"),details=document.getElementById("usdtDemoDetails");
- document.getElementById("usdtDemoNetwork").textContent="TRON · TRC20";
- document.getElementById("usdtDemoNetworkType").textContent="TRC20";
- document.getElementById("usdtDemoReference").textContent=currentUsdtDemoRef;
- document.getElementById("usdtDemoStatus").textContent="NOT SUBMITTED";
- document.getElementById("usdtDemoAmount").textContent=currentUsdtDemoAmount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
- document.getElementById("usdtDemoCredit").textContent="₹"+(currentUsdtDemoAmount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
- const submit=document.getElementById("submitUsdtDemoRequestBtn");if(submit){submit.disabled=false;submit.textContent="SUBMIT DEMO REQUEST";}
- calculator.style.display="none";details.style.display="block";loadUsdtDemoRequests();window.scrollTo(0,0);
+ const ref="UKP-"+Math.random().toString(36).slice(2,10).toUpperCase();
+ const networkName="TRON · TRC20";
+ document.getElementById("usdtDemoNetwork").textContent=networkName;document.getElementById("usdtDemoNetworkType").textContent=selectedUsdtNetwork;
+ document.getElementById("usdtDemoReference").textContent=ref;
+ document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
+ document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ document.getElementById("usdtDemoAddress").textContent="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
+ calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
 }
-async function submitUsdtDemoRequest(){
- if(!activeUser)return message("Please sign in again.","error");
- if(!currentUsdtDemoAmount||!currentUsdtDemoRef)return message("Confirm an amount first.","error");
- const button=document.getElementById("submitUsdtDemoRequestBtn");
- if(button){button.disabled=true;button.textContent="SAVING…";}
- const note="USDT_DEMO|TRC20|"+currentUsdtDemoRef+"|Internal reference only; no blockchain transfer verified.";
+async function copyUsdtDemoAddress(){
+ const value="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
  try{
-  const {error}=await client.from("demo_requests").insert({user_id:activeUser.id,request_type:"demo_deposit",amount:currentUsdtDemoAmount,status:"submitted",note});
-  if(error)throw error;
-  document.getElementById("usdtDemoStatus").textContent="PENDING · SAVED";
-  if(button){button.textContent="REQUEST SAVED";button.disabled=true;}
-  message("Demo request saved as pending.","success");
-  await loadUsdtDemoRequests();
- }catch(error){
-  if(button){button.disabled=false;button.textContent="SUBMIT DEMO REQUEST";}
-  message("Request could not be saved: "+(error.message||"Please try again."),"error");
- }
-}
-async function loadUsdtDemoRequests(){
- const host=document.getElementById("usdtRequestHistory");if(!host)return;
- if(!activeUser){host.textContent="Sign in to view saved requests.";return;}
- host.textContent="Loading saved requests…";
- const {data,error}=await client.from("demo_requests").select("id,amount,status,note,created_at").eq("user_id",activeUser.id).eq("request_type","demo_deposit").like("note","USDT_DEMO|TRC20|%").order("created_at",{ascending:false}).limit(20);
- host.replaceChildren();
- if(error){host.textContent="Saved requests could not be loaded.";return;}
- if(!data?.length){host.textContent="No USDT requests yet.";return;}
- data.forEach(item=>{
-  const card=document.createElement("div");card.style.cssText="padding:10px;margin:7px 0;border:1px solid #39342b;border-radius:10px;background:#101010";
-  const ref=document.createElement("strong");ref.textContent=(item.note||"").split("|")[2]||"Internal reference";ref.style.cssText="font-size:12px;color:#e7d5a8;overflow-wrap:anywhere";
-  const status=document.createElement("span");status.textContent=item.status==="submitted"?"PENDING":String(item.status||"").replace(/_/g," ").toUpperCase();status.style.cssText="float:right;font-size:11px;color:#e2bd6c;font-weight:700";
-  card.append(ref,status);
-  const detail=document.createElement("div");detail.textContent=Number(item.amount).toLocaleString("en-IN")+" USDT · TRC20 · "+new Date(item.created_at).toLocaleString();detail.style.cssText="font-size:11px;color:#aaa;margin-top:8px";card.append(detail);
-  const note=document.createElement("div");note.textContent="Internal demo reference only · No transfer verified";note.style.cssText="font-size:10px;color:#888;margin-top:5px";card.append(note);
-  host.append(card);
- });
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);}
+  else{const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();}
+ }catch(error){/* Keep the copy interaction silent; no browser popup. */}
 }
 // Global connection and error resilience.
 (function(){
