@@ -2070,6 +2070,66 @@ body:has(#tab-wallet[style*="display: block"]){overscroll-behavior-y:auto!import
  gap:8px!important;width:100%!important;max-width:none!important;margin:0!important;
 }
 #tab-wallet #walletUpiAccount>*{width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important}
+
+/* App-wide performance and touch-scroll normalization */
+html{
+ width:100%!important;min-height:100%!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ scroll-behavior:auto!important;
+ overscroll-behavior-y:auto;
+ -webkit-text-size-adjust:100%;
+}
+body:has(#dashboard[style*="display: block"]){
+ display:block!important;position:relative!important;
+ width:100%!important;min-height:100svh!important;height:auto!important;
+ margin:0!important;padding:0 0 calc(112px + env(safe-area-inset-bottom,0px))!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior-y:auto!important;touch-action:pan-y!important;
+}
+body:has(#dashboard[style*="display: block"]):not(.upi-picker-open){
+ position:relative!important;
+}
+#dashboard.card,
+#dashboard.page-scroll-active{
+ display:block!important;width:100%!important;height:auto!important;
+ min-height:100svh!important;max-height:none!important;
+ margin:0 auto!important;overflow:visible!important;
+}
+#dashboard .dash-layout{
+ display:block!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;
+}
+#dashboard .dash-main{
+ width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;
+ overflow-x:hidden!important;overflow-y:visible!important;
+ padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+ overscroll-behavior: auto!important;-webkit-overflow-scrolling:auto!important;
+ touch-action:pan-y!important;
+}
+#dashboard section[style*="display: block"]{animation:none!important}
+.dash-top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#101010!important}
+#bottomDock{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ background:#171613!important;box-shadow:0 5px 22px #0009!important;
+}
+.account-menu{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#floatingSupport,#ownerUpiFloatButton,#ownerUpiControlFloat{
+ touch-action:pan-y!important;
+}
+button,input,select,textarea,a{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+*{scrollbar-width:thin}
+@media(prefers-reduced-motion:no-preference){
+ button,a,.wallet-bind-tab,.quick-link-btn,.menu-item{
+  transition:transform .14s ease-out,opacity .14s ease-out,
+   background-color .14s ease-out,border-color .14s ease-out,
+   color .14s ease-out,box-shadow .14s ease-out!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
 </style>
 
 
