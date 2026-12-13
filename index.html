@@ -2661,7 +2661,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-usdt" style="display:none;padding:18px 14px 110px;max-width:620px;margin:0 auto;color:#f4f0e7">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div style="margin:12px 0 18px"><span style="font-size:10px;letter-spacing:2px;color:#b99b5b;font-weight:700">UK PAYMENTS GLOBAL</span><h2 style="margin:5px 0 3px;font-size:25px">USDT Recharge</h2><p style="margin:0;color:#999;font-size:13px">Choose your network and preview the estimated credit.</p></div>
-    <div style="background:#151515;border:1px solid #34302a;border-radius:18px;padding:16px;margin-bottom:13px">
+    <div id="usdtCalculatorView"><div style="background:#151515;border:1px solid #34302a;border-radius:18px;padding:16px;margin-bottom:13px">
      <div style="font-size:11px;letter-spacing:1.4px;color:#bda66f;font-weight:700;margin-bottom:12px">01 · SELECT NETWORK</div>
      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <button id="usdtTronBtn" type="button" onclick="selectUsdtNetwork('TRC20')" aria-pressed="true" style="border:1px solid #b99b5b;background:#292318;color:#f0d18a;border-radius:12px;padding:15px 10px;text-align:left"><strong style="display:block;font-size:16px">TRON</strong><span style="font-size:12px;opacity:.8">TRC20</span><span id="usdtTronCheck" style="float:right">✓</span></button>
@@ -2683,6 +2683,21 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div style="margin-top:14px;background:#211d14;border:1px solid #4a3d25;border-radius:13px;padding:15px"><div style="font-size:10px;letter-spacing:1.4px;color:#bda66f;font-weight:700">ESTIMATED TOTAL CREDIT</div><div id="usdtEstimatedCredit" style="font-size:29px;font-weight:750;color:#e7c77c;margin:5px 0">₹0.00</div><div id="usdtCalculation" style="font-size:11px;color:#a9a398">Enter an amount to calculate</div></div>
      <button type="button" onclick="showUsdtDemoNotice()" style="width:100%;margin-top:15px;border:0;border-radius:11px;padding:14px;background:linear-gradient(135deg,#d6bd80,#9b793e);color:#17130c;font-weight:800;letter-spacing:.8px">CONTINUE</button>
      <p style="font-size:11px;color:#999;text-align:center;line-height:1.5;margin:11px 0 0">Demo calculator only. No wallet address, deposit submission or automatic wallet credit is enabled.</p>
+    </div>
+    <div id="usdtDemoDetails" style="display:none;background:#151515;border:1px solid #39342b;border-radius:18px;padding:17px;margin-top:12px">
+     <button type="button" class="page-back-btn" onclick="document.getElementById('usdtDemoDetails').style.display='none';document.getElementById('usdtCalculatorView').style.display='block'">← Back to recharge</button>
+     <div style="text-align:center;margin:15px 0 20px"><div style="font-size:11px;letter-spacing:2px;color:#bda66f;font-weight:700">BETA TEST · DEMO ONLY</div><h2 style="margin:7px 0 3px">Recharge Details</h2><div style="font-size:12px;color:#aaa">Simulated payment preview</div></div>
+     <div style="background:#211d14;border:1px solid #4a3d25;border-radius:13px;padding:14px;margin-bottom:14px">
+      <div style="font-size:10px;letter-spacing:1.4px;color:#bda66f">SELECTED NETWORK</div><strong id="usdtDemoNetwork" style="display:block;margin-top:6px;font-size:17px;color:#f0d18a">TRON · TRC20</strong>
+     </div>
+     <div style="font-size:11px;color:#bda66f;letter-spacing:1px;margin-bottom:7px">DEMO ADDRESS · NOT VALID FOR TRANSFERS</div>
+     <div style="display:flex;align-items:center;gap:8px;background:#101010;border:1px solid #484034;border-radius:11px;padding:12px"><code id="usdtDemoAddress" style="font-size:12px;color:#e6d5ad;overflow-wrap:anywhere;flex:1">DEMO-ADDRESS-NOT-VALID</code><button type="button" onclick="copyUsdtDemoAddress()" style="border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:8px;padding:8px 10px;font-weight:700">COPY</button></div>
+     <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Type</span><strong id="usdtDemoNetworkType">Network selected above</strong></div>
+     <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Status</span><strong style="color:#e2bd6c">PENDING · SIMULATED</strong></div>
+     <div style="margin-top:15px;background:#101010;border-radius:11px;padding:13px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">DEMO REFERENCE NUMBER</div><strong id="usdtDemoReference" style="display:block;font-size:19px;letter-spacing:1px;margin-top:6px;color:#e7d5a8;overflow-wrap:anywhere">0000000000000000</strong><div style="font-size:10px;color:#999;margin-top:5px">Random test reference only — not a blockchain TXID.</div></div>
+     <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Recharge amount</span><strong id="usdtDemoAmount">10 USDT</strong></div>
+     <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span style="color:#aaa">Estimated credit</span><strong id="usdtDemoCredit" style="color:#e7c77c">₹1,110.00</strong></div>
+     <div style="margin-top:16px;padding:12px;border-radius:10px;background:#281d16;color:#e2bd9a;font-size:12px;line-height:1.55">This is a visual beta test only. The displayed placeholder is not a wallet address. No crypto transfer, deposit verification, or wallet credit takes place.</div>
     </div>
    </section>
 
@@ -6306,7 +6321,20 @@ function updateUsdtEstimate(){
 function showUsdtDemoNotice(){
  const input=document.getElementById("usdtRechargeAmount"),amount=Number(input?.value);
  if(!Number.isFinite(amount)||amount<10){if(input){input.focus();input.setCustomValidity("Minimum amount is 10 USDT.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});}return;}
- alert("Demo only: "+selectedUsdtNetwork+" selected. Deposit and wallet-credit processing are not enabled.");
+ const calculator=document.getElementById("usdtCalculatorView"),details=document.getElementById("usdtDemoDetails");
+ const ref=String(Math.floor(1000000000000000+Math.random()*9000000000000000));
+ const networkName=selectedUsdtNetwork==="TRC20"?"TRON · TRC20":"BNB SMART CHAIN · BEP20";
+ document.getElementById("usdtDemoNetwork").textContent=networkName;document.getElementById("usdtDemoNetworkType").textContent=selectedUsdtNetwork;
+ document.getElementById("usdtDemoReference").textContent=ref;
+ document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
+ document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ document.getElementById("usdtDemoAddress").textContent="DEMO-ADDRESS-NOT-VALID";
+ calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
+}
+function copyUsdtDemoAddress(){
+ const value="DEMO-ADDRESS-NOT-VALID";
+ if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>alert("Demo placeholder copied. This is not a payment address." )).catch(()=>alert(value));}
+ else alert(value);
 }
 // Global connection and error resilience.
 (function(){
