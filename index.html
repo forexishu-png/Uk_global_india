@@ -3769,7 +3769,7 @@ async function loadPromotionalCredit(){
  if(overviewAmount)overviewAmount.textContent="₹"+points.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  if(detailsAmount)detailsAmount.textContent="₹"+points.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  if(label)label.textContent="Balance";
- if(status)status.textContent="Promotional/demo display only · no cash value · non-transferable · not withdrawable";
+ if(status){status.textContent="";status.hidden=true;}
  const renderRows=target=>{
   if(!target)return;
   target.replaceChildren();
