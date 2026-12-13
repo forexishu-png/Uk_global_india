@@ -4335,14 +4335,15 @@ async function loadNotifications(){
  if(!feed || !activeUser) return;
  feed.replaceChildren();
  addTicketText(feed,"p","status-note","Loading your latest updates...");
- const [tickets,notices,announcements,upiRequests]=await Promise.all([
+ const [tickets,notices,announcements,upiRequests,promoAdjustments]=await Promise.all([
   client.from("support_cases").select("id,subject,status,created_at,admin_note").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(20),
   client.from("account_suspension_notices").select("suspended_until,reason,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(10),
   client.from("site_announcements").select("id,title,message,severity,created_at,scheduled_at").eq("is_active",true).or("scheduled_at.is.null,scheduled_at.lte."+new Date().toISOString()).order("created_at",{ascending:false}).limit(15),
-  client.from("upi_binding_requests").select("id,app_name,status,owner_decision,created_at,updated_at,retry_after").eq("user_id",activeUser.id).order("updated_at",{ascending:false}).limit(20)
+  client.from("upi_binding_requests").select("id,app_name,status,owner_decision,created_at,updated_at,retry_after").eq("user_id",activeUser.id).order("updated_at",{ascending:false}).limit(20),
+  client.from("promotional_credit_adjustments").select("amount_inr,transaction_id,description,created_at").eq("user_id",activeUser.id).eq("reference_code","ADMIN-ADJUSTMENT").order("created_at",{ascending:false}).limit(20)
  ]);
  feed.replaceChildren();
- if(tickets.error || notices.error || announcements.error || upiRequests.error){
+ if(tickets.error || notices.error || announcements.error || upiRequests.error || promoAdjustments.error){
   addTicketText(feed,"p","status-note","Updates could not be loaded right now. Please refresh.");
   return;
  }
@@ -4358,6 +4359,7 @@ async function loadNotifications(){
   ...(notices.data||[]).map(x=>({kind:"Account notice",title:x.reason||"Account notice",detail:new Date(x.suspended_until).getTime()>Date.now()?"Notice active until "+new Date(x.suspended_until).toLocaleString():"Notice expired",date:x.created_at})),
   ...(announcements.data||[]).map(x=>({kind:"Service announcement",title:x.title,detail:x.message,date:x.created_at})),
   ...(upiRequests.data||[]).map(x=>({kind:"UPI wallet update",title:(x.app_name||"UPI")+" request",detail:x.owner_decision==="confirmed"?"UPI wallet account confirmed and available.":x.owner_decision==="rejected"?"UPI wallet request rejected. Check the Wallet page for next steps.":x.status==="resolved"?"Support review completed. Waiting for final wallet confirmation.":x.status==="rejected"?"UPI request rejected. Check the Wallet page for next steps.":"Request received. Awaiting support review.",date:x.updated_at||x.created_at})),
+  ...(promoAdjustments.data||[]).map(x=>({kind:"Promotional balance update",title:Number(x.amount_inr)<0?"Promotional debit recorded":"Promotional credit added",detail:(x.description||"Admin promotional adjustment")+" · "+(Number(x.amount_inr)<0?"−":"+")+"₹"+Math.abs(Number(x.amount_inr)||0).toFixed(2)+" · TRX ID: "+x.transaction_id,date:x.created_at})),
   ...upiMessages.map(x=>({kind:"UPI support reply",title:"Customer Service replied to your UPI request",detail:x.message,date:x.created_at}))
  ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
  if(!items.length){addTicketText(feed,"p","status-note","You're all caught up. No account updates yet.");return;}
@@ -4961,6 +4963,33 @@ function adminField(parent,label,value){
  addTicketText(box,"small","",label);addTicketText(box,"strong","",value==null||value===""?"—":String(value));
 }
 function adminButton(parent,label,fn){const b=addTicketText(parent,"button","",label);b.type="button";b.addEventListener("click",fn);return b;}
+async function runAdminPromotionalAdjustment(targetUid,amount,direction,reason,afterSuccess){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const uid=String(targetUid||"").trim(),kind=String(direction||"").toLowerCase(),note=String(reason||"").trim();
+ const value=Number(amount);
+ if(!uid)return message("Customer UID is missing.","error");
+ if(!Number.isFinite(value)||value<=0||value>1000000)return message("Enter a valid amount up to ₹10,00,000.","error");
+ if(!["credit","debit"].includes(kind))return message("Choose Credit or Debit.","error");
+ if(note.length<4||note.length>180)return message("Reason must be 4–180 characters.","error");
+ const confirmText=(kind==="credit"?"CREDIT":"DEBIT")+" ₹"+value.toFixed(2)+" promotional balance for UID "+uid+"? Display-only promotional balance; no cash value.";
+ if(!confirm(confirmText))return;
+ try{
+  const {data,error}=await client.rpc("admin_adjust_promotional_balance",{
+   p_target_uid:uid,p_amount_inr:value,p_direction:kind,p_description:note
+  });
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.message||"Promotional adjustment failed.");
+  message((kind==="credit"?"Promotional credit added":"Promotional debit recorded")+" · "+(data.transaction_id||"Transaction saved"),"success",4500);
+  if(typeof afterSuccess==="function")await afterSuccess(data);
+  if(activeUser?.id)await loadPromotionalCredit();
+  return data;
+ }catch(error){
+  console.error("Admin promotional adjustment failed:",error);
+  const detail=error?.message||error?.details||error?.hint||"Unknown database error";
+  message("Adjustment failed: "+detail,"error",6500);
+  return null;
+ }
+}
 async function loadAdminDashboard(){
  if(!isSupportAdmin)return;
  const [customers,ticketResult,announcementResult]=await Promise.all([
@@ -5036,19 +5065,24 @@ async function searchAdminCustomer(){
  const reasonInput=document.createElement("input");reasonInput.id="adminPromoReason";reasonInput.maxLength=180;reasonInput.placeholder="Reason for adjustment";reasonWrap.appendChild(reasonInput);
  const submitWrap=addTicketText(promoForm,"div","","");
  adminButton(submitWrap,"Confirm Promotional Adjustment",async()=>{
-  if(!isSupportAdmin)return message("Admin access required.","error");
-  const amount=Number(amountInput.value),reason=reasonInput.value.trim(),kind=direction.value;
-  if(!Number.isFinite(amount)||amount<=0||amount>1000000)return message("Enter a valid amount up to ₹10,00,000.","error");
-  if(reason.length<4)return message("Enter a reason (at least 4 characters).","error");
-  const confirmText=(kind==="credit"?"CREDIT":"DEBIT")+" ₹"+amount.toFixed(2)+" promotional balance for UID "+p.uid+"? This is display-only and not cash.";
-  if(!confirm(confirmText))return;
   const button=submitWrap.querySelector("button");if(button){button.disabled=true;button.textContent="Processing…";}
-  const {data,error}=await client.rpc("admin_adjust_promotional_balance",{p_target_uid:p.uid,p_amount_inr:amount,p_direction:kind,p_description:reason});
-  if(button){button.disabled=false;button.textContent="Confirm Promotional Adjustment";}
-  if(error||!data?.success)return message(data?.message||error?.message||"Promotional adjustment failed.","error",3500);
-  message((kind==="credit"?"Promotional credit added":"Promotional debit recorded")+" · "+data.transaction_id,"success",4000);
-  amountInput.value="";reasonInput.value="";
-  await searchAdminCustomer();
+  try{
+   const result=await runAdminPromotionalAdjustment(p.uid,amountInput.value,direction.value,reasonInput.value,async()=>{amountInput.value="";reasonInput.value="";});
+   if(result)await searchAdminCustomer();
+  }finally{if(button){button.disabled=false;button.textContent="Confirm Promotional Adjustment";}}
+ });
+ const quickActions=addTicketText(promoPanel,"div","admin-action-grid","");
+ adminButton(quickActions,"⚡ Quick Credit",async()=>{
+  const amount=prompt("Promotional credit amount (₹):");if(amount===null)return;
+  const reason=prompt("Reason for promotional credit (4–180 characters):","Admin promotional credit");if(reason===null)return;
+  const result=await runAdminPromotionalAdjustment(p.uid,amount,"credit",reason,async()=>{});
+  if(result)await searchAdminCustomer();
+ });
+ adminButton(quickActions,"⚡ Quick Debit",async()=>{
+  const amount=prompt("Promotional debit amount (₹):");if(amount===null)return;
+  const reason=prompt("Reason for promotional debit (4–180 characters):","Admin promotional debit");if(reason===null)return;
+  const result=await runAdminPromotionalAdjustment(p.uid,amount,"debit",reason,async()=>{});
+  if(result)await searchAdminCustomer();
  });
  addTicketText(card,"div","admin-subhead","Bank accounts · masked view");
  const bankList=addTicketText(card,"div","admin-list","Loading bank details…");
