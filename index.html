@@ -2207,12 +2207,13 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      </div>
      </div>
      <div id="walletUpiPanel" class="wallet-upi-panel" role="tabpanel" aria-labelledby="walletUpiTab" hidden>
+      <div id="walletUpiAccount" class="wallet-upi-account"><div class="wallet-empty">Loading your UPI details...</div></div>
       <div class="wallet-upi-heading-row">
         <div class="wallet-upi-icon qr-hero-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 5h14v14H5zM9 9v6h6V9zM29 5h14v14H29zM33 9v6h6V9zM5 29h14v14H5zM9 33v6h6v-6zM25 25h6v6h-6zM35 25h8v6h-8zM25 35h6v8h-6zM35 35h4v4h-4zM41 35h2v8h-2z" /></svg></div>
         <h3>UPI Details</h3>
         <span class="wallet-upi-link-count" id="walletUpiLinkCount">LINK 0/5</span>
        </div>
-      <div id="walletUpiAccount" class="wallet-upi-account"><div class="wallet-empty">Loading your UPI details...</div></div>
+      
       <button type="button" class="wallet-upi-add-cta" id="walletAddUpiBtn" onclick="openUpiAppPicker()">＋ Add UPI Account</button>
       <div class="upi-picker-modal" id="upiAppPicker" hidden role="dialog" aria-modal="true" aria-labelledby="upiPickerTitle">
        <div class="upi-picker-card">
