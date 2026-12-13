@@ -3804,11 +3804,17 @@ async function loadPromotionalCredit(){
   amount:Number(row.amount_inr)||0,title:row.description||"Promotional Credit",claimedAt:row.created_at,
   refLabel:"TRX ID: "+String(row.transaction_id||"—"),type:"Promotional Credit",recordType:"credit"
  }));
- const demoEntries=(demoHistoryResult.data||[]).map(row=>({
-  amount:Number(row.amount_inr)||0,title:row.description||String(row.record_type||"Demo activity").replace(/_/g," "),
-  claimedAt:row.created_at,refLabel:"DEMO RECORD ID: "+String(row.id||"—").slice(0,8).toUpperCase(),
-  type:row.record_type||"demo",recordType:row.record_type||"demo",status:row.status,demoOnly:true
- }));
+ const demoEntries=(demoHistoryResult.data||[]).map(row=>{
+  const usdtMatch=String(row.description||"").match(/^USDT_RECHARGE\|amount=([0-9]+(?:\\.[0-9]+)?)\|ref=([A-Z0-9-]+)/);
+  return {
+   amount:Number(row.amount_inr)||0,
+   title:usdtMatch?"USDT":(row.description||String(row.record_type||"Demo activity").replace(/_/g," ")),
+   claimedAt:row.created_at,
+   refLabel:usdtMatch?"INTERNAL DEMO REF: "+usdtMatch[2]:"DEMO RECORD ID: "+String(row.id||"—").slice(0,8).toUpperCase(),
+   type:row.record_type||"demo",recordType:row.record_type||"demo",status:row.status,demoOnly:true,
+   usdtAmount:usdtMatch?Number(usdtMatch[1]):null
+  };
+ });
  const claimEntries=claims.map(row=>({...row,refLabel:row.demoRef?"TRX ID: "+row.demoRef:"PROMOTIONAL CLAIM · DISPLAY ONLY",demoOnly:true}));
  const allEntries=[...claimEntries,...baseEntries,...adminEntries,...demoEntries].sort((a,b)=>(Date.parse(b.claimedAt||b.created_at)||0)-(Date.parse(a.claimedAt||a.created_at)||0));
  const points=claims.reduce((sum,row)=>sum+(Number(row.amount)||0),0)+adminEntries.reduce((sum,row)=>sum+row.amount,0)+baseEntries.reduce((sum,row)=>sum+row.amount,0);
@@ -3830,7 +3836,9 @@ async function loadPromotionalCredit(){
    const isDebit=raw<0||/debit|deduction|withdrawal/i.test(String(entry.type||entry.recordType||""));
    const amount=document.createElement("strong");
    amount.className="home-transaction-amount "+(isDebit?"amount-debit":"amount-credit");
-   amount.textContent=(isDebit?"−":"+")+"₹"+Math.abs(raw).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+   const isUsdt=Number.isFinite(Number(entry.usdtAmount))&&entry.usdtAmount>0;
+   amount.textContent=isUsdt?"$"+Number(entry.usdtAmount).toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT":(isDebit?"−":"+")+"₹"+Math.abs(raw).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+   if(isUsdt){amount.style.color="#e7bd58";amount.style.fontWeight="800";}
    const left=document.createElement("div");left.className="home-transaction-copy";
    const name=document.createElement("div");name.className="home-transaction-title";name.textContent=entry.title||"Account activity";
    const trx=document.createElement("div");trx.className="home-transaction-meta";trx.textContent=entry.refLabel||"Promotional/demo record";
@@ -6307,18 +6315,41 @@ function updateUsdtEstimate(){
  output.textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  calc.textContent=amount.toLocaleString("en-IN")+" USDT × ₹111 · "+selectedUsdtNetwork;
 }
-function showUsdtDemoNotice(){
+async function showUsdtDemoNotice(){
  const input=document.getElementById("usdtRechargeAmount"),amount=Number(input?.value);
  if(!Number.isFinite(amount)||amount<10){if(input){input.focus();input.setCustomValidity("Minimum amount is 10 USDT.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});}return;}
- const calculator=document.getElementById("usdtCalculatorView"),details=document.getElementById("usdtDemoDetails");
+ if(!activeUser?.id)return message("Please sign in before creating a transaction record.","error");
+ const continueButton=document.querySelector('#usdtCalculatorView button[onclick="showUsdtDemoNotice()"]');
+ if(continueButton){continueButton.disabled=true;continueButton.textContent="SAVING...";}
  const ref="UKP-"+Math.random().toString(36).slice(2,10).toUpperCase();
- const networkName="TRON · TRC20";
- document.getElementById("usdtDemoNetwork").textContent=networkName;document.getElementById("usdtDemoNetworkType").textContent=selectedUsdtNetwork;
- document.getElementById("usdtDemoReference").textContent=ref;
- document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
- document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
- document.getElementById("usdtDemoAddress").textContent="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
- calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
+ try{
+  const {error}=await client.from("transaction_history_demo").insert({
+   user_id:activeUser.id,
+   record_type:"usdt_recharge",
+   description:"USDT_RECHARGE|amount="+amount+"|ref="+ref,
+   amount_inr:Number((amount*111).toFixed(2)),
+   status:"pending",
+   demo_only:true
+  });
+  if(error)throw error;
+  const calculator=document.getElementById("usdtCalculatorView"),details=document.getElementById("usdtDemoDetails");
+  const networkName="TRON · TRC20";
+  document.getElementById("usdtDemoNetwork").textContent=networkName;document.getElementById("usdtDemoNetworkType").textContent=selectedUsdtNetwork;
+  document.getElementById("usdtDemoReference").textContent=ref;
+  document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
+  document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById("usdtDemoAddress").textContent="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
+  const statusNode=document.querySelector("#usdtDemoDetails strong[style*='color:#e2bd6c']");
+  if(statusNode){statusNode.textContent="PENDING";statusNode.style.color="#e7bd58";}
+  calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
+  await loadPromotionalCredit();
+  message("USDT demo transaction saved as PENDING.","success");
+ }catch(error){
+  console.error("USDT demo transaction save failed:",error);
+  message("Transaction could not be saved. Please try again.","error");
+ }finally{
+  if(continueButton){continueButton.disabled=false;continueButton.textContent="CONTINUE";}
+ }
 }
 async function copyUsdtDemoAddress(){
  const value="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
