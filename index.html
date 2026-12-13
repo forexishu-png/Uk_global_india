@@ -2033,6 +2033,45 @@ button,[role="button"]{-webkit-tap-highlight-color:transparent}
 }
 </style>
 
+
+<style id="wallet-upi-scroll-recovery">
+/* Restore normal vertical page scrolling on Wallet; the app-picker alone locks scroll while open. */
+html:has(#tab-wallet[style*="display: block"]),
+body:has(#tab-wallet[style*="display: block"]){
+ height:auto!important;
+ min-height:100%!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ position:static!important;
+ touch-action:pan-y!important;
+}
+body:has(#tab-wallet[style*="display: block"]){overscroll-behavior-y:auto!important}
+#dashboard:has(#tab-wallet[style*="display: block"]),
+#dashboard:has(#tab-wallet[style*="display: block"]) .dash-layout,
+#dashboard:has(#tab-wallet[style*="display: block"]) .dash-main{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+ touch-action:pan-y!important;
+}
+#tab-wallet{
+ min-height:0!important;
+ height:auto!important;
+ max-height:none!important;
+ overflow:visible!important;
+ padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;
+}
+#tab-wallet .wallet-shell{margin:0 auto 12px!important}
+#tab-wallet .wallet-bind-tabs{margin-top:4px!important}
+#tab-wallet #walletUpiPanel{padding:6px 10px 10px!important;margin-top:3px!important}
+#tab-wallet #walletUpiAccount{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:8px!important;width:100%!important;max-width:none!important;margin:0!important;
+}
+#tab-wallet #walletUpiAccount>*{width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important}
+</style>
+
 </head>
 <body>
 
