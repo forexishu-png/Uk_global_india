@@ -3806,7 +3806,7 @@ async function loadPromotionalCredit(){
  }));
  const demoEntries=(demoHistoryResult.data||[]).map(row=>{
   const description=String(row.description||"");
-  const usdtMatch=description.match(/^USDT_RECHARGE\\|amount=([0-9]+(?:\\.[0-9]+)?)\\|ref=([A-Z0-9-]+)/);
+  const usdtMatch=description.match(/^USDT_RECHARGE\|amount=([0-9]+(?:\.[0-9]+)?)\|ref=([A-Z0-9-]+)/);
   const isDepositRequest=row.record_type==="deposit_demo_request"&&description==="Demo request created: demo_deposit";
   const isUsdtDeposit=Boolean(usdtMatch)||isDepositRequest;
   return {
