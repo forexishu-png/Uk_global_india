@@ -2427,6 +2427,31 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 #dashboard .promo-transaction-compact .home-transaction-amount{font-size:14px;font-weight:800}
 @media(max-width:420px){#dashboard .quick-links{gap:14px!important}#dashboard .quick-links>.quick-link-btn{min-width:0!important;flex:1 1 0!important}#dashboard .home-announcement-rotator .announcement-card{flex-basis:86%}}
 </style>
+
+<style id="homePromoCarouselStyles">
+.home-promo-carousel{position:relative;max-width:620px;margin:0 auto 16px;overflow:hidden;border:1px solid #66512e;border-radius:18px;background:#15130f;box-shadow:0 12px 28px #0006;touch-action:pan-y}
+.home-promo-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.home-promo-track::-webkit-scrollbar{display:none}
+.home-promo-slide{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 100%;min-height:190px;padding:22px 18px 27px;overflow:hidden;scroll-snap-align:start}
+.home-promo-slide:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 85% 50%,#d7ae4930,transparent 42%),linear-gradient(115deg,#282014,#14120e 72%)}
+.home-promo-usdt:before{background:radial-gradient(circle at 85% 50%,#169b7240,transparent 43%),linear-gradient(115deg,#11251d,#101511 72%)}
+.home-promo-support:before{background:radial-gradient(circle at 85% 50%,#397fce42,transparent 43%),linear-gradient(115deg,#172238,#111722 72%)}
+.home-promo-copy{position:relative;z-index:1;max-width:72%;min-width:0}
+.home-promo-eyebrow{display:block;margin-bottom:8px;color:#d6b96f;font-size:9px;font-weight:900;letter-spacing:1.35px}
+.home-promo-slide h2{margin:0 0 5px;color:#f8edcf;font-size:clamp(17px,4.5vw,22px);font-weight:850;line-height:1.2}
+.home-promo-headline{display:block;color:#f2cf78;font-size:clamp(19px,5vw,25px);font-weight:950;line-height:1.2}
+.home-promo-slide p{margin:8px 0 5px;color:#d0c5ae;font-size:11px;line-height:1.45}
+.home-promo-slide small{display:block;color:#9e927c;font-size:9px;line-height:1.4}
+.home-promo-slide button{width:auto;margin:12px 0 0;padding:9px 12px;border:1px solid #b18a42;border-radius:8px;background:linear-gradient(110deg,#b18a42,#74521f);color:#17120a;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:none}
+.home-promo-slide button span{padding-left:7px;font-size:14px}
+.home-promo-art{display:grid;place-items:center;flex:0 0 30%;max-width:150px}
+.home-promo-art svg{display:block;width:100%;max-width:145px;height:auto;filter:drop-shadow(0 8px 14px #0005)}
+.home-promo-pagination{position:absolute;bottom:10px;left:18px;display:flex;gap:6px;z-index:2}
+.home-promo-pagination span{display:block;width:6px;height:6px;border-radius:8px;background:#81745b;transition:width .2s ease,background .2s ease}
+.home-promo-pagination span.is-active{width:20px;background:#e1bd68}
+@media(max-width:390px){.home-promo-slide{min-height:178px;padding:18px 12px 27px}.home-promo-copy{max-width:73%}.home-promo-art{flex-basis:27%}.home-promo-art svg{max-width:105px}.home-promo-slide p{font-size:10px}.home-promo-slide small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.home-promo-track{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 
@@ -2578,6 +2603,23 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <div class="dash-layout">
   <main class="dash-main">
    <section id="tab-overview">
+    <div class="home-promo-carousel" id="homePromoCarousel" aria-label="UK Payments Global highlights">
+     <div class="home-promo-track" id="homePromoTrack">
+      <article class="home-promo-slide home-promo-bonus">
+       <div class="home-promo-copy"><span class="home-promo-eyebrow">TASK CENTER · PROMOTIONAL OFFERS</span><h2>Complete UPI / Bank Bind</h2><strong class="home-promo-headline">Explore ₹525 Total Rewards</strong><p>View eligible account tasks and their offer conditions.</p><small>Promotional/demo credit only · no cash value</small><button type="button" onclick="openTab('task',null)">VIEW TASK CENTER <span>→</span></button></div>
+       <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150" role="img"><defs><linearGradient id="promoGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7a0"/><stop offset="1" stop-color="#c28d36"/></linearGradient></defs><circle cx="82" cy="74" r="65" fill="#e9b84a" opacity=".10"/><path d="M35 56 80 30l45 26v8H35z" fill="url(#promoGold)"/><path d="M43 68h74v48H43z" fill="#1a241d" stroke="#e7bd64" stroke-width="3"/><path d="M55 72v35m18-35v35m18-35v35m18-35v35M37 119h88" stroke="#e7bd64" stroke-width="5" stroke-linecap="round"/><circle cx="113" cy="38" r="24" fill="#1e9b6e" stroke="#a7f0c9" stroke-width="3"/><path d="M113 24v28m8-21c-2-5-15-5-16 1-2 8 17 4 16 12-1 7-14 8-18 2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+      </article>
+      <article class="home-promo-slide home-promo-usdt">
+       <div class="home-promo-copy"><span class="home-promo-eyebrow">USDT · DISPLAYED RATE</span><h2>USDT Rate</h2><strong class="home-promo-headline">1 USD = ₹111</strong><p>INR rate currently displayed by UK Payments Global.</p><small>Rates may change; confirm the applicable rate before any transaction.</small></div>
+       <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150"><circle cx="80" cy="75" r="58" fill="#15966d" stroke="#76e2b7" stroke-width="4"/><circle cx="80" cy="75" r="48" fill="none" stroke="#b7f5d9" stroke-width="2" opacity=".6"/><path d="M48 47h64M80 47v67M59 62h42M80 62c-20 0-28 5-28 13s8 12 28 12 28 4 28 12-8 13-28 13-28-5-28-13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+      </article>
+      <article class="home-promo-slide home-promo-support">
+       <div class="home-promo-copy"><span class="home-promo-eyebrow">WE'RE HERE TO HELP</span><h2>Customer Service</h2><strong class="home-promo-headline">Always Here for You</strong><p>Need help with your account or a technical issue?</p><small>Contact our support team through the Support section.</small><button type="button" onclick="openTab('support',null)">CONTACT SUPPORT <span>→</span></button></div>
+       <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150"><circle cx="80" cy="75" r="62" fill="#4b8fe6" opacity=".13"/><path d="M35 81v-8a45 45 0 0 1 90 0v8" fill="none" stroke="#91c5ff" stroke-width="9" stroke-linecap="round"/><rect x="28" y="73" width="25" height="42" rx="11" fill="#2f76c9" stroke="#a8d4ff" stroke-width="3"/><rect x="107" y="73" width="25" height="42" rx="11" fill="#2f76c9" stroke="#a8d4ff" stroke-width="3"/><path d="M120 112c-5 17-22 22-40 22" fill="none" stroke="#a8d4ff" stroke-width="5" stroke-linecap="round"/><circle cx="75" cy="134" r="7" fill="#a8d4ff"/></svg></div>
+      </article>
+     </div>
+     <div class="home-promo-pagination" id="homePromoPagination" aria-label="Carousel slide indicators"><span class="is-active"></span><span></span><span></span></div>
+    </div>
     <div class="home-rate-strip" aria-label="Published rates">
      <div class="home-rate-item"><span>USDT RATE</span><strong>1 USD = ₹111 INR</strong></div>
      <div class="home-rate-divider"></div>
@@ -5064,8 +5106,32 @@ async function loadNotifications(){
  });
 }
 
+let homePromoRotationTimer=null;
+function initHomePromoCarousel(){
+ const track=document.getElementById("homePromoTrack");
+ const pagination=document.getElementById("homePromoPagination");
+ if(!track||!pagination)return;
+ if(homePromoRotationTimer){clearInterval(homePromoRotationTimer);homePromoRotationTimer=null;}
+ const dots=[...pagination.children];
+ let index=0;
+ const showSlide=(next,behavior="smooth")=>{
+  index=(next+dots.length)%dots.length;
+  const slide=track.children[index];
+  if(slide)track.scrollTo({left:slide.offsetLeft-track.offsetLeft,behavior});
+  dots.forEach((dot,i)=>dot.classList.toggle("is-active",i===index));
+ };
+ homePromoRotationTimer=setInterval(()=>showSlide(index+1),4500);
+ track.addEventListener("scroll",()=>{
+  const width=track.clientWidth||1;
+  const next=Math.max(0,Math.min(dots.length-1,Math.round(track.scrollLeft/width)));
+  index=next;dots.forEach((dot,i)=>dot.classList.toggle("is-active",i===index));
+ },{passive:true});
+ track.addEventListener("pointerdown",()=>{if(homePromoRotationTimer){clearInterval(homePromoRotationTimer);homePromoRotationTimer=null;}});
+ track.addEventListener("pointerup",()=>{if(!homePromoRotationTimer)homePromoRotationTimer=setInterval(()=>showSlide(index+1),4500);});
+}
 let homeAnnouncementRotationTimer=null;
 async function loadAnnouncements(){
+ initHomePromoCarousel();
  const host=document.getElementById("announcementBanner");
  if(!host || !activeUser) return;
  if(homeAnnouncementRotationTimer){clearInterval(homeAnnouncementRotationTimer);homeAnnouncementRotationTimer=null;}
