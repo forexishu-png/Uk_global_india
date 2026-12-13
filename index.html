@@ -2814,6 +2814,14 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><h2>Admin Dashboard</h2><p class="welcome">Customer lookup, support and account notices.</p></div><span class="account-pill">ADMIN ACCESS</span></div>
     <div class="admin-warning">Payment gateway is not enabled. This portal does not receive, hold or transfer customer funds. Temporary notices do not block login.</div>
+    <div class="panel" id="temporaryTestingAccountsPanel">
+     <h3>Temporary Testing Accounts</h3>
+     <p class="welcome">Generate a normal customer-style login for testing. Each account expires after 60 minutes and is automatically deleted. Use dummy test values only; never enter real bank/UPI credentials, banking OTPs or PINs.</p>
+     <button type="button" id="generateTestingAccountBtn" onclick="generateTestingAccount()">Generate Testing ID</button>
+     <div id="testAccountCredentials" class="admin-list" aria-live="polite"></div>
+     <div class="admin-subhead">Recent testing accounts</div>
+     <div id="testAccountList" class="admin-list"><p class="status-note">Loading testing accounts...</p></div>
+    </div>
     <div class="stats-grid">
      <div class="stat-card"><div class="stat-label">Registered customers</div><div class="stat-value" id="adminCustomerCount">—</div></div>
      <div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="adminTotal">—</div></div>
@@ -4738,7 +4746,7 @@ function openTab(name,button){
  if(name === "support") loadMySupportCases();
   if(name === "task") loadTaskCenter();
  if(name === "support-admin") { loadAdminCases(); if(isUpiSupportOwner)loadOwnerUpiBindingRequests(); }
- if(name === "admin") { loadAdminDashboard(); loadAdminCases(); loadAdminTasks(); if(isUpiSupportOwner)loadOwnerUpiBindingRequests(); }
+ if(name === "admin") { loadAdminDashboard(); loadAdminCases(); loadAdminTasks(); loadTestAccounts(); if(isUpiSupportOwner)loadOwnerUpiBindingRequests(); }
  if(name === "notifications") loadNotifications();
  if(name === "faq") closeAccountMenu();
  if(name === "admin") { loadAdminAnnouncements(); loadAdminAudit(); }
@@ -5403,6 +5411,56 @@ async function runAdminPromotionalAdjustment(targetUid,amount,direction,reason,a
   return null;
  }
 }
+
+function escapeTestAccountHtml(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+async function loadTestAccounts(){
+ if(!isSupportAdmin)return;
+ const root=document.getElementById("testAccountList");
+ if(!root)return;
+ root.textContent="Loading testing accounts...";
+ const {data,error}=await client.functions.invoke("admin-test-account",{method:"GET"});
+ if(error||!data||!Array.isArray(data.accounts)){
+  root.textContent=data?.error||error?.message||"Could not load testing accounts.";
+  return;
+ }
+ if(!data.accounts.length){root.innerHTML='<p class="status-note">No testing accounts have been generated.</p>';return;}
+ root.innerHTML=data.accounts.map(account=>{
+  const expired=Date.parse(account.expires_at)<=Date.now();
+  const expiry=Number.isFinite(Date.parse(account.expires_at))?new Date(account.expires_at).toLocaleString():"Unavailable";
+  return '<div class="admin-ticket"><div class="admin-ticket-head"><span class="admin-ticket-title">'+escapeTestAccountHtml(account.username)+'</span><span class="admin-status '+(expired?"status-closed":"status-resolved")+'">'+(expired?"Expired · cleanup pending":"Active")+'</span></div><div class="admin-ticket-meta">Created: '+escapeTestAccountHtml(new Date(account.created_at).toLocaleString())+'<br>Expires: '+escapeTestAccountHtml(expiry)+'<br>UID: '+escapeTestAccountHtml(account.user_id)+'</div></div>';
+ }).join("");
+}
+async function generateTestingAccount(){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const button=document.getElementById("generateTestingAccountBtn");
+ const output=document.getElementById("testAccountCredentials");
+ if(button){button.disabled=true;button.textContent="Generating...";}
+ if(output)output.textContent="Creating temporary customer account...";
+ try{
+  const {data,error}=await client.functions.invoke("admin-test-account",{method:"POST",body:{}});
+  if(error||!data?.success)throw new Error(data?.error||error?.message||"Testing account creation failed.");
+  if(output){
+   output.innerHTML='<div class="admin-ticket"><div class="admin-ticket-title">Testing account created</div><div class="admin-ticket-body">Username: <strong>'+escapeTestAccountHtml(data.username)+'</strong><br>Password: <strong>'+escapeTestAccountHtml(data.password)+'</strong><br>Expires: '+escapeTestAccountHtml(new Date(data.expires_at).toLocaleString())+'</div><p class="status-note">Password is shown only once. Copy and save it now. Use dummy test values only; this account must not be used for real banking or payment activity.</p><button type="button" class="secondary" onclick="copyTestingCredentials()">Copy credentials</button></div>';
+   window.ukpgLastTestCredentials="Username: "+data.username+"\nPassword: "+data.password+"\nExpires: "+new Date(data.expires_at).toLocaleString();
+  }
+  message("Temporary testing account created. Expires in 60 minutes.","success",6000);
+  await loadTestAccounts();
+ }catch(error){
+  if(output)output.textContent=error.message||"Could not create testing account.";
+  message(error.message||"Testing account creation failed.","error",6000);
+ }finally{
+  if(button){button.disabled=false;button.textContent="Generate Testing ID";}
+ }
+}
+async function copyTestingCredentials(){
+ const value=window.ukpgLastTestCredentials;
+ if(!value)return message("No new credentials to copy.","error");
+ try{await navigator.clipboard.writeText(value);message("Testing credentials copied.","success");}
+ catch(_){message("Copy unavailable. Select and copy the credentials manually.","error");}
+}
+
 async function loadAdminDashboard(){
  if(!isSupportAdmin)return;
  const [customers,ticketResult,announcementResult]=await Promise.all([
