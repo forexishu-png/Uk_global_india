@@ -1443,6 +1443,51 @@ input,select,textarea{min-width:0}
 /* Promotional transaction amounts and premium Task Center wallet cards */
 .home-transaction-row.promo-transaction-compact{align-items:center;gap:12px}.home-transaction-copy{min-width:0;flex:1}.home-transaction-amount{font-size:14px;font-weight:900;white-space:nowrap}.promo-task-card{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:13px!important;border:1px solid #66512d!important;border-radius:15px!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;box-shadow:0 8px 22px #0006!important}.promo-task-brand{display:flex;align-items:center;gap:11px;min-width:0;color:#f1e5c9;font-weight:750;font-size:13px}.promo-task-brand>span{display:flex;align-items:center;gap:10px;min-width:0}.promo-task-brand img{width:28px;height:28px;object-fit:contain}.promo-task-action{display:flex;align-items:center;gap:10px;flex:0 0 auto}.promo-task-amount{color:#8ee5a0;font-size:16px;font-weight:900;white-space:nowrap}.promo-task-claim{width:auto;min-width:78px;margin:0;padding:9px 12px;border:1px solid #b18a42;border-radius:10px;background:linear-gradient(145deg,#ffe49a,#c89d43);color:#20180b;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 3px 0 #68491a}.promo-task-claim:disabled{background:#173d2b;color:#a9edbf;border-color:#477b55;box-shadow:none;opacity:1}.promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;color:#e3ffeb!important;border:1px solid #58b77c!important;box-shadow:0 0 12px #38c87955!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}.promo-task-claim.is-claimed .claim-check{font-size:15px;line-height:1;font-weight:1000}@media(max-width:420px){.promo-task-card{gap:7px;padding:10px!important}.promo-task-brand{font-size:12px;gap:7px}.promo-task-action{gap:7px}.promo-task-amount{font-size:14px}.promo-task-claim{min-width:68px;padding:8px 9px;font-size:9px}}
 </style>
+<style id="premiumRewardCenterStyles">
+/* UI-only Reward Center refresh. Existing reward IDs, values, and handlers remain untouched. */
+#tab-task{max-width:820px;margin:0 auto}
+#tab-task .task-page-heading{position:relative;overflow:hidden;margin:0 0 18px;padding:18px 20px;border:1px solid #806638;border-radius:18px;background:radial-gradient(ellipse at 92% 8%,#70542655,transparent 42%),linear-gradient(125deg,#282116,#171511 62%,#100f0d);box-shadow:0 12px 28px #0007,inset 0 1px #ffffff0d}
+#tab-task .task-page-heading:after{content:"✦";position:absolute;right:20px;top:4px;color:#e5c47720;font-size:76px;line-height:1;pointer-events:none}
+#tab-task .task-page-title{position:relative;z-index:1}
+#tab-task .task-page-logo{width:48px;height:48px;flex-basis:48px;border:1px solid #c49a4c;border-radius:15px;background:radial-gradient(circle at 30% 20%,#9b783d,#392a15 75%);color:#ffe8ad;font-size:27px;box-shadow:0 0 18px #d9b45b30,inset 0 1px #fff3}
+#tab-task .task-page-title h2{font-size:25px;letter-spacing:-.4px;color:#fff0c9}
+#tab-task .task-page-title .welcome{color:#c0b397;font-size:12px}
+#tab-task .account-pill{position:relative;z-index:1;border-color:#92713c;background:#d9b45b16;color:#f0d58d;font-size:9px;letter-spacing:.8px}
+#tab-task>div:has(#taskPromotionalTotal){position:relative!important;isolation:isolate;margin:0 0 18px!important;padding:23px 22px!important;border:1px solid #a98743!important;border-radius:20px!important;background:radial-gradient(ellipse at 92% 0%,#a27a3544,transparent 42%),linear-gradient(130deg,#302719,#171512 72%)!important;box-shadow:0 15px 34px #0008,inset 0 1px #fff2!important}
+#tab-task>div:has(#taskPromotionalTotal):after{content:"✦";position:absolute;z-index:-1;right:20px;top:13px;color:#f4d58b20;font-size:76px;line-height:1}
+#tab-task>div:has(#taskPromotionalTotal)>div:first-child{font-size:10px!important;letter-spacing:1.7px!important;color:#e4c477!important}
+#taskPromotionalTotal{font-size:clamp(36px,8vw,46px)!important;line-height:1.1;text-shadow:0 0 22px #d9b45b2a}
+#taskPromotionalCount{display:inline-flex;margin-top:10px!important;padding:6px 9px;border:1px solid #6e592f;border-radius:99px;background:#0d0c0a66;color:#d6c39a!important}
+.reward-section-heading{display:flex;align-items:center;gap:11px;margin:22px 2px 11px;padding:0 2px}
+.reward-section-heading>span{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border:1px solid #92713c;border-radius:10px;background:linear-gradient(145deg,#5c4624,#241b10);color:#f5d98e;font-size:11px;font-weight:900}
+.reward-section-heading>div{display:flex;flex-direction:column;gap:3px}
+.reward-section-heading strong{color:#f4dfaa;font-size:15px}
+.reward-section-heading small{color:#a99c80;font-size:10px}
+#tab-task #claimDemoSignupBonus,#tab-task #claimDemoNewUserBonus,#tab-task #claimDemoBankBindBonus{position:relative;min-height:54px;margin:0 0 10px!important;padding:15px 17px!important;border:1px solid #806638!important;border-radius:15px!important;background:linear-gradient(115deg,#302719,#171512 76%)!important;color:#f6e4bc!important;text-align:left;box-shadow:0 8px 20px #0006,inset 0 1px #fff1!important}
+#tab-task #claimDemoSignupBonus strong{color:#9be5ad!important;font-size:17px}
+#tab-task .new-user-bonus-btn{margin:0 0 8px!important;padding:13px 16px!important;border:1px solid #806638!important;border-radius:15px!important;background:linear-gradient(115deg,#302719,#171512 76%)!important;box-shadow:0 8px 20px #0006!important}
+#tab-task .new-user-bonus-icon{border:1px solid #a17d43;box-shadow:0 0 12px #d9b45b20}
+#tab-task .new-user-bonus-amount{color:#9be5ad}
+#tab-task [aria-label="Claim Bank Bind Bonus ₹77"]{border:1px solid #806638!important;border-radius:15px!important;background:linear-gradient(115deg,#302719,#171512 76%)!important}
+#tab-task>div:has(>div>article[onclick*="completeDemoTaskAndClaim"]){margin:0 0 22px!important;padding:15px;border:1px solid #4f4129;border-radius:17px;background:linear-gradient(145deg,#1b1915,#100f0d);box-shadow:0 9px 24px #0005}
+#tab-task>div:has(>div>article[onclick*="completeDemoTaskAndClaim"])>div:first-child{margin-bottom:13px!important;padding-bottom:11px;border-bottom:1px solid #51432b}
+#tab-task>div:has(>div>article[onclick*="completeDemoTaskAndClaim"])>div:first-child h3{font-size:15px!important;letter-spacing:.1px}
+#tab-task .promo-task-card{border-color:#66512d!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;transition:transform .18s,border-color .18s,box-shadow .18s}
+#tab-task .promo-task-card:active{transform:scale(.99)}
+#tab-task .promo-task-amount{font-size:16px}
+#tab-task .promo-task-claim{min-height:36px}
+#tab-task .promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;border-color:#58b77c!important;color:#e3ffeb!important}
+@media(max-width:520px){
+ #tab-task .task-page-heading{padding:15px 13px}
+ #tab-task .task-page-title{gap:10px}
+ #tab-task .task-page-title h2{font-size:21px}
+ #tab-task .task-page-logo{width:42px;height:42px;flex-basis:42px}
+ #tab-task .account-pill{font-size:8px;padding:6px 8px}
+ #tab-task>div:has(#taskPromotionalTotal){padding:20px 17px!important}
+ #tab-task>div:has(>div>article[onclick*="completeDemoTaskAndClaim"]){padding:11px}
+ .reward-section-heading{margin-top:19px}
+}
+</style>
 <style id="ownerUpiAdminControlStyles">
 #ownerUpiControlFloat{display:none;position:fixed;right:92px;bottom:112px;z-index:10002;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #8ed4a7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#286b4a,#103522 72%);color:#e5ffed;font-size:25px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #4bd18b55;place-items:center}
 #ownerUpiControlPanel{display:none;position:fixed;right:18px;bottom:184px;z-index:10001;width:min(430px,calc(100vw - 28px));max-height:min(68vh,650px);overflow:auto;padding:15px;border:1px solid #438c61;border-radius:18px;background:linear-gradient(155deg,#14271d,#0d100e 72%);color:#e8f8ec;box-shadow:0 18px 55px #000c}
@@ -2101,7 +2146,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <span class="quick-link-icon usdt-icon" aria-hidden="true">₮</span><span class="quick-link-copy usdt-copy"><small class="usdt-rate"><b>₹111</b></small></span>
      </button>
      <button class="quick-link-btn task-center-quick-link" type="button" onclick="openTab('task',null)">
-      <span class="quick-link-icon task-icon" aria-hidden="true"><span class="task-logo-mark">▤</span></span><span class="quick-link-copy task-glow-copy"><strong>TASK<br>CENTER</strong></span>
+      <span class="quick-link-icon task-icon" aria-hidden="true"><span class="task-logo-mark">▤</span></span><span class="quick-link-copy task-glow-copy"><strong>REWARD<br>CENTER</strong></span>
      </button>
     </div>
     <div class="transactions-preview">
@@ -2249,17 +2294,18 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
      <div class="task-page-heading">
       <div class="task-page-title">
-       <span class="task-page-logo" aria-hidden="true">📋</span>
-       <div><h2>Task Center</h2><p class="welcome">Explore promotional offers and wallet tasks in one place.</p></div>
+       <span class="task-page-logo" aria-hidden="true">✦</span>
+       <div><h2>Reward Center</h2><p class="welcome">Your promotional rewards and wallet offers, all in one place.</p></div>
       </div>
-      <span class="account-pill">PROMOTIONAL OFFERS</span>
+      <span class="account-pill">REWARDS &amp; MISSIONS</span>
      </div>
      <div style="position:relative;overflow:hidden;margin:0 0 22px;padding:22px 20px;border:1px solid #a98743;border-radius:18px;background:radial-gradient(circle at 90% 0%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005">
-      <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">TOTAL PROMOTIONAL OFFERS</div>
+      <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">TOTAL PROMOTIONAL REWARD VALUE</div>
       <div id="taskPromotionalTotal" style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹525</div>
       <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">11 promotional offers</div>
      </div>
-     <button type="button" id="claimDemoSignupBonus" onclick="claimDemoPromotionalBonus('signup-bonus',99,'Signup Bonus')" style="display:block;width:100%;margin:0 0 12px;padding:16px;border:1px solid #b18a42;border-radius:14px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900;text-align:left">🎉 Signup Bonus <strong style="float:right">₹99</strong><small style="display:block;margin-top:5px;color:#d8c28f;font-weight:600">Promotional credit · No cash value</small></button>
+     <div class="reward-section-heading"><span>01</span><div><strong>Account Rewards</strong><small>Your existing welcome and account bonuses</small></div></div>
+      <button type="button" id="claimDemoSignupBonus" onclick="claimDemoPromotionalBonus('signup-bonus',99,'Signup Bonus')" style="display:block;width:100%;margin:0 0 12px;padding:16px;border:1px solid #b18a42;border-radius:14px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900;text-align:left">🎉 Signup Bonus <strong style="float:right">₹99</strong><small style="display:block;margin-top:5px;color:#d8c28f;font-weight:600">Promotional credit · No cash value</small></button>
      <div class="new-user-bonus-btn" role="button" tabindex="0" aria-label="Claim New User Bonus ₹77" onclick="claimDemoPromotionalBonus('new-user',77,'New User Bonus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();claimDemoPromotionalBonus('new-user',77,'New User Bonus')}" style="width:100%;max-width:none;margin:0 0 8px;cursor:pointer;position:relative;z-index:2;pointer-events:auto">
  <span class="new-user-bonus-icon" aria-hidden="true">🎁</span>
  <span class="new-user-bonus-copy"><strong>New User Bonus</strong><small>Promotional credit · No cash value</small></span>
