@@ -4093,9 +4093,8 @@ async function chooseWalletUpiApp(name){
 }
 function closeUpiSupportModal(){
  const modal=document.getElementById("upiSupportModal");if(modal)modal.hidden=true;
- if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
  if(upiRetryCountdownInterval){clearInterval(upiRetryCountdownInterval);upiRetryCountdownInterval=null;}
- upiBindingActiveRequestId=null;
+ // Keep watching the submitted request while the customer navigates the site.
 }
 async function submitUpiBindingRequest(){
  if(!activeUser)return message("Please sign in again.","error");
@@ -4124,7 +4123,7 @@ async function submitUpiBindingRequest(){
   await loadWalletUpiAccount();
   await loadCustomerUpiBindingChat();
   if(upiBindingChatPoll)clearInterval(upiBindingChatPoll);
-  upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,4000);
+  upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,1500);
   message("Request submitted. You can now chat with Customer Service.","success");
  }catch(error){message("Could not submit request: "+(error.message||"Please try again."),"error");}
  finally{if(button){button.disabled=false;button.textContent="Verify Now";}}
@@ -4148,6 +4147,34 @@ function renderCustomerUpiReviewAnimation(request){
  };
  tick();upiReviewCountdownInterval=setInterval(tick,1000);
 }
+function showUpiFullScreenSuccess(){
+ const overlay=document.getElementById("bankBindSuccess");
+ if(!overlay)return;
+ const card=overlay.querySelector(".bank-bind-success-card");
+ const title=overlay.querySelector(".bank-bind-success-title");
+ const subtitle=overlay.querySelector(".bank-bind-success-subtitle");
+ if(!card)return;
+ // Move the fixed overlay to body so hidden wallet tabs cannot suppress it.
+ if(overlay.parentElement!==document.body)document.body.appendChild(overlay);
+ if(title)title.textContent="UPI Bound Successfully";
+ if(subtitle)subtitle.textContent="Your UPI account is confirmed and active in your wallet.";
+ let countdown=card.querySelector(".upi-fullscreen-redirect-countdown");
+ if(!countdown){countdown=document.createElement("div");countdown.className="upi-fullscreen-redirect-countdown";countdown.style.cssText="margin-top:18px;color:#e7d6a5;font-size:14px;font-weight:900;letter-spacing:1px";card.appendChild(countdown);}
+ if(window.ukpgUpiRedirectTimer){clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;}
+ overlay.setAttribute("aria-hidden","false");overlay.classList.add("show");
+ let seconds=3;
+ const tick=()=>{
+  countdown.textContent=seconds>0?"Opening wallet in "+seconds+"...":"Opening wallet...";
+  if(seconds<=0){
+   clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;
+   if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
+   setTimeout(()=>{overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true");},650);
+   return;
+  }
+  seconds--;
+ };
+ tick();window.ukpgUpiRedirectTimer=setInterval(tick,1000);
+}
 async function loadCustomerUpiBindingChat(){
  if(!activeUser||!upiBindingActiveRequestId)return;
  const host=document.getElementById("upiBindingCustomerMessages");if(!host)return;
@@ -4169,36 +4196,9 @@ async function loadCustomerUpiBindingChat(){
   if(request.status==="resolved"&&request.owner_decision==="confirmed"&&!upiBindingCompletionHandled){
    upiBindingCompletionHandled=true;
    if(upiReviewCountdownInterval){clearInterval(upiReviewCountdownInterval);upiReviewCountdownInterval=null;upiReviewCountdownRequestId=null;}
-   message("UPI wallet confirmed successfully.","success",5000);
-   await loadWalletUpiAccount();
-   if(decision){
-    decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();
-    addTicketText(decision,"div","upi-binding-success-mark","✓");
-    addTicketText(decision,"strong","","UPI wallet confirmed successfully");
-    addTicketText(decision,"p","","Your UPI account has been confirmed by the admin and is now available in your wallet.");
-    const countdown=addTicketText(decision,"small","upi-binding-redirect-note","Redirecting in 4...");
-    let seconds=4;
-    const tick=()=>{
-     countdown.textContent=seconds>0?"Redirecting in "+seconds+"...":"Redirecting now...";
-     if(seconds<=0){
-      clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;
-      if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
-      return;
-     }
-     seconds--;
-    };
-    tick();window.ukpgUpiRedirectTimer=setInterval(tick,1000);
-   }
-   const walletSuccess=document.getElementById("bankBindSuccess");
-   if(walletSuccess&&document.getElementById("tab-wallet")?.style.display!=="none"){
-    const title=walletSuccess.querySelector(".bank-bind-success-title");
-    const subtitle=walletSuccess.querySelector(".bank-bind-success-subtitle");
-    if(title)title.textContent="UPI Bound Successfully";
-    if(subtitle)subtitle.textContent="Your UPI account has been confirmed and added to your wallet.";
-    walletSuccess.setAttribute("aria-hidden","false");walletSuccess.classList.add("show");
-    setTimeout(()=>{walletSuccess.classList.remove("show");walletSuccess.setAttribute("aria-hidden","true");},2600);
-   }
    if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
+   await loadWalletUpiAccount();
+   showUpiFullScreenSuccess();
   }else if(request.status==="rejected"){
    if(upiReviewCountdownInterval){clearInterval(upiReviewCountdownInterval);upiReviewCountdownInterval=null;upiReviewCountdownRequestId=null;}
    if(request.retry_after)showCustomerUpiRetryCountdown(request.retry_after);
@@ -4393,6 +4393,10 @@ async function loadWalletUpiAccount(){
   client.from("upi_binding_requests").select("id,account_holder,upi_id,app_name,status,owner_decision,retry_after,updated_at,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
  if(error){host.textContent="UPI details could not be loaded. Please refresh and try again.";return;}
+ if(latestRequest?.id&&!upiBindingCompletionHandled){
+  upiBindingActiveRequestId=latestRequest.id;
+  if(!upiBindingChatPoll)upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,1500);
+ }
  const accounts=Array.isArray(data)?data:[];const linkCount=document.getElementById("walletUpiLinkCount");if(linkCount)linkCount.textContent="LINK "+Math.min(accounts.length,5)+"/5";host.replaceChildren();
  if(walletPendingUpiTimer){clearInterval(walletPendingUpiTimer);walletPendingUpiTimer=null;}
  if(["pending","in_progress","resolved"].includes(latestRequest?.status)&&!latestRequest?.owner_decision&&latestRequest?.upi_id)renderWalletPendingUpiVerification(host,latestRequest);
