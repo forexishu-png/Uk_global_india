@@ -4971,8 +4971,7 @@ async function runAdminPromotionalAdjustment(targetUid,amount,direction,reason,a
  if(!Number.isFinite(value)||value<=0||value>1000000)return message("Enter a valid amount up to ₹10,00,000.","error");
  if(!["credit","debit"].includes(kind))return message("Choose Credit or Debit.","error");
  if(note.length<4||note.length>180)return message("Reason must be 4–180 characters.","error");
- const confirmText=(kind==="credit"?"CREDIT":"DEBIT")+" ₹"+value.toFixed(2)+" promotional balance for UID "+uid+"? Display-only promotional balance; no cash value.";
- if(!confirm(confirmText))return;
+ // Admin action applies immediately after clicking Credit or Debit. Amount and reason are validated above.
  try{
   const {data,error}=await client.rpc("admin_adjust_promotional_balance",{
    p_target_uid:uid,p_amount_inr:value,p_direction:kind,p_description:note
@@ -5073,15 +5072,11 @@ async function searchAdminCustomer(){
  });
  const quickActions=addTicketText(promoPanel,"div","admin-action-grid","");
  adminButton(quickActions,"⚡ Quick Credit",async()=>{
-  const amount=prompt("Promotional credit amount (₹):");if(amount===null)return;
-  const reason=prompt("Reason for promotional credit (4–180 characters):","Admin promotional credit");if(reason===null)return;
-  const result=await runAdminPromotionalAdjustment(p.uid,amount,"credit",reason,async()=>{});
+  const result=await runAdminPromotionalAdjustment(p.uid,amountInput.value,"credit",reasonInput.value,async()=>{amountInput.value="";reasonInput.value="";});
   if(result)await searchAdminCustomer();
  });
  adminButton(quickActions,"⚡ Quick Debit",async()=>{
-  const amount=prompt("Promotional debit amount (₹):");if(amount===null)return;
-  const reason=prompt("Reason for promotional debit (4–180 characters):","Admin promotional debit");if(reason===null)return;
-  const result=await runAdminPromotionalAdjustment(p.uid,amount,"debit",reason,async()=>{});
+  const result=await runAdminPromotionalAdjustment(p.uid,amountInput.value,"debit",reasonInput.value,async()=>{amountInput.value="";reasonInput.value="";});
   if(result)await searchAdminCustomer();
  });
  addTicketText(card,"div","admin-subhead","Bank accounts · masked view");
