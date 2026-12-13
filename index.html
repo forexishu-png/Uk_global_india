@@ -2133,7 +2133,37 @@ body:has(#tab-wallet[style*="display: block"]){overscroll-behavior-y:auto!import
  #upiAppPicker.upi-picker-modal,#upiAppPicker .upi-picker-card{animation:none!important}
  #upiAppPicker .upi-app-choice{transition:none!important}
 }
-</style>
+
+/* Final layout correction: true viewport-centred picker + normal page scrolling */
+#upiAppPicker.upi-picker-modal{
+ position:fixed!important;inset:0!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;
+ padding:16px!important;overflow-y:auto!important;overflow-x:hidden!important;
+}
+#upiAppPicker .upi-picker-card{
+ flex:0 0 auto!important;width:min(410px,calc(100vw - 32px))!important;
+ max-height:calc(100dvh - 32px)!important;height:auto!important;
+ margin:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+}
+@media(max-width:380px){
+ #upiAppPicker.upi-picker-modal{align-items:center!important;justify-content:center!important;padding:12px!important}
+ #upiAppPicker .upi-picker-card{max-height:calc(100dvh - 24px)!important}
+}
+@media(hover:none){
+ html:has(#dashboard[style*="display: block"]),
+ body:has(#dashboard[style*="display: block"]):not(.upi-picker-open){
+  height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;
+  position:static!important;touch-action:pan-y!important;
+ }
+ body:has(#dashboard[style*="display: block"]):not(.upi-picker-open) #dashboard{
+  height:auto!important;min-height:0!important;overflow:visible!important;
+ }
+ body:has(#dashboard[style*="display: block"]):not(.upi-picker-open) #dashboard .dash-main{
+  height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
+  touch-action:pan-y!important;
+ }
+}
+
 
 </head>
 <body>
