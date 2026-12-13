@@ -1395,6 +1395,7 @@ input,select,textarea{min-width:0}
 
 
 /* UKPG VIP membership page */
+.ukp-vip-mini[role="button"]{cursor:pointer;touch-action:manipulation;pointer-events:auto;user-select:none}.ukp-vip-mini[role="button"]:focus-visible{outline:2px solid #f3d98e;outline-offset:4px}.ukp-vip-mini[role="button"]:active{transform:scale(.985)}
 .ukp-vip-page{width:min(820px,100%);background:linear-gradient(150deg,#1d1a14,#0b0b0a)!important;border-color:#806638!important}
 .ukp-vip-current{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:14px 16px;border:1px solid #98763b;border-radius:14px;background:linear-gradient(110deg,#302516,#17130d)}
 .ukp-vip-current small,.ukp-vip-reward small{display:block;color:#b8a57e;font-size:9px;font-weight:800;letter-spacing:1px}
@@ -2654,7 +2655,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
      <div class="balance-label" id="balanceLabel" style="font-size:25px!important;font-weight:900!important;letter-spacing:.2px!important;text-transform:none!important;line-height:1.15">Available Balance</div>
      <div class="balance-amount" id="availableBalance">₹0.00</div>
-     <div class="ukp-vip-mini" aria-label="Promotional VIP level one Shadow">
+     <div class="ukp-vip-mini" role="button" tabindex="0" aria-label="Open VIP membership details" onclick="openVipTaskCenter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openVipTaskCenter();}">
       <span class="ukp-vip-crest" aria-hidden="true">
        <svg viewBox="0 0 48 52" role="img" aria-label="Shadow rank crest"><path d="M24 2 44 10v15c0 12-8 20-20 25C12 45 4 37 4 25V10L24 2Z" fill="url(#ukpVipGold)" stroke="#f6df9c" stroke-width="1.5"/><path d="M13 18 19 23 24 13 29 23 35 18 32 34H16L13 18Z" fill="#20170b" stroke="#4b3514" stroke-width="1"/><path d="M19 38h10" stroke="#20170b" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="ukpVipGold" x1="4" y1="2" x2="44" y2="50"><stop stop-color="#fff0b8"/><stop offset=".48" stop-color="#d6a94e"/><stop offset="1" stop-color="#79501d"/></linearGradient></defs></svg>
       </span>
