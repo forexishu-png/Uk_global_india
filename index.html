@@ -2691,7 +2691,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div style="background:#211d14;border:1px solid #4a3d25;border-radius:13px;padding:11px;margin-bottom:10px">
       <div style="font-size:10px;letter-spacing:1.4px;color:#bda66f">SELECTED NETWORK</div><strong id="usdtDemoNetwork" style="display:block;margin-top:6px;font-size:17px;color:#f0d18a">TRON · TRC20</strong>
      </div>
-     <div style="display:flex;align-items:center;gap:7px;background:#101010;border:1px solid #484034;border-radius:9px;padding:6px 8px;margin-top:4px"><span style="font-size:11px;color:#bda66f;white-space:nowrap">Crypto ID:</span><code id="usdtDemoAddress" style="font-size:12px;color:#e6d5ad;flex:1">example</code><button type="button" onclick="copyUsdtDemoAddress()" style="width:auto;margin:0;padding:5px 8px;border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:7px;font-size:10px;font-weight:700;box-shadow:none">COPY</button></div>
+     <div style="display:flex;align-items:center;gap:7px;background:#101010;border:1px solid #484034;border-radius:9px;padding:6px 8px;margin-top:4px"><span style="font-size:11px;color:#bda66f;white-space:nowrap">Demo address:</span><code id="usdtDemoAddress" style="font-size:12px;color:#e6d5ad;flex:1">TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY</code><button type="button" onclick="copyUsdtDemoAddress()" style="width:auto;margin:0;padding:5px 8px;border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:7px;font-size:10px;font-weight:700;box-shadow:none">COPY</button></div>
      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Type</span><strong id="usdtDemoNetworkType">Network selected above</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Status</span><strong style="color:#e2bd6c">NOT SUBMITTED</strong></div>
      <div style="margin-top:12px;background:#101010;border-radius:9px;padding:10px 11px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">DEMO ID</div><strong id="usdtDemoReference" style="display:block;font-size:16px;letter-spacing:1px;margin-top:5px;color:#e7d5a8;overflow-wrap:anywhere">UKP-00000000</strong></div>
@@ -6328,11 +6328,11 @@ function showUsdtDemoNotice(){
  document.getElementById("usdtDemoReference").textContent=ref;
  document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
  document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
- document.getElementById("usdtDemoAddress").textContent="example";
+ document.getElementById("usdtDemoAddress").textContent="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
  calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
 }
 function copyUsdtDemoAddress(){
- const value="example";
+ const value="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>alert("Example crypto ID copied. Demo only." )).catch(()=>alert(value));}
  else alert(value);
 }
