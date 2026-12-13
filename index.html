@@ -1984,6 +1984,55 @@ button,[role="button"]{-webkit-tap-highlight-color:transparent}
 .usdt-quick-link .usdt-rate b{font-size:17px;color:#63d6a9}
 @media(max-width:380px){.usdt-quick-link{min-width:64px;padding:7px 8px!important}.usdt-quick-link .usdt-icon{width:34px!important;height:34px!important;flex-basis:34px!important}.usdt-quick-link .usdt-rate b{font-size:16px}}
 </style>
+
+<style id="wallet-upi-vertical-layout-fix">
+/* UPI account list: top aligned, single vertical column, compact spacing */
+#tab-wallet .wallet-shell{margin-top:0!important}
+#tab-wallet .wallet-bind-tabs{margin-top:6px!important;margin-bottom:4px!important}
+#tab-wallet #walletUpiPanel{
+ padding:8px 10px 12px!important;
+ margin-top:4px!important;
+ text-align:left!important;
+}
+#tab-wallet #walletUpiAccount{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ justify-content:flex-start!important;
+ gap:9px!important;
+ width:100%!important;
+ max-width:none!important;
+ margin:0!important;
+ padding:0!important;
+}
+#tab-wallet #walletUpiAccount>.wallet-upi-card,
+#tab-wallet #walletUpiAccount>article{
+ display:block!important;
+ flex:0 0 auto!important;
+ width:100%!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+ margin:0!important;
+}
+#tab-wallet #walletUpiAccount:empty{display:none!important}
+#tab-wallet .wallet-upi-heading-row{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:9px!important;
+ margin:12px 0 7px!important;
+ padding:0!important;
+}
+#tab-wallet .wallet-upi-add-cta{margin:0!important}
+#tab-wallet .upi-security-note{margin:12px 0 0!important}
+@media(max-width:520px){
+ #tab-wallet #walletUpiPanel{padding:6px 8px 10px!important}
+ #tab-wallet #walletUpiAccount{gap:8px!important}
+ #tab-wallet #walletUpiAccount>.wallet-upi-card,
+ #tab-wallet #walletUpiAccount>article{width:100%!important;max-width:none!important}
+}
+</style>
+
 </head>
 <body>
 
