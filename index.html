@@ -3805,7 +3805,7 @@ async function loadPromotionalCredit(){
   refLabel:"TRX ID: "+String(row.transaction_id||"—"),type:"Promotional Credit",recordType:"credit"
  }));
  const demoEntries=(demoHistoryResult.data||[]).map(row=>{
-  const usdtMatch=String(row.description||"").match(/^USDT_RECHARGE\|amount=([0-9]+(?:\\.[0-9]+)?)\|ref=([A-Z0-9-]+)/);
+  const usdtMatch=String(row.description||"").match(/^USDT_RECHARGE\|amount=([0-9]+(?:\.[0-9]+)?))\|ref=([A-Z0-9-]+)/);
   return {
    amount:Number(row.amount_inr)||0,
    title:usdtMatch?"USDT":(row.description||String(row.record_type||"Demo activity").replace(/_/g," ")),
@@ -3842,7 +3842,7 @@ async function loadPromotionalCredit(){
    const left=document.createElement("div");left.className="home-transaction-copy";
    const name=document.createElement("div");name.className="home-transaction-title";name.textContent=entry.title||"Account activity";
    const trx=document.createElement("div");trx.className="home-transaction-meta";trx.textContent=entry.refLabel||"Promotional/demo record";
-   if(entry.status)trx.textContent+=" · "+String(entry.status).replace(/_/g," ");
+   if(entry.status){trx.textContent+=" · "+String(entry.status).replace(/_/g," ").toUpperCase();if(isUsdt){trx.style.color="#e7bd58";trx.style.fontWeight="800";}}
    left.append(name,trx);
    const row=document.createElement("article");row.className="home-transaction-row promo-transaction-compact";
    row.append(left,amount);target.appendChild(row);
