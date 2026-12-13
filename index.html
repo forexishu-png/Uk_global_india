@@ -1518,51 +1518,7 @@ input,select,textarea{min-width:0}
 .header-language-toggle{width:auto;min-width:58px;margin:0;padding:9px 8px;border:1px solid #705a30;border-radius:10px;background:#211c12;color:#f3d98e;box-shadow:none;font-size:11px;font-weight:800;white-space:nowrap}.header-language-toggle:hover{transform:none;box-shadow:0 0 12px #d9b45b33}
 @media(max-width:420px){.account-menu-wrap{gap:6px}.account-identity{min-width:0;padding:6px}.account-username,.account-uid{font-size:9px}.header-language-toggle{min-width:48px;padding:8px 5px;font-size:10px}}
 </style>
-<style id="premiumRewardCenterStyles">
-/* UI-only Reward Center refresh. Existing reward IDs, values, and handlers remain untouched. */
-#tab-task{max-width:820px;margin:0 auto}
-#tab-task .task-page-heading{position:relative;overflow:hidden;margin:0 0 18px;padding:18px 20px;border:1px solid #806638;border-radius:18px;background:radial-gradient(ellipse at 92% 8%,#70542655,transparent 42%),linear-gradient(125deg,#282116,#171511 62%,#100f0d);box-shadow:0 12px 28px #0007,inset 0 1px #ffffff0d}
-#tab-task .task-page-heading:after{content:"✦";position:absolute;right:20px;top:4px;color:#e5c47720;font-size:76px;line-height:1;pointer-events:none}
-#tab-task .task-page-title{position:relative;z-index:1}
-#tab-task .task-page-logo{width:48px;height:48px;flex-basis:48px;border:1px solid #c49a4c;border-radius:15px;background:radial-gradient(circle at 30% 20%,#9b783d,#392a15 75%);color:#ffe8ad;font-size:27px;box-shadow:0 0 18px #d9b45b30,inset 0 1px #fff3}
-#tab-task .task-page-title h2{font-size:25px;letter-spacing:-.4px;color:#fff0c9}
-#tab-task .task-page-title .welcome{color:#c0b397;font-size:12px}
-#tab-task .account-pill{position:relative;z-index:1;border-color:#92713c;background:#d9b45b16;color:#f0d58d;font-size:9px;letter-spacing:.8px}
-#tab-task>div:has(#taskPromotionalTotal){position:relative!important;isolation:isolate;margin:0 0 18px!important;padding:23px 22px!important;border:1px solid #a98743!important;border-radius:20px!important;background:radial-gradient(ellipse at 92% 0%,#a27a3544,transparent 42%),linear-gradient(130deg,#302719,#171512 72%)!important;box-shadow:0 15px 34px #0008,inset 0 1px #fff2!important}
-#tab-task>div:has(#taskPromotionalTotal):after{content:"✦";position:absolute;z-index:-1;right:20px;top:13px;color:#f4d58b20;font-size:76px;line-height:1}
-#tab-task>div:has(#taskPromotionalTotal)>div:first-child{font-size:10px!important;letter-spacing:1.7px!important;color:#e4c477!important}
-#taskPromotionalTotal{font-size:clamp(36px,8vw,46px)!important;line-height:1.1;text-shadow:0 0 22px #d9b45b2a}
-#taskPromotionalCount{display:inline-flex;margin-top:10px!important;padding:6px 9px;border:1px solid #6e592f;border-radius:99px;background:#0d0c0a66;color:#d6c39a!important}
-.reward-section-heading{display:flex;align-items:center;gap:11px;margin:22px 2px 11px;padding:0 2px}
-.reward-section-heading>span{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border:1px solid #92713c;border-radius:10px;background:linear-gradient(145deg,#5c4624,#241b10);color:#f5d98e;font-size:11px;font-weight:900}
-.reward-section-heading>div{display:flex;flex-direction:column;gap:3px}
-.reward-section-heading strong{color:#f4dfaa;font-size:15px}
-.reward-section-heading small{color:#a99c80;font-size:10px}
-#tab-task #claimDemoSignupBonus,#tab-task #claimDemoNewUserBonus,#tab-task #claimDemoBankBindBonus{position:relative;min-height:54px;margin:0 0 10px!important;padding:15px 17px!important;border:1px solid #806638!important;border-radius:15px!important;background:linear-gradient(115deg,#302719,#171512 76%)!important;color:#f6e4bc!important;text-align:left;box-shadow:0 8px 20px #0006,inset 0 1px #fff1!important}
-#tab-task #claimDemoSignupBonus strong{color:#9be5ad!important;font-size:17px}
-#tab-task .new-user-bonus-btn{margin:0 0 8px!important;padding:13px 16px!important;border:1px solid #806638!important;border-radius:15px!important;background:linear-gradient(115deg,#302719,#171512 76%)!important;box-shadow:0 8px 20px #0006!important}
-#tab-task .new-user-bonus-icon{border:1px solid #a17d43;box-shadow:0 0 12px #d9b45b20}
-#tab-task .new-user-bonus-amount{color:#9be5ad}
-#tab-task [aria-label="Claim Bank Bind Bonus ₹77"]{border:1px solid #806638!important;border-radius:15px!important;background:linear-gradient(115deg,#302719,#171512 76%)!important}
-#tab-task>div:has(>div>article[onclick*="completeDemoTaskAndClaim"]){margin:0 0 22px!important;padding:15px;border:1px solid #4f4129;border-radius:17px;background:linear-gradient(145deg,#1b1915,#100f0d);box-shadow:0 9px 24px #0005}
-#tab-task>div:has(>div>article[onclick*="completeDemoTaskAndClaim"])>div:first-child{margin-bottom:13px!important;padding-bottom:11px;border-bottom:1px solid #51432b}
-#tab-task>div:has(>div>article[onclick*="completeDemoTaskAndClaim"])>div:first-child h3{font-size:15px!important;letter-spacing:.1px}
-#tab-task .promo-task-card{border-color:#66512d!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;transition:transform .18s,border-color .18s,box-shadow .18s}
-#tab-task .promo-task-card:active{transform:scale(.99)}
-#tab-task .promo-task-amount{font-size:16px}
-#tab-task .promo-task-claim{min-height:36px}
-#tab-task .promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;border-color:#58b77c!important;color:#e3ffeb!important}
-@media(max-width:520px){
- #tab-task .task-page-heading{padding:15px 13px}
- #tab-task .task-page-title{gap:10px}
- #tab-task .task-page-title h2{font-size:21px}
- #tab-task .task-page-logo{width:42px;height:42px;flex-basis:42px}
- #tab-task .account-pill{font-size:8px;padding:6px 8px}
- #tab-task>div:has(#taskPromotionalTotal){padding:20px 17px!important}
- #tab-task>div:has(>div>article[onclick*="completeDemoTaskAndClaim"]){padding:11px}
- .reward-section-heading{margin-top:19px}
-}
-</style>
+
 <style id="ownerUpiAdminControlStyles">
 #ownerUpiControlFloat{display:none;position:fixed;right:92px;bottom:112px;z-index:10002;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #8ed4a7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#286b4a,#103522 72%);color:#e5ffed;font-size:25px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #4bd18b55;place-items:center}
 #ownerUpiControlPanel{display:none;position:fixed;right:18px;bottom:184px;z-index:10001;width:min(430px,calc(100vw - 28px));max-height:min(68vh,650px);overflow:auto;padding:15px;border:1px solid #438c61;border-radius:18px;background:linear-gradient(155deg,#14271d,#0d100e 72%);color:#e8f8ec;box-shadow:0 18px 55px #000c}
@@ -2429,27 +2385,25 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 </style>
 
 <style id="homePromoCarouselStyles">
-.home-promo-carousel{position:relative;max-width:620px;margin:0 auto 16px;overflow:hidden;border:1px solid #66512e;border-radius:18px;background:#15130f;box-shadow:0 12px 28px #0006;touch-action:pan-y}
+.home-promo-carousel{position:relative;max-width:620px;margin:0 auto 12px;overflow:hidden;border:1px solid #66512e;border-radius:14px;background:#15130f;box-shadow:0 8px 20px #0005;touch-action:pan-y}
 .home-promo-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .home-promo-track::-webkit-scrollbar{display:none}
-.home-promo-slide{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 100%;min-height:190px;padding:22px 18px 27px;overflow:hidden;scroll-snap-align:start}
+.home-promo-slide{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:6px;flex:0 0 100%;min-height:116px;padding:13px 14px 23px;overflow:hidden;scroll-snap-align:start;pointer-events:none;user-select:none}
 .home-promo-slide:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 85% 50%,#d7ae4930,transparent 42%),linear-gradient(115deg,#282014,#14120e 72%)}
 .home-promo-usdt:before{background:radial-gradient(circle at 85% 50%,#169b7240,transparent 43%),linear-gradient(115deg,#11251d,#101511 72%)}
 .home-promo-support:before{background:radial-gradient(circle at 85% 50%,#397fce42,transparent 43%),linear-gradient(115deg,#172238,#111722 72%)}
-.home-promo-copy{position:relative;z-index:1;max-width:72%;min-width:0}
-.home-promo-eyebrow{display:block;margin-bottom:8px;color:#d6b96f;font-size:9px;font-weight:900;letter-spacing:1.35px}
-.home-promo-slide h2{margin:0 0 5px;color:#f8edcf;font-size:clamp(17px,4.5vw,22px);font-weight:850;line-height:1.2}
-.home-promo-headline{display:block;color:#f2cf78;font-size:clamp(19px,5vw,25px);font-weight:950;line-height:1.2}
-.home-promo-slide p{margin:8px 0 5px;color:#d0c5ae;font-size:11px;line-height:1.45}
-.home-promo-slide small{display:block;color:#9e927c;font-size:9px;line-height:1.4}
-.home-promo-slide button{width:auto;margin:12px 0 0;padding:9px 12px;border:1px solid #b18a42;border-radius:8px;background:linear-gradient(110deg,#b18a42,#74521f);color:#17120a;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:none}
-.home-promo-slide button span{padding-left:7px;font-size:14px}
-.home-promo-art{display:grid;place-items:center;flex:0 0 30%;max-width:150px}
-.home-promo-art svg{display:block;width:100%;max-width:145px;height:auto;filter:drop-shadow(0 8px 14px #0005)}
-.home-promo-pagination{position:absolute;bottom:10px;left:18px;display:flex;gap:6px;z-index:2}
-.home-promo-pagination span{display:block;width:6px;height:6px;border-radius:8px;background:#81745b;transition:width .2s ease,background .2s ease}
-.home-promo-pagination span.is-active{width:20px;background:#e1bd68}
-@media(max-width:390px){.home-promo-slide{min-height:178px;padding:18px 12px 27px}.home-promo-copy{max-width:73%}.home-promo-art{flex-basis:27%}.home-promo-art svg{max-width:105px}.home-promo-slide p{font-size:10px}.home-promo-slide small{font-size:8px}}
+.home-promo-copy{position:relative;z-index:1;max-width:76%;min-width:0}
+.home-promo-eyebrow{display:block;margin-bottom:5px;color:#d6b96f;font-size:8px;font-weight:900;letter-spacing:1px}
+.home-promo-slide h2{margin:0 0 3px;color:#f8edcf;font-size:clamp(14px,3.8vw,18px);font-weight:850;line-height:1.15}
+.home-promo-headline{display:block;color:#f2cf78;font-size:clamp(16px,4.3vw,21px);font-weight:950;line-height:1.15}
+.home-promo-slide p{margin:5px 0 3px;color:#d0c5ae;font-size:10px;line-height:1.35}
+.home-promo-slide small{display:block;color:#9e927c;font-size:8px;line-height:1.3}
+.home-promo-art{display:grid;place-items:center;flex:0 0 24%;max-width:110px}
+.home-promo-art svg{display:block;width:100%;max-width:100px;height:auto;filter:drop-shadow(0 5px 10px #0005)}
+.home-promo-pagination{position:absolute;bottom:8px;left:14px;display:flex;gap:5px;z-index:2;pointer-events:none}
+.home-promo-pagination span{display:block;width:5px;height:5px;border-radius:8px;background:#81745b;transition:width .2s ease,background .2s ease}
+.home-promo-pagination span.is-active{width:15px;background:#e1bd68}
+@media(max-width:390px){.home-promo-slide{min-height:108px;padding:11px 10px 21px}.home-promo-copy{max-width:77%}.home-promo-art{flex-basis:22%}.home-promo-art svg{max-width:78px}.home-promo-slide p{font-size:9px}.home-promo-slide small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.home-promo-track{scroll-behavior:auto}}
 </style>
 </head>
@@ -2606,7 +2560,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="home-promo-carousel" id="homePromoCarousel" aria-label="UK Payments Global highlights">
      <div class="home-promo-track" id="homePromoTrack">
       <article class="home-promo-slide home-promo-bonus">
-       <div class="home-promo-copy"><span class="home-promo-eyebrow">TASK CENTER · PROMOTIONAL OFFERS</span><h2>Complete UPI / Bank Bind</h2><strong class="home-promo-headline">Explore ₹525 Total Rewards</strong><p>View eligible account tasks and their offer conditions.</p><small>Promotional/demo credit only · no cash value</small><button type="button" onclick="openTab('task',null)">VIEW TASK CENTER <span>→</span></button></div>
+       <div class="home-promo-copy"><span class="home-promo-eyebrow">TASK CENTER · PROMOTIONAL OFFERS</span><h2>Complete UPI / Bank Bind</h2><strong class="home-promo-headline">Explore ₹525 Total Rewards</strong><p>View eligible account tasks and their offer conditions.</p><small>Promotional/demo credit only · no cash value</small></div>
        <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150" role="img"><defs><linearGradient id="promoGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7a0"/><stop offset="1" stop-color="#c28d36"/></linearGradient></defs><circle cx="82" cy="74" r="65" fill="#e9b84a" opacity=".10"/><path d="M35 56 80 30l45 26v8H35z" fill="url(#promoGold)"/><path d="M43 68h74v48H43z" fill="#1a241d" stroke="#e7bd64" stroke-width="3"/><path d="M55 72v35m18-35v35m18-35v35m18-35v35M37 119h88" stroke="#e7bd64" stroke-width="5" stroke-linecap="round"/><circle cx="113" cy="38" r="24" fill="#1e9b6e" stroke="#a7f0c9" stroke-width="3"/><path d="M113 24v28m8-21c-2-5-15-5-16 1-2 8 17 4 16 12-1 7-14 8-18 2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
       </article>
       <article class="home-promo-slide home-promo-usdt">
@@ -2614,7 +2568,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150"><circle cx="80" cy="75" r="58" fill="#15966d" stroke="#76e2b7" stroke-width="4"/><circle cx="80" cy="75" r="48" fill="none" stroke="#b7f5d9" stroke-width="2" opacity=".6"/><path d="M48 47h64M80 47v67M59 62h42M80 62c-20 0-28 5-28 13s8 12 28 12 28 4 28 12-8 13-28 13-28-5-28-13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
       </article>
       <article class="home-promo-slide home-promo-support">
-       <div class="home-promo-copy"><span class="home-promo-eyebrow">WE'RE HERE TO HELP</span><h2>Customer Service</h2><strong class="home-promo-headline">Always Here for You</strong><p>Need help with your account or a technical issue?</p><small>Contact our support team through the Support section.</small><button type="button" onclick="openTab('support',null)">CONTACT SUPPORT <span>→</span></button></div>
+       <div class="home-promo-copy"><span class="home-promo-eyebrow">WE'RE HERE TO HELP</span><h2>Customer Service</h2><strong class="home-promo-headline">Always Here for You</strong><p>Need help with your account or a technical issue?</p><small>Contact our support team through the Support section.</small></div>
        <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150"><circle cx="80" cy="75" r="62" fill="#4b8fe6" opacity=".13"/><path d="M35 81v-8a45 45 0 0 1 90 0v8" fill="none" stroke="#91c5ff" stroke-width="9" stroke-linecap="round"/><rect x="28" y="73" width="25" height="42" rx="11" fill="#2f76c9" stroke="#a8d4ff" stroke-width="3"/><rect x="107" y="73" width="25" height="42" rx="11" fill="#2f76c9" stroke="#a8d4ff" stroke-width="3"/><path d="M120 112c-5 17-22 22-40 22" fill="none" stroke="#a8d4ff" stroke-width="5" stroke-linecap="round"/><circle cx="75" cy="134" r="7" fill="#a8d4ff"/></svg></div>
       </article>
      </div>
@@ -5126,8 +5080,7 @@ function initHomePromoCarousel(){
   const next=Math.max(0,Math.min(dots.length-1,Math.round(track.scrollLeft/width)));
   index=next;dots.forEach((dot,i)=>dot.classList.toggle("is-active",i===index));
  },{passive:true});
- track.addEventListener("pointerdown",()=>{if(homePromoRotationTimer){clearInterval(homePromoRotationTimer);homePromoRotationTimer=null;}});
- track.addEventListener("pointerup",()=>{if(!homePromoRotationTimer)homePromoRotationTimer=setInterval(()=>showSlide(index+1),4500);});
+
 }
 let homeAnnouncementRotationTimer=null;
 async function loadAnnouncements(){
