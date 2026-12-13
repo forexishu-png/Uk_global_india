@@ -1506,6 +1506,14 @@ input,select,textarea{min-width:0}
 .payment-info-panel{margin-top:12px}
 @media(max-width:390px){.bottom-dock button span:last-child{font-size:8px}.bottom-dock button .dock-icon svg{width:19px;height:19px}.bottom-dock{width:calc(100% - 16px)}}
 
+
+/* Homepage refresh: static rates, admin-managed rotating announcements, UID card */
+.home-rate-strip{max-width:620px;margin:0 auto 12px;padding:13px 15px;display:flex;align-items:center;justify-content:space-around;gap:12px;border:1px solid #6c572e;border-radius:13px;background:linear-gradient(110deg,#211c12,#171511);box-shadow:0 7px 20px #0005;pointer-events:none;user-select:none}
+.home-rate-item{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;text-align:center}.home-rate-item span{color:#a99a78;font-size:9px;font-weight:800;letter-spacing:1.1px}.home-rate-item strong{color:#f2d68d;font-size:clamp(13px,3.5vw,17px);font-weight:900;white-space:nowrap}.home-rate-divider{width:1px;height:34px;background:#6c572e;flex:0 0 1px}
+.home-announcement-rotator{max-width:620px;min-height:72px;margin:0 auto 14px;position:relative}.home-announcement-rotator .announcement-card{margin:0;animation:homeNoticeIn .35s ease both}.home-announcement-rotator .announcement-card:not(:first-child){display:none}@keyframes homeNoticeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.home-uid-row{position:relative;z-index:1;display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;padding:8px 10px;border:1px solid #705a30;border-radius:9px;background:#15120d;color:#c7b78f;font-size:11px}.home-uid-row strong{color:#f5d98e;letter-spacing:1px;overflow-wrap:anywhere}.home-uid-row button{width:30px;height:28px;margin:0;padding:0;border:1px solid #705a30;border-radius:7px;background:#292115;color:#f5d98e;box-shadow:none;font-size:15px}
+.quick-links .quick-link-btn{cursor:pointer}.quick-links .quick-link-btn:focus-visible{outline:2px solid #f5d98e;outline-offset:3px}
+@media(max-width:390px){.home-rate-strip{padding:11px 8px;gap:7px}.home-rate-item strong{font-size:12px}.home-rate-item span{font-size:8px}}
 </style>
 <style id="premiumRewardCenterStyles">
 /* UI-only Reward Center refresh. Existing reward IDs, values, and handlers remain untouched. */
@@ -2539,21 +2547,25 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <div class="dash-layout">
   <main class="dash-main">
    <section id="tab-overview">
-    <div class="welcome-strip"><div><span class="welcome-kicker">UK PAYMENTS GLOBAL</span><h2>Welcome back</h2><p>Your account overview and latest updates.</p></div><div class="welcome-mark">✦</div></div>
-    <div id="announcementBanner" class="announcement-stack" aria-live="polite"></div>
+    <div class="home-rate-strip" aria-label="Published rates">
+     <div class="home-rate-item"><span>USDT RATE</span><strong>1 USD = ₹111 INR</strong></div>
+     <div class="home-rate-divider"></div>
+     <div class="home-rate-item"><span>INR BONUS RATE</span><strong>3.9% + ₹6</strong></div>
+    </div>
+    <div id="announcementBanner" class="announcement-stack home-announcement-rotator" aria-live="polite"></div>
     <div class="balance-card">
      <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
      <div class="balance-label" id="balanceLabel" style="font-size:25px!important;font-weight:900!important;letter-spacing:.2px!important;text-transform:none!important;line-height:1.15">Account Balance</div>
      <div id="balanceTier" style="margin-top:3px;color:#d9b45b;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase">Promotional VIP-1</div>
      <div class="balance-amount" id="availableBalance">₹0.00</div>
-     <button class="balance-details" type="button" onclick="openBalanceDetails()">Details</button>
+     <div class="home-uid-row"><span>UID</span><strong id="homeAccountUid">Loading…</strong><button type="button" onclick="copyAccountUid()" aria-label="Copy UID">⧉</button></div>
     </div>
     <div class="quick-links">
      <button class="quick-link-btn usdt-quick-link" type="button" aria-label="USDT information" onclick="openUsdtInfo()">
-      <span class="quick-link-icon usdt-icon" aria-hidden="true">₮</span><span class="quick-link-copy usdt-copy"><small class="usdt-rate"><b>₹111</b></small></span>
+      <span class="quick-link-icon usdt-icon" aria-hidden="true">₮</span><span class="quick-link-copy usdt-copy"><strong>USDT</strong><small class="usdt-rate"><b>1 USD = ₹111</b></small></span>
      </button>
      <button class="quick-link-btn task-center-quick-link" type="button" onclick="openTab('task',null)">
-      <span class="quick-link-icon task-icon" aria-hidden="true"><span class="task-logo-mark">▤</span></span><span class="quick-link-copy task-glow-copy"><strong>REWARD<br>CENTER</strong></span>
+      <span class="quick-link-icon task-icon" aria-hidden="true"><span class="task-logo-mark">▤</span></span><span class="quick-link-copy task-glow-copy"><strong>TASK CENTER</strong><small>Explore available tasks</small></span>
      </button>
     </div>
     <div class="transactions-preview">
@@ -3757,6 +3769,7 @@ async function ensureAccountUid(existingUid){
  if(existingUid){
   currentAccountUid = existingUid;
   document.getElementById("headerUid").textContent = existingUid;
+  const homeUid=document.getElementById("homeAccountUid");if(homeUid)homeUid.textContent=existingUid;
   updateReferralLink();
   refreshPaymentBalance();
   return;
@@ -3767,6 +3780,7 @@ async function ensureAccountUid(existingUid){
   if(current?.uid){
    currentAccountUid = current.uid;
    document.getElementById("headerUid").textContent = current.uid;
+   const homeUid=document.getElementById("homeAccountUid");if(homeUid)homeUid.textContent=current.uid;
    updateReferralLink();
    return;
   }
@@ -3786,6 +3800,7 @@ async function ensureAccountUid(existingUid){
   if(result.data?.uid){
    currentAccountUid = result.data.uid;
    document.getElementById("headerUid").textContent = result.data.uid;
+   const homeUid=document.getElementById("homeAccountUid");if(homeUid)homeUid.textContent=result.data.uid;
    updateReferralLink();
    return;
   }
@@ -5019,20 +5034,31 @@ async function loadNotifications(){
  });
 }
 
+let homeAnnouncementRotationTimer=null;
 async function loadAnnouncements(){
  const host=document.getElementById("announcementBanner");
  if(!host || !activeUser) return;
+ if(homeAnnouncementRotationTimer){clearInterval(homeAnnouncementRotationTimer);homeAnnouncementRotationTimer=null;}
  host.replaceChildren();
- const {data,error}=await client.from("site_announcements").select("id,title,message,severity,created_at,scheduled_at").eq("is_active",true).or("scheduled_at.is.null,scheduled_at.lte."+new Date().toISOString()).order("created_at",{ascending:false}).limit(4);
+ const {data,error}=await client.from("site_announcements").select("id,title,message,severity,created_at,scheduled_at").eq("is_active",true).or("scheduled_at.is.null,scheduled_at.lte."+new Date().toISOString()).order("created_at",{ascending:false}).limit(20);
  if(error){console.warn("Announcements unavailable:",error.message);return;}
- for(const item of (data||[])){
+ const items=data||[];
+ if(!items.length){host.style.display="none";return;}
+ host.style.display="block";
+ let activeIndex=0;
+ const render=()=>{
+  host.replaceChildren();
+  const item=items[activeIndex];
   const card=addTicketText(host,"article","announcement-card severity-"+item.severity,"");
   const meta=addTicketText(card,"div","announcement-meta","");
   addTicketText(meta,"span","",item.severity==="warning"?"Important notice":item.severity==="success"?"Service update":"Announcement");
   addTicketText(meta,"time","",new Date(item.created_at).toLocaleDateString());
   addTicketText(card,"strong","",item.title);
   addTicketText(card,"p","",item.message);
- }
+  if(items.length>1){const dots=addTicketText(host,"div","home-announcement-dots","");items.forEach((_,i)=>{const dot=addTicketText(dots,"span",i===activeIndex?"is-active":"","");});}
+ };
+ render();
+ if(items.length>1)homeAnnouncementRotationTimer=setInterval(()=>{activeIndex=(activeIndex+1)%items.length;render();},3000);
 }
 async function loadAdminAnnouncements(){
  if(!isSupportAdmin)return;
