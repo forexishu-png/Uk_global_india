@@ -4116,7 +4116,7 @@ async function submitUpiBindingRequest(){
   if(msgError)throw msgError;
   document.getElementById("upiBindingRequestForm").hidden=true;
   document.getElementById("upiBindingChat").hidden=false;
-  renderUpiBindingSubmittedDetails(data);
+   // Submitted UPI ID and phone are shown only in the admin review panel.
   const decision=document.getElementById("upiBindingDecisionStatus");
   if(decision){decision.hidden=false;decision.className="upi-binding-decision-status is-pending";decision.textContent="Request received. Your details are awaiting review. Estimated review time: 2–3 minutes; actual timing may vary.";}
   startUpiBindingTimer();
