@@ -1514,6 +1514,9 @@ input,select,textarea{min-width:0}
 .home-uid-row{position:relative;z-index:1;display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;padding:8px 10px;border:1px solid #705a30;border-radius:9px;background:#15120d;color:#c7b78f;font-size:11px}.home-uid-row strong{color:#f5d98e;letter-spacing:1px;overflow-wrap:anywhere}.home-uid-row button{width:30px;height:28px;margin:0;padding:0;border:1px solid #705a30;border-radius:7px;background:#292115;color:#f5d98e;box-shadow:none;font-size:15px}
 .quick-links .quick-link-btn{cursor:pointer}.quick-links .quick-link-btn:focus-visible{outline:2px solid #f5d98e;outline-offset:3px}
 @media(max-width:390px){.home-rate-strip{padding:11px 8px;gap:7px}.home-rate-item strong{font-size:12px}.home-rate-item span{font-size:8px}}
+
+.header-language-toggle{width:auto;min-width:58px;margin:0;padding:9px 8px;border:1px solid #705a30;border-radius:10px;background:#211c12;color:#f3d98e;box-shadow:none;font-size:11px;font-weight:800;white-space:nowrap}.header-language-toggle:hover{transform:none;box-shadow:0 0 12px #d9b45b33}
+@media(max-width:420px){.account-menu-wrap{gap:6px}.account-identity{min-width:0;padding:6px}.account-username,.account-uid{font-size:9px}.header-language-toggle{min-width:48px;padding:8px 5px;font-size:10px}}
 </style>
 <style id="premiumRewardCenterStyles">
 /* UI-only Reward Center refresh. Existing reward IDs, values, and handlers remain untouched. */
@@ -2531,6 +2534,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
   <div class="dash-brand"><img src="/uk-logo.svg" alt="UK logo"><div><div class="brand-mini">UK PAYMENTS GLOBAL</div><p class="sub">Buy Sell Grow</p></div></div>
   <div class="account-menu-wrap">
    <div class="account-identity"><div class="account-username"><span>Username:</span><strong id="headerUsername">—</strong></div><div class="account-uid"><span>UID:</span><strong id="headerUid">------</strong><button class="uid-copy" id="copyUidBtn" type="button" onclick="copyAccountUid()" aria-label="Copy UID" title="Copy UID">⧉</button></div></div>
+   <button class="header-language-toggle" type="button" onclick="toggleLanguage()" aria-label="Change language">EN / हिं</button>
    <button class="menu-trigger" id="accountMenuTrigger" type="button" aria-label="Open account menu" aria-expanded="false" onclick="toggleAccountMenu()">⋮</button>
    <div class="account-menu" id="accountMenu">
     <div class="menu-email"><small>Signed in as</small><strong id="menuUserEmail">—</strong></div>
