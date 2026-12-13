@@ -2690,12 +2690,12 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div style="background:#211d14;border:1px solid #4a3d25;border-radius:13px;padding:11px;margin-bottom:10px">
       <div style="font-size:10px;letter-spacing:1.4px;color:#bda66f">SELECTED NETWORK</div><strong id="usdtDemoNetwork" style="display:block;margin-top:6px;font-size:17px;color:#f0d18a">TRON · TRC20</strong>
      </div>
+     <div style="display:flex;align-items:center;gap:7px;background:#101010;border:1px solid #484034;border-radius:9px;padding:8px;margin-top:4px"><span style="font-size:11px;color:#bda66f;white-space:nowrap">Demo reference:</span><code id="usdtDemoReference" style="font-size:12px;color:#e6d5ad;flex:1;overflow-wrap:anywhere">UKP-00000000</code><button type="button" onclick="copyUsdtDemoReference()" style="width:auto;margin:0;padding:5px 8px;border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:7px;font-size:10px;font-weight:700;box-shadow:none">COPY ID</button></div>
      <div style="margin-top:8px;padding:10px;border:1px solid #59482a;border-radius:9px;background:#211d14;color:#e7bd58;font-size:11px;line-height:1.5;text-align:center;font-weight:700">DEMO ONLY · NO PAYMENT / NO FUNDS TRANSFER</div>
      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Type</span><strong id="usdtDemoNetworkType">Network selected above</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Status</span><strong style="color:#e2bd6c">NOT SUBMITTED</strong></div>
-     <div style="margin-top:12px;background:#101010;border-radius:9px;padding:10px 11px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">DEMO ID</div><strong id="usdtDemoReference" style="display:block;font-size:16px;letter-spacing:1px;margin-top:5px;color:#e7d5a8;overflow-wrap:anywhere">UKP-00000000</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Recharge amount</span><strong id="usdtDemoAmount">10 USDT</strong></div>
-     <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span style="color:#aaa">Illustrative estimate · not credited</span><strong id="usdtDemoCredit" style="color:#e7c77c">₹1,110.00</strong></div>
+     <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span style="color:#aaa">Estimated credit · preview only</span><strong id="usdtDemoCredit" style="color:#e7c77c">₹1,110.00</strong></div>
      
     </div>
    </section>
@@ -6333,11 +6333,11 @@ async function showUsdtDemoNotice(){
  const ref="UKP-"+Math.random().toString(36).slice(2,10).toUpperCase();
  const calculator=document.getElementById("usdtCalculatorView"),details=document.getElementById("usdtDemoDetails");
  try{
-  document.getElementById("usdtDemoNetwork").textContent="Network selection · display only";
-  document.getElementById("usdtDemoNetworkType").textContent=String(selectedUsdtNetwork||"TRC20")+" · preview";
+  document.getElementById("usdtDemoNetwork").textContent="TRON · TRC20";
+  document.getElementById("usdtDemoNetworkType").textContent=String(selectedUsdtNetwork||"TRC20");
   document.getElementById("usdtDemoReference").textContent=ref;
   document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
-  document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+" (not credited)";
+  document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   const statusNode=document.querySelector("#usdtDemoDetails strong[style*='color:#e2bd6c']");
   if(statusNode){statusNode.textContent="DEMO · PENDING";statusNode.style.color="#e7bd58";}
   calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
@@ -6364,6 +6364,13 @@ async function showUsdtDemoNotice(){
  }finally{
   if(continueButton){continueButton.disabled=false;continueButton.textContent="CONTINUE";}
  }
+}
+
+async function copyUsdtDemoReference(){
+ const value=document.getElementById("usdtDemoReference")?.textContent||"";
+ if(!value)return;
+ try{await navigator.clipboard.writeText(value);message("Demo ID copied.","success");}
+ catch(error){message("Could not copy demo ID.","error");}
 }
 
 // Global connection and error resilience.
