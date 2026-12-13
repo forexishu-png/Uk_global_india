@@ -3121,8 +3121,8 @@ async function loadPromotionalCredit(){
   .eq("user_id",activeUser.id).eq("reference_code","ADMIN-ADJUSTMENT")
   .order("created_at",{ascending:false}).limit(100);
  const adminEntries=adminRowsError?[]:(adminRows||[]).map(row=>({
-  amount:Number(row.amount_inr)||0,title:row.description||"Admin Promotional Adjustment",
-  claimedAt:row.created_at,demoRef:row.transaction_id,type:Number(row.amount_inr)<0?"Promotional Debit":"Promotional Credit",
+  amount:Number(row.amount_inr)||0,title:Number(row.amount_inr)<0?"Promotional debit":"Credit purchase bonus",
+  claimedAt:row.created_at,demoRef:String(row.transaction_id||"").replace(/^UKPG-ADMIN-/i,"UKPG-"),type:Number(row.amount_inr)<0?"Promotional Debit":"Promotional Credit",
   recordType:Number(row.amount_inr)<0?"debit":"credit"
  }));
  const allEntries=[...claims,...adminEntries].sort((a,b)=>(Date.parse(b.claimedAt)||0)-(Date.parse(a.claimedAt)||0));
@@ -4359,7 +4359,7 @@ async function loadNotifications(){
   ...(notices.data||[]).map(x=>({kind:"Account notice",title:x.reason||"Account notice",detail:new Date(x.suspended_until).getTime()>Date.now()?"Notice active until "+new Date(x.suspended_until).toLocaleString():"Notice expired",date:x.created_at})),
   ...(announcements.data||[]).map(x=>({kind:"Service announcement",title:x.title,detail:x.message,date:x.created_at})),
   ...(upiRequests.data||[]).map(x=>({kind:"UPI wallet update",title:(x.app_name||"UPI")+" request",detail:x.owner_decision==="confirmed"?"UPI wallet account confirmed and available.":x.owner_decision==="rejected"?"UPI wallet request rejected. Check the Wallet page for next steps.":x.status==="resolved"?"Support review completed. Waiting for final wallet confirmation.":x.status==="rejected"?"UPI request rejected. Check the Wallet page for next steps.":"Request received. Awaiting support review.",date:x.updated_at||x.created_at})),
-  ...(promoAdjustments.data||[]).map(x=>({kind:"Promotional balance update",title:Number(x.amount_inr)<0?"Promotional debit recorded":"Promotional credit added",detail:(x.description||"Admin promotional adjustment")+" · "+(Number(x.amount_inr)<0?"−":"+")+"₹"+Math.abs(Number(x.amount_inr)||0).toFixed(2)+" · TRX ID: "+x.transaction_id,date:x.created_at})),
+  ...(promoAdjustments.data||[]).map(x=>({kind:"Promotional balance update",title:Number(x.amount_inr)<0?"Promotional debit recorded":"Credit purchase bonus",detail:(Number(x.amount_inr)<0?"−":"+")+"₹"+Math.abs(Number(x.amount_inr)||0).toFixed(2)+" · TRX ID: "+String(x.transaction_id||"").replace(/^UKPG-ADMIN-/i,"UKPG-"),date:x.created_at})),
   ...upiMessages.map(x=>({kind:"UPI support reply",title:"Customer Service replied to your UPI request",detail:x.message,date:x.created_at}))
  ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
  if(!items.length){addTicketText(feed,"p","status-note","You're all caught up. No account updates yet.");return;}
