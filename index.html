@@ -2660,7 +2660,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 
    <section id="tab-usdt" style="display:none;padding:12px 10px 90px;max-width:620px;margin:0 auto;color:#f4f0e7">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div style="margin:8px 0 12px"><div style="padding:10px 12px;border:1px solid #66512d;background:#211d14;border-radius:10px;color:#e7c77c;font-size:11px;font-weight:800;letter-spacing:1.1px;text-align:center;margin-bottom:10px">PROMOTIONAL USAGE ONLY · BETA DEMO · NO REAL DEPOSITS</div><span style="font-size:10px;letter-spacing:2px;color:#b99b5b;font-weight:700">UK PAYMENTS GLOBAL</span><h2 style="margin:5px 0 3px;font-size:21px">USDT Recharge</h2><p style="margin:0;color:#999;font-size:13px">Choose your network and preview the estimated credit.</p></div>
+    <div style="margin:8px 0 12px"><div style="font-size:11px;letter-spacing:1.2px;color:#b99b5b;font-weight:800;text-align:center;margin:4px 0 12px">UK PAYMENTS · CRYPTO TRC20 · PREVIEW</div><h2 style="margin:5px 0 3px;font-size:21px">USDT Recharge</h2><p style="margin:0;color:#999;font-size:13px">Choose your network and preview the estimated credit.</p></div>
     <div id="usdtCalculatorView"><div style="background:#151515;border:1px solid #34302a;border-radius:14px;padding:12px;margin-bottom:13px">
      <div style="font-size:11px;letter-spacing:1.4px;color:#bda66f;font-weight:700;margin-bottom:12px">01 · SELECT NETWORK</div>
      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -2691,14 +2691,13 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div style="background:#211d14;border:1px solid #4a3d25;border-radius:13px;padding:11px;margin-bottom:10px">
       <div style="font-size:10px;letter-spacing:1.4px;color:#bda66f">SELECTED NETWORK</div><strong id="usdtDemoNetwork" style="display:block;margin-top:6px;font-size:17px;color:#f0d18a">TRON · TRC20</strong>
      </div>
-     <div style="font-size:11px;color:#bda66f;letter-spacing:1px;margin-bottom:7px">UK PAYMENTS · PREVIEW ONLY</div>
-     <div style="display:flex;align-items:center;gap:8px;background:#101010;border:1px solid #484034;border-radius:11px;padding:9px"><code id="usdtDemoAddress" style="font-size:12px;color:#e6d5ad;overflow-wrap:anywhere;flex:1">TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY</code><button type="button" onclick="copyUsdtDemoAddress()" style="border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:8px;padding:8px 10px;font-weight:700">COPY</button></div>
+     <div style="display:flex;align-items:center;gap:7px;background:#101010;border:1px solid #484034;border-radius:9px;padding:6px 8px;margin-top:4px"><span style="font-size:11px;color:#bda66f;white-space:nowrap">Crypto ID:</span><code id="usdtDemoAddress" style="font-size:12px;color:#e6d5ad;flex:1">example</code><button type="button" onclick="copyUsdtDemoAddress()" style="width:auto;margin:0;padding:5px 8px;border:1px solid #8e7546;background:#292318;color:#e8ce91;border-radius:7px;font-size:10px;font-weight:700;box-shadow:none">COPY</button></div>
      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Type</span><strong id="usdtDemoNetworkType">Network selected above</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Status</span><strong style="color:#e2bd6c">NOT SUBMITTED</strong></div>
-     <div style="margin-top:15px;background:#101010;border-radius:11px;padding:13px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">PREVIEW REFERENCE</div><strong id="usdtDemoReference" style="display:block;font-size:19px;letter-spacing:1px;margin-top:6px;color:#e7d5a8;overflow-wrap:anywhere">0000000000000000</strong><div style="font-size:10px;color:#999;margin-top:5px">Preview reference only — not a blockchain transaction ID.</div></div>
+     <div style="margin-top:12px;background:#101010;border-radius:9px;padding:10px 11px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">DEMO ID</div><strong id="usdtDemoReference" style="display:block;font-size:16px;letter-spacing:1px;margin-top:5px;color:#e7d5a8;overflow-wrap:anywhere">UKP-00000000</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Recharge amount</span><strong id="usdtDemoAmount">10 USDT</strong></div>
      <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span style="color:#aaa">Estimated credit</span><strong id="usdtDemoCredit" style="color:#e7c77c">₹1,110.00</strong></div>
-     <div style="margin-top:16px;padding:12px;border-radius:10px;background:#281d16;color:#e2bd9a;font-size:12px;line-height:1.55">After successful demo confirmation, please wait 2–3 minutes for the preview status to update. No real payment or wallet credit is processed.</div>
+     
     </div>
    </section>
 
@@ -6323,18 +6322,18 @@ function showUsdtDemoNotice(){
  const input=document.getElementById("usdtRechargeAmount"),amount=Number(input?.value);
  if(!Number.isFinite(amount)||amount<10){if(input){input.focus();input.setCustomValidity("Minimum amount is 10 USDT.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});}return;}
  const calculator=document.getElementById("usdtCalculatorView"),details=document.getElementById("usdtDemoDetails");
- const ref=String(Math.floor(1000000000000000+Math.random()*9000000000000000));
+ const ref="UKP-"+Math.random().toString(36).slice(2,10).toUpperCase();
  const networkName=selectedUsdtNetwork==="TRC20"?"TRON · TRC20":"BNB SMART CHAIN · BEP20";
  document.getElementById("usdtDemoNetwork").textContent=networkName;document.getElementById("usdtDemoNetworkType").textContent=selectedUsdtNetwork;
  document.getElementById("usdtDemoReference").textContent=ref;
  document.getElementById("usdtDemoAmount").textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT";
  document.getElementById("usdtDemoCredit").textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
- document.getElementById("usdtDemoAddress").textContent="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
+ document.getElementById("usdtDemoAddress").textContent="example";
  calculator.style.display="none";details.style.display="block";window.scrollTo(0,0);
 }
 function copyUsdtDemoAddress(){
- const value="TJbAfzJYjuGcMVQC73VqS3S5NF5CGPj9DY";
- if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>alert("Demo address copied. Preview only — do not send funds." )).catch(()=>alert(value));}
+ const value="example";
+ if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>alert("Example crypto ID copied. Demo only." )).catch(()=>alert(value));}
  else alert(value);
 }
 // Global connection and error resilience.
