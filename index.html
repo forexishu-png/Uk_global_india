@@ -3394,15 +3394,40 @@ async function saveNewPassword(){
 
 const PROMO_OFFER_VALUES={"signup-bonus":99,"new-user":77,"bank-bind":77,"paytm":51,"phonepe":25,"mobikwik":25,"navi":10,"freecharge":10,"paytm-business":101,"phonepe-business":25,"gpay-business":25};
 const PROMO_OFFER_NAMES={"paytm":"Paytm","phonepe":"PhonePe","mobikwik":"MobiKwik","navi":"Navi","freecharge":"Freecharge","paytm-business":"Paytm Business","phonepe-business":"PhonePe Business","gpay-business":"GPay Business"};
+function setPromoTaskClaimButton(card,claimed){
+ const button=card?.querySelector(".promo-task-claim");if(!button)return;
+ button.innerHTML=claimed?'<span class="claim-check" aria-hidden="true">✓</span><span>CLAIMED</span>':"CLAIM";
+ button.classList.toggle("is-claimed",!!claimed);button.disabled=false;
+ button.setAttribute("aria-label",claimed?"Already claimed":"Claim promotional offer");
+}
+function promoTaskIsComplete(key,accounts){
+ const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
+ const target=normalized(key);
+ return (Array.isArray(accounts)?accounts:[]).some(account=>{
+  const app=normalized(account.app_name);
+  const isBusiness=target.endsWith("business");
+  const base=target.replace(/business$/,"");
+  const appIsBusiness=/business/.test(app);
+  const matches=app.includes(base)&&(isBusiness?appIsBusiness:!appIsBusiness);
+  return matches&&account.is_available!==false&&account.selling_enabled===true;
+ });
+}
+async function refreshPromoTaskClaimStates(){
+ const root=document.getElementById("tab-task");if(!root||!activeUser)return;
+ const {data,error}=await client.rpc("list_my_upi_accounts");
+ if(error)return;
+ const claims=getDemoPromotionalClaims();
+ root.querySelectorAll(".promo-task-card[data-promo-key]").forEach(card=>{
+  const key=card.dataset.promoKey;
+  const taskDone=promoTaskIsComplete(key,data);
+  const wasClaimed=claims.some(row=>row.key===key);
+  setPromoTaskClaimButton(card,taskDone&&wasClaimed);
+ });
+}
 function renderPremiumPromoTaskCards(){
  const root=document.getElementById("tab-task");if(!root)return;
  root.querySelectorAll('article[onclick*="completeDemoTaskAndClaim"]').forEach(card=>{
-  if(card.dataset.promoPremiumRendered==="1"){
-   const already=getDemoPromotionalClaims().some(row=>row.key===card.dataset.promoKey);
-   const existingButton=card.querySelector(".promo-task-claim");
-   if(existingButton){existingButton.innerHTML=already?'<span class="claim-check" aria-hidden="true">✓</span><span>CLAIMED</span>':"CLAIM";existingButton.classList.toggle("is-claimed",already);existingButton.disabled=false;}
-   return;
-  }
+  if(card.dataset.promoPremiumRendered==="1"){setPromoTaskClaimButton(card,false);return;}
   const handler=card.getAttribute("onclick")||"";
   const match=handler.match(/completeDemoTaskAndClaim\('([^']+)'\s*,\s*(\d+)\s*,\s*'([^']+)'\)/);
   if(!match)return;
@@ -3410,9 +3435,8 @@ function renderPremiumPromoTaskCards(){
   const brand=card.querySelector(":scope > span")?.cloneNode(true);
   const amountNode=document.createElement("strong");amountNode.className="promo-task-amount";amountNode.textContent="₹"+amount.toLocaleString("en-IN");
   const action=document.createElement("button");action.type="button";action.className="promo-task-claim";
-  const already=getDemoPromotionalClaims().some(row=>row.key===key);
-  action.innerHTML=already?'<span class="claim-check" aria-hidden="true">✓</span><span>CLAIMED</span>':"CLAIM";action.classList.toggle("is-claimed",already);action.disabled=false;
-  action.setAttribute("aria-label",already?"Already claimed. Tap to view status.":"Claim promotional offer");
+  action.textContent="CLAIM";action.disabled=false;
+  action.setAttribute("aria-label","Claim promotional offer");
   action.addEventListener("click",event=>{event.stopPropagation();if(getDemoPromotionalClaims().some(row=>row.key===key)){message("Already claimed.","info",2500);return;}completeDemoTaskAndClaim(key,amount,title);});
   const left=document.createElement("div");left.className="promo-task-brand";
   if(brand){brand.removeAttribute("style");left.appendChild(brand);}else left.textContent=title;
@@ -3420,6 +3444,7 @@ function renderPremiumPromoTaskCards(){
   card.replaceChildren(left,right);card.removeAttribute("onclick");card.removeAttribute("onkeydown");card.removeAttribute("role");card.removeAttribute("tabindex");
   card.classList.add("promo-task-card");card.dataset.promoPremiumRendered="1";card.dataset.promoKey=key;
  });
+ refreshPromoTaskClaimStates();
 }
 function updateTaskCenterClaimableLabels(){
  const root=document.getElementById("tab-task");if(!root)return;
@@ -3444,17 +3469,9 @@ async function checkPromotionalBinding(key){
   return {ok:Array.isArray(data)&&data.length>0};
  }
  if(!Object.prototype.hasOwnProperty.call(PROMO_OFFER_NAMES,key))return {ok:true};
- const appKey=key.replace(/-business$/,"");
  const {data,error}=await client.rpc("list_my_upi_accounts");
  if(error)return {ok:false,error:true};
- const aliases={"paytm":["paytm"],"phonepe":["phonepe"],"mobikwik":["mobikwik"],"navi":["navi"],"freecharge":["freecharge"],"gpay":["gpay","googlepay"]};
- const needles=aliases[appKey]||[appKey];
- const active=(Array.isArray(data)?data:[]).some(account=>{
-  const app=String(account.app_name||"").toLowerCase().replace(/[^a-z]/g,"");
-  const matches=needles.some(value=>app.includes(value.replace(/[^a-z]/g,"")));
-  return matches&&account.is_available!==false&&account.selling_enabled===true;
- });
- return {ok:active};
+ return {ok:promoTaskIsComplete(key,data)};
 }
 function refreshPaymentBalance(){loadPromotionalCredit();}
 
@@ -3478,6 +3495,7 @@ async function claimDemoPromotionalBonus(key,amount,title){
  claims.unshift(entry);
  localStorage.setItem("ukpg_demo_promotional_claims_"+activeUser.id,JSON.stringify(claims));
  loadPromotionalCredit();
+ updateTaskCenterClaimableLabels();
  message("Claimed successfully","success",2500);
 }
 async function loadPromotionalCredit(){
