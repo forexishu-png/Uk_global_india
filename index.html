@@ -2305,7 +2305,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button type="button" class="back-balance-btn" onclick="openTab('overview',null)">← Back to balance</button>
     </div>
     <div class="panel balance-history-panel">
-     <h3>Payment History</h3><p class="welcome">Verified payment records will appear here once payment services are enabled.</p><div id="balanceDetailsHistory"><p class="status-note">No live payment records. Payment services are not enabled.</p></div>
+     <div class="transactions-heading"><h3>Promotional Transactions</h3><button type="button" class="see-all-link" onclick="openTab('activity',null)">See all</button></div>
+     <p class="welcome">Latest promotional credits and deductions linked to this account.</p><div id="balanceDetailsHistory" class="balance-details-transactions transactions-empty">Loading transactions...</div>
     </div>
    </section>
    <section id="tab-activity" style="display:none">
@@ -3146,7 +3147,7 @@ async function loadPromotionalCredit(){
   });
  };
  const detailsHistory=document.getElementById("balanceDetailsHistory");
- if(detailsHistory)detailsHistory.textContent="Promotional amounts are displayed in ₹ for illustration only. They have no cash value, are not a payment balance, and cannot be transferred, redeemed or withdrawn.";
+ renderRows(detailsHistory);
  renderRows(document.getElementById("activityRecords"));
  renderRows(document.getElementById("homeTransactions"));
  updateTaskCenterClaimableLabels();
