@@ -1448,7 +1448,7 @@ input,select,textarea{min-width:0}
 @media(max-width:480px){.promo-transaction-compact{padding:10px 2px;flex-direction:row;align-items:center}.promo-transaction-compact .home-transaction-meta{font-size:10px}}
 
 /* Promotional transaction amounts and premium Task Center wallet cards */
-.home-transaction-row.promo-transaction-compact{align-items:center;gap:12px}.home-transaction-copy{min-width:0;flex:1}.home-transaction-amount{font-size:14px;font-weight:900;white-space:nowrap}.promo-task-card{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:13px!important;border:1px solid #66512d!important;border-radius:15px!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;box-shadow:0 8px 22px #0006!important}.promo-task-brand{display:flex;align-items:center;gap:11px;min-width:0;color:#f1e5c9;font-weight:750;font-size:13px}.promo-task-brand>span{display:flex;align-items:center;gap:10px;min-width:0}.promo-task-brand img{width:28px;height:28px;object-fit:contain}.promo-task-action{display:flex;align-items:center;gap:10px;flex:0 0 auto}.promo-task-amount{color:#8ee5a0;font-size:16px;font-weight:900;white-space:nowrap}.promo-task-claim{width:auto;min-width:78px;margin:0;padding:9px 12px;border:1px solid #b18a42;border-radius:10px;background:linear-gradient(145deg,#ffe49a,#c89d43);color:#20180b;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 3px 0 #68491a}.promo-task-claim:disabled{background:#173d2b;color:#a9edbf;border-color:#477b55;box-shadow:none;opacity:1}.promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;color:#e3ffeb!important;border:1px solid #58b77c!important;box-shadow:0 0 12px #38c87955!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}.promo-task-claim.is-claimed .claim-check{font-size:15px;line-height:1;font-weight:1000}@media(max-width:420px){.promo-task-card{gap:7px;padding:10px!important}.promo-task-brand{font-size:12px;gap:7px}.promo-task-action{gap:7px}.promo-task-amount{font-size:14px}.promo-task-claim{min-width:68px;padding:8px 9px;font-size:9px}}
+.home-transaction-row.promo-transaction-compact{align-items:center;gap:12px}.home-transaction-copy{min-width:0;flex:1}.home-transaction-amount{font-size:14px;font-weight:900;white-space:nowrap}.promo-task-card{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:13px!important;border:1px solid #66512d!important;border-radius:15px!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;box-shadow:0 8px 22px #0006!important}.promo-task-brand{display:flex;align-items:center;gap:11px;min-width:0;color:#f1e5c9;font-weight:750;font-size:13px}.promo-task-brand>span{display:flex;align-items:center;gap:10px;min-width:0}.promo-task-brand img{width:28px;height:28px;object-fit:contain}.promo-task-action{display:flex;align-items:center;gap:8px;flex:0 0 auto}.promo-task-amount{display:none!important}.promo-task-claim{width:auto;min-width:78px;margin:0;padding:9px 12px;border:1px solid #b18a42;border-radius:10px;background:linear-gradient(145deg,#ffe49a,#c89d43);color:#20180b;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 3px 0 #68491a}.promo-task-claim:disabled{background:#173d2b;color:#a9edbf;border-color:#477b55;box-shadow:none;opacity:1}.promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;color:#e3ffeb!important;border:1px solid #58b77c!important;box-shadow:0 0 12px #38c87955!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}.promo-task-claim.is-claimed .claim-check{font-size:15px;line-height:1;font-weight:1000}@media(max-width:420px){.promo-task-card{gap:7px;padding:10px!important}.promo-task-brand{font-size:12px;gap:7px}.promo-task-action{gap:7px}.promo-task-amount{font-size:14px}.promo-task-claim{min-width:68px;padding:8px 9px;font-size:9px}}
 
 /* UKPG refreshed authentication experience */
 .auth-shell-splash{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#302718 0%,#14120e 42%,#080808 100%);transition:opacity .35s ease,visibility .35s ease}
@@ -3565,29 +3565,35 @@ function promoTaskIsComplete(key,accounts){
   return matches&&account.is_available!==false&&account.selling_enabled===true;
  });
 }
+let promoTaskRefreshInFlight=false;
 async function refreshPromoTaskClaimStates(){
- const root=document.getElementById("tab-task");if(!root||!activeUser)return;
- const {data,error}=await client.rpc("list_my_upi_accounts");
- if(error){root.querySelectorAll(".promo-task-card[data-promo-key]").forEach(card=>setPromoTaskClaimButton(card,"incomplete"));return;}
- const claims=getDemoPromotionalClaims();
- let claimsChanged=false;
- // Remove stale local "claimed" flags for these two offers when the required
- // active wallet binding does not exist. This repairs old false-positive states.
- for(const key of ["phonepe","paytm-business"]){
-  if(!promoTaskIsComplete(key,data)){
-   const before=claims.length;
-   for(let i=claims.length-1;i>=0;i--)if(claims[i]?.key===key)claims.splice(i,1);
-   if(claims.length!==before)claimsChanged=true;
+ const root=document.getElementById("tab-task");if(!root||!activeUser||promoTaskRefreshInFlight)return;
+ promoTaskRefreshInFlight=true;
+ try{
+  const {data,error}=await client.rpc("list_my_upi_accounts");
+  if(error){console.warn("Task Center UPI eligibility refresh failed:",error.code||error.message||error);root.querySelectorAll(".promo-task-card[data-promo-key]").forEach(card=>setPromoTaskClaimButton(card,"incomplete"));return;}
+  const claims=getDemoPromotionalClaims();
+  let claimsChanged=false;
+  for(const key of ["phonepe","paytm-business"]){
+   if(!promoTaskIsComplete(key,data)){
+    const before=claims.length;
+    for(let i=claims.length-1;i>=0;i--)if(claims[i]?.key===key)claims.splice(i,1);
+    if(claims.length!==before)claimsChanged=true;
+   }
   }
+  if(claimsChanged)localStorage.setItem("ukpg_demo_promotional_claims_"+activeUser.id,JSON.stringify(claims));
+  root.querySelectorAll(".promo-task-card[data-promo-key]").forEach(card=>{
+   const key=card.dataset.promoKey;
+   const taskDone=promoTaskIsComplete(key,data);
+   const wasClaimed=claims.some(row=>row.key===key);
+   setPromoTaskClaimButton(card,wasClaimed&&taskDone?"claimed":taskDone?"eligible":"incomplete");
+  });
+  if(claimsChanged)await loadPromotionalCredit();
+ }catch(error){
+  console.warn("Task Center eligibility refresh was safely skipped:",error);
+ }finally{
+  promoTaskRefreshInFlight=false;
  }
- if(claimsChanged)localStorage.setItem("ukpg_demo_promotional_claims_"+activeUser.id,JSON.stringify(claims));
- root.querySelectorAll(".promo-task-card[data-promo-key]").forEach(card=>{
-  const key=card.dataset.promoKey;
-  const taskDone=promoTaskIsComplete(key,data);
-  const wasClaimed=claims.some(row=>row.key===key);
-  setPromoTaskClaimButton(card,wasClaimed&&taskDone?"claimed":taskDone?"eligible":"incomplete");
- });
- if(claimsChanged)loadPromotionalCredit();
 }
 function renderPremiumPromoTaskCards(){
  const root=document.getElementById("tab-task");if(!root)return;
@@ -3598,14 +3604,13 @@ function renderPremiumPromoTaskCards(){
   if(!match)return;
   const key=match[1],amount=Number(match[2]),title=match[3];
   const brand=card.querySelector(":scope > span")?.cloneNode(true);
-  const amountNode=document.createElement("strong");amountNode.className="promo-task-amount";amountNode.textContent="₹"+amount.toLocaleString("en-IN");
   const action=document.createElement("button");action.type="button";action.className="promo-task-claim";
   action.textContent="COMPLETE TASK";action.disabled=false;
   action.setAttribute("aria-label","Complete wallet binding first");
   action.addEventListener("click",event=>{event.stopPropagation();if(getDemoPromotionalClaims().some(row=>row.key===key)){message("Already claimed.","info",2500);return;}completeDemoTaskAndClaim(key,amount,title);});
   const left=document.createElement("div");left.className="promo-task-brand";
   if(brand){brand.removeAttribute("style");left.appendChild(brand);}else left.textContent=title;
-  const right=document.createElement("div");right.className="promo-task-action";right.append(amountNode,action);
+  const right=document.createElement("div");right.className="promo-task-action";right.append(action);
   card.replaceChildren(left,right);card.removeAttribute("onclick");card.removeAttribute("onkeydown");card.removeAttribute("role");card.removeAttribute("tabindex");
   card.classList.add("promo-task-card");card.dataset.promoPremiumRendered="1";card.dataset.promoKey=key;
  });
@@ -6084,7 +6089,15 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
  window.addEventListener("online",connectionBanner);
  window.addEventListener("offline",connectionBanner);
  window.addEventListener("error",event=>{console.error("UKPG page error:",event.message||"Unknown error");});
- window.addEventListener("unhandledrejection",event=>{console.error("UKPG unhandled action error:",event.reason);if(typeof message==="function"&&navigator.onLine)message("A page action did not finish. Please retry; if it continues, contact support.","error",5500);});
+ let lastUnhandledActionNoticeAt=0;
+  window.addEventListener("unhandledrejection",event=>{
+   console.error("UKPG unhandled action error:",event.reason);
+   const now=Date.now();
+   if(typeof message==="function"&&navigator.onLine&&now-lastUnhandledActionNoticeAt>30000){
+    lastUnhandledActionNoticeAt=now;
+    message("A background action could not finish. Please retry the action; if it keeps happening, contact support.","error",4500);
+   }
+  });
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",connectionBanner,{once:true});else connectionBanner();
 })();
 
