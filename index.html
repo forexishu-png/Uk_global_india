@@ -2658,7 +2658,33 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
    </section>
 
-   <section id="tab-usdt" style="display:none"></section>
+   <section id="tab-usdt" style="display:none;padding:18px 14px 110px;max-width:620px;margin:0 auto;color:#f4f0e7">
+    <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+    <div style="margin:12px 0 18px"><span style="font-size:10px;letter-spacing:2px;color:#b99b5b;font-weight:700">UK PAYMENTS GLOBAL</span><h2 style="margin:5px 0 3px;font-size:25px">USDT Recharge</h2><p style="margin:0;color:#999;font-size:13px">Choose your network and preview the estimated credit.</p></div>
+    <div style="background:#151515;border:1px solid #34302a;border-radius:18px;padding:16px;margin-bottom:13px">
+     <div style="font-size:11px;letter-spacing:1.4px;color:#bda66f;font-weight:700;margin-bottom:12px">01 · SELECT NETWORK</div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button id="usdtTronBtn" type="button" onclick="selectUsdtNetwork('TRC20')" aria-pressed="true" style="border:1px solid #b99b5b;background:#292318;color:#f0d18a;border-radius:12px;padding:15px 10px;text-align:left"><strong style="display:block;font-size:16px">TRON</strong><span style="font-size:12px;opacity:.8">TRC20</span><span id="usdtTronCheck" style="float:right">✓</span></button>
+      <button id="usdtBepBtn" type="button" onclick="selectUsdtNetwork('BEP20')" aria-pressed="false" style="border:1px solid #3c3932;background:#1b1b1b;color:#eee;border-radius:12px;padding:15px 10px;text-align:left"><strong style="display:block;font-size:16px">BNB SMART CHAIN</strong><span style="font-size:12px;opacity:.8">BEP20</span><span id="usdtBepCheck" style="float:right;visibility:hidden">✓</span></button>
+     </div>
+     <div style="margin-top:12px;padding:11px 12px;border-radius:10px;background:#211d14;color:#d7c49a;font-size:12px;line-height:1.5"><strong>⚠ Network warning</strong><br>Send only through the selected network. Transfers on an unsupported or incorrect network may be permanently lost. This demo does not accept deposits.</div>
+    </div>
+    <div style="background:#151515;border:1px solid #34302a;border-radius:18px;padding:16px;margin-bottom:13px">
+     <div style="font-size:11px;letter-spacing:1.4px;color:#bda66f;font-weight:700;margin-bottom:12px">02 · RECHARGE AMOUNT</div>
+     <label for="usdtRechargeAmount" style="display:block;color:#aaa;font-size:12px;margin-bottom:7px">Amount in USDT</label>
+     <div style="display:flex;align-items:center;gap:9px;border:1px solid #494238;border-radius:11px;padding:12px;background:#101010"><input id="usdtRechargeAmount" type="number" min="10" step="0.01" placeholder="Enter amount (min. 10)" oninput="updateUsdtEstimate()" style="width:100%;background:transparent;border:0;outline:0;color:#f5e6c4;font-size:20px;font-weight:700"><strong style="color:#c8ad72">USDT</strong></div>
+     <div style="font-size:11px;color:#999;margin-top:7px">Minimum recharge: 10 USDT</div>
+    </div>
+    <div style="background:#151515;border:1px solid #34302a;border-radius:18px;padding:16px">
+     <div style="font-size:11px;letter-spacing:1.4px;color:#bda66f;font-weight:700;margin-bottom:13px">03 · RATE &amp; REWARDS</div>
+     <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:12px"><span style="color:#aaa;font-size:13px">Exchange rate</span><strong>1 USDT = ₹111</strong></div>
+     <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><span style="color:#aaa;font-size:13px">Base reward</span><strong>₹0.00</strong></div>
+     <div style="display:flex;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid #39352c"><span style="color:#aaa;font-size:13px">Extra reward</span><strong>₹0.00</strong></div>
+     <div style="margin-top:14px;background:#211d14;border:1px solid #4a3d25;border-radius:13px;padding:15px"><div style="font-size:10px;letter-spacing:1.4px;color:#bda66f;font-weight:700">ESTIMATED TOTAL CREDIT</div><div id="usdtEstimatedCredit" style="font-size:29px;font-weight:750;color:#e7c77c;margin:5px 0">₹0.00</div><div id="usdtCalculation" style="font-size:11px;color:#a9a398">Enter an amount to calculate</div></div>
+     <button type="button" onclick="showUsdtDemoNotice()" style="width:100%;margin-top:15px;border:0;border-radius:11px;padding:14px;background:linear-gradient(135deg,#d6bd80,#9b793e);color:#17130c;font-weight:800;letter-spacing:.8px">CONTINUE</button>
+     <p style="font-size:11px;color:#999;text-align:center;line-height:1.5;margin:11px 0 0">Demo calculator only. No wallet address, deposit submission or automatic wallet credit is enabled.</p>
+    </div>
+   </section>
 
    <section id="tab-payment" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -6257,6 +6283,31 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
  });
 }
 
+let selectedUsdtNetwork="TRC20";
+function selectUsdtNetwork(network){
+ selectedUsdtNetwork=network;
+ const tron=network==="TRC20";
+ const a=document.getElementById("usdtTronBtn"),b=document.getElementById("usdtBepBtn");
+ if(!a||!b)return;
+ a.setAttribute("aria-pressed",String(tron));b.setAttribute("aria-pressed",String(!tron));
+ a.style.borderColor=tron?"#b99b5b":"#3c3932";a.style.background=tron?"#292318":"#1b1b1b";a.style.color=tron?"#f0d18a":"#eee";
+ b.style.borderColor=tron?"#3c3932":"#b99b5b";b.style.background=tron?"#1b1b1b":"#292318";b.style.color=tron?"#eee":"#f0d18a";
+ document.getElementById("usdtTronCheck").style.visibility=tron?"visible":"hidden";
+ document.getElementById("usdtBepCheck").style.visibility=tron?"hidden":"visible";
+}
+function updateUsdtEstimate(){
+ const input=document.getElementById("usdtRechargeAmount");if(!input)return;
+ const amount=Number(input.value);
+ const output=document.getElementById("usdtEstimatedCredit"),calc=document.getElementById("usdtCalculation");
+ if(!Number.isFinite(amount)||amount<=0){output.textContent="₹0.00";calc.textContent="Enter an amount to calculate";return;}
+ output.textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ calc.textContent=amount.toLocaleString("en-IN")+" USDT × ₹111 · "+selectedUsdtNetwork;
+}
+function showUsdtDemoNotice(){
+ const input=document.getElementById("usdtRechargeAmount"),amount=Number(input?.value);
+ if(!Number.isFinite(amount)||amount<10){if(input){input.focus();input.setCustomValidity("Minimum amount is 10 USDT.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});}return;}
+ alert("Demo only: "+selectedUsdtNetwork+" selected. Deposit and wallet-credit processing are not enabled.");
+}
 // Global connection and error resilience.
 (function(){
  function connectionBanner(){
