@@ -3121,7 +3121,7 @@ async function loadPromotionalCredit(){
   .eq("user_id",activeUser.id).eq("reference_code","ADMIN-ADJUSTMENT")
   .order("created_at",{ascending:false}).limit(100);
  const adminEntries=adminRowsError?[]:(adminRows||[]).map(row=>({
-  amount:Number(row.amount_inr)||0,title:Number(row.amount_inr)<0?"Promotional debit":"Credit purchase bonus",
+  amount:Number(row.amount_inr)||0,title:row.description||"",
   claimedAt:row.created_at,demoRef:String(row.transaction_id||"").replace(/^UKPG-ADMIN-/i,"UKPG-"),type:Number(row.amount_inr)<0?"Promotional Debit":"Promotional Credit",
   recordType:Number(row.amount_inr)<0?"debit":"credit"
  }));
