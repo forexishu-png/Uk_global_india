@@ -2311,8 +2311,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-activity" style="display:none">
  <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
- <div class="dash-heading"><div><h2>Payment History</h2><p class="welcome">Only verified payment events will be listed here.</p></div></div>
- <div class="panel"><p class="status-note">Payment gateway is not enabled. No deposits, withdrawals or settlements are currently processed by this portal.</p><div id="activityRecords"></div></div>
+ <div class="dash-heading"><div><h2>Transaction History</h2><p class="welcome">Your latest promotional credits and deductions.</p></div></div>
+ <div class="panel"><div class="transactions-heading"><h3>All Transactions</h3></div><p class="welcome">Credits are shown in green (+) and deductions in red (−). Promotional entries are illustrative only and are not real payment records.</p><div id="activityRecords" class="balance-details-transactions transactions-empty">Loading transactions...</div></div>
 </section>
 <section id="tab-profile" class="premium-profile-page" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -4309,7 +4309,7 @@ function openTab(name,button){
  }
  if(name === "login") loadLoginHistory();
  if(name === "security") loadSecurityCenter();
- if(name === "activity") loadPromotionalCredit();
+ if(name === "activity"||name === "balance-details") loadPromotionalCredit();
  if(name === "pin") loadAppPinStatus();
  if(name === "wallet") { loadWalletBankAccounts(); loadWalletUpiAccount(); }
  if(name === "team") updateReferralLink();
