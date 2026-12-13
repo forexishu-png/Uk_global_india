@@ -2405,6 +2405,28 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 .home-promo-pagination span.is-active{width:15px;background:#e1bd68}
 @media(max-width:390px){.home-promo-slide{min-height:108px;padding:11px 10px 21px}.home-promo-copy{max-width:77%}.home-promo-art{flex-basis:22%}.home-promo-art svg{max-width:78px}.home-promo-slide p{font-size:9px}.home-promo-slide small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.home-promo-track{scroll-behavior:auto}}
+
+/* Reward Center refresh: retain all offers and existing eligibility/claim logic. */
+#tab-task .task-page-heading{margin-bottom:14px}
+#tab-task .promo-task-card{min-height:68px!important;padding:12px 13px!important;border:1px solid #69532f!important;border-radius:14px!important;background:linear-gradient(135deg,#252016,#11100d 78%)!important;box-shadow:0 7px 18px #0005!important}
+#tab-task .promo-task-brand{display:flex!important;align-items:center!important;gap:11px!important;min-width:0!important;color:#f4e5c4!important;font-size:13px!important;font-weight:800!important}
+#tab-task .promo-task-brand>span:first-child{flex:0 0 40px!important;width:40px!important;height:40px!important;display:grid!important;place-items:center!important;border-radius:11px!important;overflow:hidden!important}
+#tab-task .promo-task-brand img{max-width:26px!important;max-height:26px!important;object-fit:contain!important}
+#tab-task .promo-task-action{margin-left:auto!important}
+#tab-task .promo-task-claim{min-width:78px!important;padding:10px 13px!important;border-radius:10px!important;font-size:10px!important;font-weight:900!important}
+#tab-task .promo-task-claim.is-claimed{background:#1d3524!important;border-color:#4b875b!important;color:#a7e4b2!important;box-shadow:none!important}
+#tab-task .promo-task-claim:disabled{opacity:1!important}
+#tab-task .reward-section-heading{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
+#tab-task .reward-section-heading>span{width:27px;height:27px;display:grid;place-items:center;border:1px solid #8a6a35;border-radius:8px;color:#f1d58f;font-size:10px;font-weight:900}
+#tab-task .reward-section-heading strong{display:block;color:#f4dfaa;font-size:14px}
+#tab-task .reward-section-heading small{display:block;margin-top:2px;color:#b8a98a;font-size:10px}
+#tab-task .new-user-bonus-btn{min-height:58px;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #9d793b;border-radius:13px;background:linear-gradient(120deg,#3a2b17,#19140d);color:#f6e4bd}
+#tab-task .new-user-bonus-icon{display:none!important}
+#tab-task .new-user-bonus-copy{flex:1}
+#tab-task .new-user-bonus-copy strong{color:#f5dfaa;font-size:13px}
+#tab-task .new-user-bonus-copy small{display:block;margin-top:3px;color:#c9b991;font-size:10px}
+#tab-task .new-user-bonus-amount{color:#a7e4b2;font-weight:900}
+@media(max-width:420px){#tab-task .promo-task-card{gap:8px!important;padding:10px!important}#tab-task .promo-task-brand{font-size:12px!important}#tab-task .promo-task-claim{min-width:68px!important;padding:9px!important}}
 </style>
 </head>
 <body>
@@ -2835,6 +2857,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <h3 id="profileDisplayHeading">Welcome</h3>
        <button type="button" class="profile-pencil-btn" onclick="openProfileEditor()" aria-label="Edit profile">✎ <span>Edit profile</span></button>
       </div>
+     </div>
+     <div class="premium-uid-row" style="margin:0 0 15px;padding:10px 12px;border:1px solid #d9b45b45;border-radius:11px;background:#100e0b88">
+      <span>ACCOUNT UID</span><strong id="profileUidDisplay">Loading...</strong>
+      <button type="button" onclick="copyAccountUid()" aria-label="Copy account UID">COPY</button>
      </div>
      <div class="premium-card-bottom"><div><span>MEMBER SINCE</span><strong id="profileMemberSince">—</strong></div><div class="premium-account-mark"><span class="premium-status-dot"></span> SIGNED IN</div></div>
      <div class="premium-card-watermark">UKPG</div>
@@ -3753,6 +3779,7 @@ function showDashboard(user){
  loadPromotionalCredit();
 
  loadSellingPreference();
+ loadAccountUid();
  loadProfile();
  checkAdminAccess();
  checkTimedAccountNotice(user);
@@ -3825,28 +3852,48 @@ function generateSixDigitUid(){
 }
 
 function applyAccountUidDisplay(uid){
- currentAccountUid=String(uid||"");
- const header=document.getElementById("headerUid");if(header)header.textContent=currentAccountUid||"—";
- const home=document.getElementById("homeAccountUid");if(home)home.textContent=currentAccountUid||"—";
- const profile=document.getElementById("profileUidDisplay");if(profile)profile.textContent=currentAccountUid||"Loading...";
+ currentAccountUid=String(uid||"").trim();
+ const value=currentAccountUid||"—";
+ ["homeAccountUid","profileUidDisplay","headerUid"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=value;});
  updateReferralLink();
  if(typeof updateProfilePresentation==="function")updateProfilePresentation();
 }
+let accountUidLoadPromise=null;
 async function ensureAccountUid(existingUid){
- if(existingUid){applyAccountUidDisplay(existingUid);refreshPaymentBalance();return existingUid;}
+ if(existingUid){applyAccountUidDisplay(existingUid);return existingUid;}
  if(!activeUser?.id)throw new Error("Please sign in again to load your account UID.");
  for(let attempt=0;attempt<20;attempt++){
   const {data:current,error:readError}=await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
   if(readError)throw readError;
-  if(current?.uid){applyAccountUidDisplay(current.uid);return current.uid;}
+  const existing=String(current?.uid||"").trim();
+  if(existing){applyAccountUidDisplay(existing);return existing;}
   const candidate=generateSixDigitUid();
   let result;
-  if(current)result=await client.from("profiles").update({uid:candidate}).eq("id",activeUser.id).is("uid",null).select("uid").maybeSingle();
+  if(current)result=await client.from("profiles").update({uid:candidate}).eq("id",activeUser.id).or("uid.is.null,uid.eq.").select("uid").maybeSingle();
   else result=await client.from("profiles").insert({id:activeUser.id,uid:candidate}).select("uid").maybeSingle();
   if(result.error){if(result.error.code==="23505")continue;throw result.error;}
-  if(result.data?.uid){applyAccountUidDisplay(result.data.uid);return result.data.uid;}
+  const assigned=String(result.data?.uid||"").trim();
+  if(assigned){applyAccountUidDisplay(assigned);return assigned;}
+  const verify=await client.from("profiles").select("uid").eq("id",activeUser.id).maybeSingle();
+  if(verify.error)throw verify.error;
+  if(verify.data?.uid){applyAccountUidDisplay(verify.data.uid);return String(verify.data.uid);}
  }
  throw new Error("Could not assign a unique UID. Please reload and try again.");
+}
+async function loadAccountUid(){
+ if(!activeUser?.id)return;
+ if(accountUidLoadPromise)return accountUidLoadPromise;
+ accountUidLoadPromise=(async()=>{
+  const home=document.getElementById("homeAccountUid");if(home)home.textContent="Loading...";
+  const profile=document.getElementById("profileUidDisplay");if(profile)profile.textContent="Loading...";
+  try{await ensureAccountUid(null);}
+  catch(error){
+   console.error("UKPG account UID load failed:",error);
+   if(home)home.textContent="UID unavailable";
+   if(profile)profile.textContent="UID unavailable";
+  }
+ })();
+ try{await accountUidLoadPromise;}finally{accountUidLoadPromise=null;}
 }
 function getReferralLink(){
  if(!currentAccountUid) return "";
@@ -3952,10 +3999,7 @@ async function loadProfile(){
   currentAvatarPath=profile.avatar_path||null;
   updateProfilePresentation();
   if(profile.uid)applyAccountUidDisplay(profile.uid);
-  else{
-   try{await ensureAccountUid(null);}
-   catch(uidError){console.error("UKPG UID assignment failed:",uidError);setText("profileUidDisplay","UID unavailable · retry later");}
-  }
+  else await loadAccountUid();
   if(currentAvatarPath){
    const {data:photo,error:photoError}=await client.storage.from("avatars").createSignedUrl(currentAvatarPath,3600);
    if(!photoError&&photo?.signedUrl){const avatar=document.getElementById("avatarPreview");if(avatar)avatar.src=photo.signedUrl;}
@@ -5049,7 +5093,7 @@ function openTab(name,button){
  if(name === "wallet") { loadWalletBankAccounts(); loadWalletUpiAccount(); }
  if(name === "team") updateReferralLink();
  if(name === "support") loadMySupportCases();
-  if(name === "task") loadTaskCenter();
+  if(name === "task") { renderPremiumPromoTaskCards(); loadTaskCenter(); }
  if(name === "support-admin") { loadAdminCases(); if(isUpiSupportOwner)loadOwnerUpiBindingRequests(); }
  if(name === "admin") { loadAdminDashboard(); loadAdminCases(); loadAdminTasks(); loadTestAccounts(); if(isUpiSupportOwner)loadOwnerUpiBindingRequests(); }
  if(name === "notifications") loadNotifications();
