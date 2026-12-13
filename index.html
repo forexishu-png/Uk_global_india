@@ -2293,6 +2293,45 @@ body:has(#auth:not([style*="display: none"])) #auth.card{
 .wallet-upi-pending-verification .wallet-upi-verification-note{color:#c6b58f}
 </style>
 
+
+<style id="upi-admin-chat-upgrade">
+#ownerUpiBindingConversation{display:flex;flex-direction:column;gap:10px;min-height:0}
+#ownerUpiBindingConversation .upi-chat-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #66512d;border-radius:13px;background:linear-gradient(135deg,#292315,#17140f)}
+#ownerUpiBindingConversation .upi-chat-title-block strong{display:block;color:#ffe4a0;font-size:14px}
+#ownerUpiBindingConversation .upi-chat-title-block small{display:block;margin-top:4px;color:#bdb092;font-size:10px}
+#ownerUpiBindingConversation .upi-chat-top-actions{display:flex;align-items:center;gap:7px}
+#ownerUpiBindingConversation .upi-chat-refresh{width:34px;min-width:34px;height:34px;padding:0;margin:0;border:1px solid #725a30;border-radius:9px;background:#302718;color:#ffe7ad;font-size:19px}
+#ownerUpiBindingConversation .upi-chat-customer-info{display:grid;gap:5px;padding:11px 12px;border:1px solid #383329;border-radius:12px;background:#11130f;color:#cfc4a9;font-size:11px;overflow-wrap:anywhere}
+#ownerUpiBindingConversation .upi-chat-customer-info strong{color:#f1d58e;font-size:12px}
+#ownerUpiBindingConversation .upi-chat-customer-info small{color:#8f8878;font-size:10px}
+#ownerUpiBindingConversation .upi-chat-thread{display:flex;flex-direction:column;gap:10px;min-height:110px;max-height:300px;overflow-y:auto;padding:12px;border:1px solid #393326;border-radius:13px;background:radial-gradient(ellipse at top,#201d16,#11110f 72%);scroll-behavior:smooth}
+#ownerUpiBindingConversation .upi-chat-line{display:flex;width:100%}
+#ownerUpiBindingConversation .upi-chat-line.is-customer{justify-content:flex-start}
+#ownerUpiBindingConversation .upi-chat-line.is-admin{justify-content:flex-end}
+#ownerUpiBindingConversation .upi-chat-bubble{width:fit-content;max-width:88%;padding:10px 12px;border:1px solid #4a4231;border-radius:13px 13px 13px 4px;background:#242119;color:#eee4ce}
+#ownerUpiBindingConversation .upi-chat-line.is-admin .upi-chat-bubble{border-color:#80652f;border-radius:13px 13px 4px 13px;background:linear-gradient(145deg,#3a2d18,#282014)}
+#ownerUpiBindingConversation .upi-chat-bubble-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+#ownerUpiBindingConversation .upi-chat-bubble-head strong{color:#f1d58e;font-size:10px}
+#ownerUpiBindingConversation .upi-chat-bubble-head time{color:#a79b81;font-size:9px}
+#ownerUpiBindingConversation .upi-chat-bubble p{margin:0;color:#f2eee5;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#ownerUpiBindingConversation .upi-chat-empty{display:grid;place-items:center;gap:5px;min-height:90px;color:#b8ad95;text-align:center;font-size:11px}
+#ownerUpiBindingConversation .upi-chat-empty strong{color:#f1d58e;font-size:13px}
+#ownerUpiBindingConversation .upi-chat-code{max-width:100%;margin:0}
+#ownerUpiBindingConversation .upi-chat-composer{display:flex;align-items:flex-end;gap:8px;padding:9px;border:1px solid #66512d;border-radius:13px;background:#1c1912}
+#ownerUpiBindingConversation .upi-chat-composer textarea{flex:1;min-width:0;min-height:48px;max-height:110px;margin:0;padding:10px 11px;border:1px solid #51452f;border-radius:10px;background:#111;color:#fff;font-size:12px;resize:vertical}
+#ownerUpiBindingConversation .upi-chat-send{width:auto;min-width:94px;margin:0;padding:11px 12px;border:1px solid #c49b4b;border-radius:10px;background:linear-gradient(135deg,#c49b4b,#80602a);color:#15120b;font-size:11px;font-weight:900}
+#ownerUpiBindingConversation .upi-chat-send:disabled{opacity:.55;cursor:wait}
+#ownerUpiBindingConversation .upi-chat-hint{color:#8f8878;font-size:9px;line-height:1.4}
+body.light-mode #ownerUpiBindingConversation .upi-chat-top{background:#f5eddd;border-color:#d6c49c}
+body.light-mode #ownerUpiBindingConversation .upi-chat-title-block strong{color:#684b1b}
+body.light-mode #ownerUpiBindingConversation .upi-chat-customer-info{background:#fffdf7;border-color:#e0d5bd;color:#554b39}
+body.light-mode #ownerUpiBindingConversation .upi-chat-thread{background:#f5f1e8;border-color:#ded3bb}
+body.light-mode #ownerUpiBindingConversation .upi-chat-bubble{background:#fffdf8;color:#3c3528;border-color:#ded3bb}
+body.light-mode #ownerUpiBindingConversation .upi-chat-bubble p{color:#302b23}
+body.light-mode #ownerUpiBindingConversation .upi-chat-line.is-admin .upi-chat-bubble{background:#f6e8c8;border-color:#d5b66f}
+body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5eddd;border-color:#d6c49c}
+@media(max-width:520px){#ownerUpiBindingConversation .upi-chat-thread{max-height:250px;padding:9px}#ownerUpiBindingConversation .upi-chat-bubble{max-width:94%}#ownerUpiBindingConversation .upi-chat-send{min-width:78px;padding:10px 9px}}
+</style>
 </head>
 <body>
 
@@ -4365,36 +4404,66 @@ async function loadOwnerUpiBindingConversation(requestId){
  ownerUpiBindingActiveRequestId=requestId;
  toggleOwnerUpiFloatPanel(true);
  const host=document.getElementById("ownerUpiBindingConversation");if(!host)return;
- host.textContent="Loading conversation...";
+ host.replaceChildren();
+ addTicketText(host,"p","admin-ticket-meta","Loading private conversation…");
  const [{data:request,error:rError},{data:messages,error:mError}]=await Promise.all([
   client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,account_holder,upi_id,status,retry_after,created_at").eq("id",requestId).single(),
   client.from("upi_binding_messages").select("id,sender_role,message,created_at").eq("request_id",requestId).order("created_at",{ascending:true})
  ]);
- if(rError||mError){host.textContent="Conversation could not be loaded.";return;}
+ if(rError||mError){host.replaceChildren();addTicketText(host,"p","admin-ticket-meta","Conversation could not be loaded. Use refresh to try again.");return;}
  const {data:profile}=await client.from("profiles").select("uid,username").eq("id",request.user_id).maybeSingle();
+ if(ownerUpiBindingActiveRequestId!==requestId)return;
  host.replaceChildren();
- const title=addTicketText(host,"h3","","Private chat · UID "+(profile?.uid||"—"));
- addTicketText(host,"p","admin-ticket-meta",request.app_name+" · "+request.phone_number+" · "+new Date(request.created_at).toLocaleString());
- addTicketText(host,"p","admin-ticket-meta","Account holder: "+(request.account_holder||"Not supplied")+" · UPI ID: "+(request.upi_id||"Not supplied"));
- addTicketText(host,"p","admin-ticket-meta","Current status: "+request.status.replace(/_/g," ")+". Use the request card actions to approve or request a retry.");
- const thread=addTicketText(host,"div","admin-list","");
+ const top=addTicketText(host,"div","upi-chat-top","");
+ const titleBlock=addTicketText(top,"div","upi-chat-title-block","");
+ addTicketText(titleBlock,"strong","","Customer conversation");
+ addTicketText(titleBlock,"small","","UID "+(profile?.uid||"—")+" · "+(profile?.username||"Customer"));
+ const topActions=addTicketText(top,"div","upi-chat-top-actions","");
+ const status=addTicketText(topActions,"span","admin-status status-"+request.status,request.status.replace(/_/g," "));
+ const refresh=addTicketText(topActions,"button","upi-chat-refresh","↻");refresh.type="button";refresh.title="Refresh conversation";refresh.setAttribute("aria-label","Refresh conversation");refresh.addEventListener("click",()=>loadOwnerUpiBindingConversation(requestId));
+ const info=addTicketText(host,"div","upi-chat-customer-info","");
+ const appLine=addTicketText(info,"strong","",""+(request.app_name||"UPI")+" · "+(request.phone_number||"No phone"));
+ addTicketText(info,"span","","Account holder: "+(request.account_holder||"Not supplied"));
+ addTicketText(info,"span","","UPI ID: "+(request.upi_id||"Not supplied"));
+ addTicketText(info,"small","","Request created "+new Date(request.created_at).toLocaleString());
+ const thread=addTicketText(host,"div","upi-chat-thread","");
+ if(!(messages||[]).length){
+  const empty=addTicketText(thread,"div","upi-chat-empty","");
+  addTicketText(empty,"strong","","No messages yet");
+  addTicketText(empty,"span","","Messages from the customer will appear here.");
+ }
  (messages||[]).forEach(m=>{
   const raw=String(m.message||"");
   const codeMatch=String(m.sender_role||"").toLowerCase()==="customer"?raw.trim().match(/^Support verification code submitted:\s*([0-9]{4,9})\s*$/i):null;
   if(codeMatch){
-   const codeCard=addTicketText(thread,"section","upi-support-code-card","");
-   addTicketText(codeCard,"small","","CUSTOMER-SUBMITTED SUPPORT CODE · OWNER ONLY");
+   const codeCard=addTicketText(thread,"section","upi-support-code-card upi-chat-code","");
+   addTicketText(codeCard,"small","","CUSTOMER SERVICE VERIFICATION CODE · ADMIN ONLY");
    addTicketText(codeCard,"strong","",codeMatch[1]);
    addTicketText(codeCard,"small","",new Date(m.created_at).toLocaleString());
    return;
   }
-  const bubble=addTicketText(thread,"article","admin-ticket","");
-  addTicketText(bubble,"strong","",m.sender_role==="admin"?"You · Customer Service":"Customer");
-  addTicketText(bubble,"p","admin-ticket-body",raw);
-  addTicketText(bubble,"small","admin-ticket-meta",new Date(m.created_at).toLocaleString());
+  const isAdmin=String(m.sender_role||"").toLowerCase()==="admin";
+  const line=addTicketText(thread,"div","upi-chat-line "+(isAdmin?"is-admin":"is-customer"),"");
+  const bubble=addTicketText(line,"article","upi-chat-bubble","");
+  const bubbleHead=addTicketText(bubble,"div","upi-chat-bubble-head","");
+  addTicketText(bubbleHead,"strong","",isAdmin?"You · Customer Service":"Customer");
+  addTicketText(bubbleHead,"time","",new Date(m.created_at).toLocaleString());
+  addTicketText(bubble,"p","",raw);
  });
- const input=document.createElement("textarea");input.id="ownerUpiBindingReply";input.rows=3;input.maxLength=1000;input.placeholder="Write a reply to this customer";host.appendChild(input);
- const send=addTicketText(host,"button","","Send reply");send.type="button";send.addEventListener("click",()=>sendUpiBindingMessage(true));
+ const composer=addTicketText(host,"div","upi-chat-composer","");
+ const input=document.createElement("textarea");input.id="ownerUpiBindingReply";input.rows=2;input.maxLength=1000;input.placeholder="Write a message to the customer…";input.setAttribute("aria-label","Reply to customer");composer.appendChild(input);
+ const send=addTicketText(composer,"button","upi-chat-send","Send reply");send.type="button";
+ send.addEventListener("click",async()=>{
+  if(send.disabled)return;
+  send.disabled=true;send.textContent="Sending…";
+  await sendUpiBindingMessage(true);
+  if(ownerUpiBindingActiveRequestId===requestId){send.disabled=false;send.textContent="Send reply";}
+ });
+ input.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();send.click();}
+ });
+ const hint=addTicketText(host,"small","upi-chat-hint","Enter to send · Shift + Enter for a new line · Private admin/customer conversation");
+ thread.scrollTop=thread.scrollHeight;
 }
 
 async function loadWalletUpiAccount(){
