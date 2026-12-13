@@ -1196,7 +1196,7 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .wallet-upi-add-cta:hover:before{left:120%}
 .wallet-upi-add-cta:active{transform:translateY(1px)}
 .upi-picker-modal[hidden],.upi-support-modal[hidden]{display:none!important}
- .upi-picker-modal{align-items:start!important;padding:8px 10px 32px!important}.upi-picker-modal .upi-picker-card{width:min(460px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;margin:0 auto}
+ .upi-picker-modal{align-items:center!important;padding:10px!important;overflow:hidden}.upi-picker-modal .upi-picker-card{width:min(460px,100%);max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;margin:0 auto}body.upi-picker-open{overflow:hidden!important}
 .upi-picker-modal,.upi-support-modal{position:fixed;inset:0;z-index:14000;display:grid;place-items:center;padding:10px;background:#050505d9;backdrop-filter:blur(9px);animation:upiModalFade .2s ease}
 .upi-picker-card,.upi-support-card{position:relative;width:min(460px,100%);max-height:calc(100dvh - 20px);overflow:auto;padding:17px 16px 15px;border:1px solid #9c793d;border-radius:20px;background:radial-gradient(circle at 90% 0%,#6e512d55,transparent 42%),linear-gradient(145deg,#242016,#111);box-shadow:0 25px 80px #000d,0 0 25px #d9b45b22;text-align:center}
 .upi-picker-kicker{color:#d9b45b;font-size:9px;font-weight:900;letter-spacing:2px}
@@ -3643,8 +3643,9 @@ function openUpiAppPicker(){
   button.append(mark,label,arrow);button.addEventListener("click",()=>chooseWalletUpiApp(name));grid.appendChild(button);
  });
  modal.hidden=false;
+ document.body.classList.add("upi-picker-open");
 }
-function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker");if(modal)modal.hidden=true;}
+function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker");if(modal)modal.hidden=true;document.body.classList.remove("upi-picker-open");}
 let upiBindingActiveRequestId=null,upiBindingChatPoll=null,ownerUpiBindingActiveRequestId=null;
 let upiBindingTimerInterval=null,upiRetryCountdownInterval=null,ownerUpiCountdownInterval=null,upiBindingCompletionHandled=false,walletPendingUpiTimer=null;
 function startUpiBindingTimer(duration=80){
