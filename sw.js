@@ -1,4 +1,4 @@
-const CACHE_NAME = "uk-payments-global-v16";
+const CACHE_NAME = "uk-payments-global-v17";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/app-icon.svg"];
 
 self.addEventListener("install", event => {
