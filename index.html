@@ -4125,7 +4125,6 @@ async function submitUpiBindingRequest(){
   // Keep the customer-side status poll running after the chat's first refresh.
   if(upiBindingChatPoll)clearInterval(upiBindingChatPoll);
   upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,1500);
-  upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,1500);
   message("Request submitted. You can now chat with Customer Service.","success");
  }catch(error){message("Could not submit request: "+(error.message||"Please try again."),"error");}
  finally{if(button){button.disabled=false;button.textContent="Verify Now";}}
@@ -4279,12 +4278,12 @@ async function requestUpiRetry(requestId,button){
 async function loadOwnerUpiBindingRequests(){
  const panel=document.getElementById("ownerUpiBindingPanel"),host=document.getElementById("ownerUpiBindingRequests");
  if(!isUpiSupportOwner||!panel||!host)return;
- host.textContent="Loading requests...";
+ if(!host.dataset.loaded)host.textContent="Loading requests...";
  const {data,error}=await client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,account_holder,upi_id,status,retry_after,created_at").order("created_at",{ascending:false}).limit(100);
- if(error){host.textContent="Could not load requests: "+error.message;return;}
+ if(error){if(!host.dataset.loaded)host.textContent="Could not load requests: "+error.message;else message("UPI inbox update failed. Existing requests are still visible.","error");return;}
  if(ownerUpiCountdownInterval){clearInterval(ownerUpiCountdownInterval);ownerUpiCountdownInterval=null;}
- host.replaceChildren();
- if(!data?.length){addTicketText(host,"p","status-note","No UPI binding requests yet.");return;}
+ const renderHost=document.createElement("div");
+ if(!data?.length){addTicketText(renderHost,"p","status-note","No UPI binding requests yet.");host.replaceChildren(...renderHost.childNodes);host.dataset.loaded="true";return;}
  const ids=[...new Set(data.map(x=>x.user_id))];
  const requestIds=data.map(x=>x.id);
  const [{data:profiles},{data:allMessages}] = await Promise.all([
@@ -4300,7 +4299,7 @@ async function loadOwnerUpiBindingRequests(){
  });
  data.forEach(r=>{
   const p=profileMap.get(r.user_id)||{};
-  const card=addTicketText(host,"article","admin-ticket","");
+  const card=addTicketText(renderHost,"article","admin-ticket","");
   const head=addTicketText(card,"div","admin-ticket-head","");
   const app=addTicketText(head,"div","upi-selected-app","");
   const mark=addTicketText(app,"span","upi-selected-app-logo","");
@@ -4310,6 +4309,7 @@ async function loadOwnerUpiBindingRequests(){
   addTicketText(head,"span","admin-status status-"+r.status,r.status.replace(/_/g," "));
   const identity=addTicketText(card,"div","admin-ticket-meta upi-admin-identity","");
   addTicketText(identity,"div","","UID: "+(p.uid||"—"));
+  addTicketText(identity,"div","","Phone: "+(r.phone_number||"—"));
   addTicketText(identity,"div","","UPI ID: "+(r.upi_id||"Not supplied"));
   const supportCode=latestSupportCodes.get(r.id);
   if(supportCode){
@@ -4331,8 +4331,8 @@ async function loadOwnerUpiBindingRequests(){
   addTicketText(details,"div","",new Date(r.created_at).toLocaleString());
   let detailButton;detailButton=adminButton(card,"User Details",()=>{details.hidden=!details.hidden;detailButton.textContent=details.hidden?"User Details":"Hide Details";});
   if(r.status==="pending"||r.status==="in_progress"){
-   adminButton(card,"SUCCESS · Start 2-min review",function(){approveUpiBindingRequest(r.id,this);});
-   adminButton(card,"Request retry",function(){requestUpiRetry(r.id,this);});
+   adminButton(card,"Successful",function(){approveUpiBindingRequest(r.id,this);});
+   adminButton(card,"Try Again",function(){requestUpiRetry(r.id,this);});
   }else if(r.status==="rejected"&&r.retry_after){
    const timer=addTicketText(card,"div","admin-ticket-meta upi-admin-retry-timer","");
    timer.dataset.retryAfter=r.retry_after;
@@ -4348,6 +4348,8 @@ async function loadOwnerUpiBindingRequests(){
    el.textContent=left>0?"Customer retry available in "+left+" seconds":"Customer can submit a new request now.";
   });
  };
+ host.replaceChildren(...renderHost.childNodes);
+ host.dataset.loaded="true";
  updateTimers();ownerUpiCountdownInterval=setInterval(updateTimers,1000);
 }
 async function loadOwnerUpiBindingConversation(requestId){
