@@ -4170,6 +4170,7 @@ async function loadCustomerUpiBindingChat(){
    upiBindingCompletionHandled=true;
    if(upiReviewCountdownInterval){clearInterval(upiReviewCountdownInterval);upiReviewCountdownInterval=null;upiReviewCountdownRequestId=null;}
    message("UPI wallet confirmed successfully.","success",5000);
+   await loadWalletUpiAccount();
    if(decision){
     decision.hidden=false;decision.className="upi-binding-decision-status is-success";decision.replaceChildren();
     addTicketText(decision,"div","upi-binding-success-mark","✓");
@@ -4181,7 +4182,7 @@ async function loadCustomerUpiBindingChat(){
      countdown.textContent=seconds>0?"Redirecting in "+seconds+"...":"Redirecting now...";
      if(seconds<=0){
       clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;
-      if(typeof openTab==="function")openTab("overview",document.querySelector('[data-tab="overview"]'));
+      if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
       return;
      }
      seconds--;
