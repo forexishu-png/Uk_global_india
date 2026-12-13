@@ -4097,6 +4097,8 @@ function openUpiAppPicker(){
 }
 function closeUpiAppPicker(){const modal=document.getElementById("upiAppPicker");if(modal)modal.hidden=true;document.body.classList.remove("upi-picker-open");}
 let upiBindingActiveRequestId=null,upiBindingChatPoll=null,ownerUpiBindingActiveRequestId=null;
+// Only show success for requests observed awaiting review during this active session.
+let upiBindingObservedActiveRequests=new Set();
 let upiBindingTimerInterval=null,upiRetryCountdownInterval=null,ownerUpiCountdownInterval=null,upiBindingCompletionHandled=false,walletPendingUpiTimer=null,upiReviewCountdownInterval=null,upiReviewCountdownRequestId=null;
 let upiCodePopupInterval=null;
 function showUpiBindingCodePopup(){
@@ -4299,9 +4301,10 @@ async function loadCustomerUpiBindingChat(){
   addTicketText(bubble,"small","admin-ticket-meta",new Date(m.created_at).toLocaleString());
  });
  if(request){
+  if(request.status==="pending"||request.status==="in_progress"||(request.status==="resolved"&&!request.owner_decision))upiBindingObservedActiveRequests.add(upiBindingActiveRequestId);
   const meta=document.getElementById("upiBindingChatMeta");if(meta)meta.textContent="Request status: "+request.status.replace(/_/g," ")+" · "+request.app_name;
   const decision=document.getElementById("upiBindingDecisionStatus");
-  if(request.status==="resolved"&&request.owner_decision==="confirmed"&&!upiBindingCompletionHandled&&!upiSuccessWasShown(upiBindingActiveRequestId)){
+  if(request.status==="resolved"&&request.owner_decision==="confirmed"&&upiBindingObservedActiveRequests.has(upiBindingActiveRequestId)&&!upiBindingCompletionHandled&&!upiSuccessWasShown(upiBindingActiveRequestId)){
    // Persist before any await so refreshes/realtime polls cannot replay the success screen.
    markUpiSuccessShown(upiBindingActiveRequestId);
    upiBindingCompletionHandled=true;
