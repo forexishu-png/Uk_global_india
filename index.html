@@ -3113,10 +3113,20 @@ async function claimDemoPromotionalBonus(key,amount,title){
  loadPromotionalCredit();
  message("Claimed successfully","success",2500);
 }
-async function loadPromotionalCredit(){
+async async function loadPromotionalCredit(){
  if(!activeUser)return;
  const claims=getDemoPromotionalClaims();
- const points=claims.reduce((sum,row)=>sum+Math.max(0,Number(row.amount)||0),0);
+ const {data:adminRows,error:adminRowsError}=await client.from("promotional_credit_adjustments")
+  .select("amount_inr,transaction_id,description,created_at")
+  .eq("user_id",activeUser.id).eq("reference_code","ADMIN-ADJUSTMENT")
+  .order("created_at",{ascending:false}).limit(100);
+ const adminEntries=adminRowsError?[]:(adminRows||[]).map(row=>({
+  amount:Number(row.amount_inr)||0,title:row.description||"Admin Promotional Adjustment",
+  claimedAt:row.created_at,demoRef:row.transaction_id,type:Number(row.amount_inr)<0?"Promotional Debit":"Promotional Credit",
+  recordType:Number(row.amount_inr)<0?"debit":"credit"
+ }));
+ const allEntries=[...claims,...adminEntries].sort((a,b)=>(Date.parse(b.claimedAt)||0)-(Date.parse(a.claimedAt)||0));
+ const points=claims.reduce((sum,row)=>sum+(Number(row.amount)||0),0)+adminEntries.reduce((sum,row)=>sum+row.amount,0);
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
  const label=document.getElementById("balanceLabel");
@@ -3128,8 +3138,8 @@ async function loadPromotionalCredit(){
  const renderRows=target=>{
   if(!target)return;
   target.replaceChildren();
-  if(!claims.length){target.textContent="No promotional claims yet.";return;}
-  const rows=target.id==="homeTransactions"?claims.slice(0,5):claims;
+  if(!allEntries.length){target.textContent="No promotional transactions yet.";return;}
+  const rows=target.id==="homeTransactions"?allEntries.slice(0,5):allEntries;
   rows.forEach(entry=>{
    const stamp=Date.parse(entry.claimedAt)||Date.now();
    const ref=entry.demoRef||("UPG-PROMO-"+stamp.toString(36).toUpperCase());
@@ -3146,8 +3156,7 @@ async function loadPromotionalCredit(){
    row.append(left,amount);target.appendChild(row);
   });
  };
- const detailsHistory=document.getElementById("balanceDetailsHistory");
- renderRows(detailsHistory);
+ renderRows(document.getElementById("balanceDetailsHistory"));
  renderRows(document.getElementById("activityRecords"));
  renderRows(document.getElementById("homeTransactions"));
  updateTaskCenterClaimableLabels();
@@ -5001,6 +5010,7 @@ async function searchAdminCustomer(){
  adminField(grid,"Registered",p.created_at?new Date(p.created_at).toLocaleString():"—");
  adminField(grid,"Legacy requests","Archived records · not payment orders");
  adminField(grid,"Payment balance","₹0.00 · Gateway inactive");
+ adminField(grid,"Promotional balance (server ledger)","₹"+total.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+" · Display only");
  adminField(grid,"Account Bound",bankAccounts===null?"Protected · access restricted":bankAccounts.length?bankAccounts.length+" linked · "+bankAccounts.map(x=>"•••• "+x.account_last4+(x.is_primary?" (Primary)":"")).join(", "):"No linked bank account");
  adminField(grid,"Selling","Loading…");
  const sellingField=grid.lastElementChild?.querySelector("strong");
@@ -5012,6 +5022,33 @@ async function searchAdminCustomer(){
   const {data,error}=await client.rpc("admin_set_customer_selling",{p_target_uid:p.uid,p_enabled:!sellingOn});
   if(error||!data?.success)return message(data?.message||"Selling status update failed.","error");
   message("Customer selling status updated.","success");await searchAdminCustomer();
+ });
+ const promoPanel=addTicketText(card,"div","admin-promo-adjustment-panel","");
+ addTicketText(promoPanel,"div","admin-subhead","Promotional balance adjustment");
+ addTicketText(promoPanel,"p","status-note","Display-only promotional credit/debit. No cash value, transfers or withdrawals.");
+ const promoForm=addTicketText(promoPanel,"div","admin-action-grid","");
+ const directionWrap=addTicketText(promoForm,"div","","");addTicketText(directionWrap,"label","admin-label","Adjustment type");
+ const direction=document.createElement("select");direction.id="adminPromoDirection";
+ [["credit","Credit (+)"],["debit","Debit (−)"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;direction.appendChild(o);});directionWrap.appendChild(direction);
+ const amountWrap=addTicketText(promoForm,"div","","");addTicketText(amountWrap,"label","admin-label","Amount (₹)");
+ const amountInput=document.createElement("input");amountInput.id="adminPromoAmount";amountInput.type="number";amountInput.min="0.01";amountInput.max="1000000";amountInput.step="0.01";amountInput.placeholder="Enter amount";amountWrap.appendChild(amountInput);
+ const reasonWrap=addTicketText(promoForm,"div","","");addTicketText(reasonWrap,"label","admin-label","Reason");
+ const reasonInput=document.createElement("input");reasonInput.id="adminPromoReason";reasonInput.maxLength=180;reasonInput.placeholder="Reason for adjustment";reasonWrap.appendChild(reasonInput);
+ const submitWrap=addTicketText(promoForm,"div","","");
+ adminButton(submitWrap,"Confirm Promotional Adjustment",async()=>{
+  if(!isSupportAdmin)return message("Admin access required.","error");
+  const amount=Number(amountInput.value),reason=reasonInput.value.trim(),kind=direction.value;
+  if(!Number.isFinite(amount)||amount<=0||amount>1000000)return message("Enter a valid amount up to ₹10,00,000.","error");
+  if(reason.length<4)return message("Enter a reason (at least 4 characters).","error");
+  const confirmText=(kind==="credit"?"CREDIT":"DEBIT")+" ₹"+amount.toFixed(2)+" promotional balance for UID "+p.uid+"? This is display-only and not cash.";
+  if(!confirm(confirmText))return;
+  const button=submitWrap.querySelector("button");if(button){button.disabled=true;button.textContent="Processing…";}
+  const {data,error}=await client.rpc("admin_adjust_promotional_balance",{p_target_uid:p.uid,p_amount_inr:amount,p_direction:kind,p_description:reason});
+  if(button){button.disabled=false;button.textContent="Confirm Promotional Adjustment";}
+  if(error||!data?.success)return message(data?.message||error?.message||"Promotional adjustment failed.","error",3500);
+  message((kind==="credit"?"Promotional credit added":"Promotional debit recorded")+" · "+data.transaction_id,"success",4000);
+  amountInput.value="";reasonInput.value="";
+  await searchAdminCustomer();
  });
  addTicketText(card,"div","admin-subhead","Bank accounts · masked view");
  const bankList=addTicketText(card,"div","admin-list","Loading bank details…");
