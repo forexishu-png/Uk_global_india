@@ -2427,6 +2427,18 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 #tab-task .new-user-bonus-copy small{display:block;margin-top:3px;color:#c9b991;font-size:10px}
 #tab-task .new-user-bonus-amount{color:#a7e4b2;font-weight:900}
 @media(max-width:420px){#tab-task .promo-task-card{gap:8px!important;padding:10px!important}#tab-task .promo-task-brand{font-size:12px!important}#tab-task .promo-task-claim{min-width:68px!important;padding:9px!important}}
+
+/* Rewards & Missions Hub presentation */
+#tab-task .reward-progress-panel{margin:0 0 22px;padding:14px 16px;border:1px solid #68512d;border-radius:14px;background:linear-gradient(120deg,#211c13,#11100d);box-shadow:0 7px 20px #0005}
+#tab-task .reward-progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+#tab-task .reward-progress-top span{font-size:9px;letter-spacing:1.2px;color:#c7b38a;font-weight:900}
+#tab-task .reward-progress-top strong{font-size:10px;color:#f1d58e}
+#tab-task .reward-progress-track{height:7px;overflow:hidden;border-radius:20px;background:#393126}
+#tab-task .reward-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#9b7432,#f3d98e);transition:width .25s ease}
+#tab-task .reward-progress-note{margin-top:8px;color:#a99a7d;font-size:10px}
+#tab-task .promo-task-claim.is-pending{background:#29251e!important;border-color:#65583f!important;color:#d2c4a2!important;box-shadow:none!important}
+#tab-task .promo-task-claim.is-eligible{background:linear-gradient(145deg,#ffe49a,#c89d43)!important;color:#20180b!important}
+#tab-task .promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;color:#e3ffeb!important;border:1px solid #58b77c!important;box-shadow:0 0 12px #38c87955!important}
 </style>
 </head>
 <body>
@@ -2784,6 +2796,12 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">TOTAL PROMOTIONAL REWARD VALUE</div>
       <div id="taskPromotionalTotal" style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹525</div>
       <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">11 promotional offers</div>
+     </div>
+
+     <div class="reward-progress-panel">
+      <div class="reward-progress-top"><span>YOUR REWARD PROGRESS</span><strong id="taskProgressCount">0 / 11 CLAIMED</strong></div>
+      <div class="reward-progress-track"><span id="taskProgressBar"></span></div>
+      <div class="reward-progress-note">Complete eligible tasks to update your progress.</div>
      </div>
      <div class="reward-section-heading"><span>01</span><div><strong>Account Rewards</strong><small>Your existing welcome and account bonuses</small></div></div>
       <button type="button" id="claimDemoSignupBonus" onclick="claimDemoPromotionalBonus('signup-bonus',99,'Signup Bonus')" style="display:block;width:100%;margin:0 0 12px;padding:16px;border:1px solid #b18a42;border-radius:14px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900;text-align:left">🎉 Signup Bonus <strong style="float:right">₹99</strong><small style="display:block;margin-top:5px;color:#d8c28f;font-weight:600">Promotional credit · No cash value</small></button>
@@ -3575,12 +3593,13 @@ const PROMO_OFFER_VALUES={"signup-bonus":99,"new-user":77,"bank-bind":77,"paytm"
 const PROMO_OFFER_NAMES={"paytm":"Paytm","phonepe":"PhonePe","mobikwik":"MobiKwik","navi":"Navi","freecharge":"Freecharge","paytm-business":"Paytm Business","phonepe-business":"PhonePe Business","gpay-business":"GPay Business"};
 function setPromoTaskClaimButton(card,state){
  const button=card?.querySelector(".promo-task-claim");if(!button)return;
- const claimed=state==="claimed";
- button.textContent=claimed?"CLAIMED":state==="eligible"?"CLAIM":"COMPLETE TASK";
+ const claimed=state==="claimed",eligible=state==="eligible";
+ button.textContent=claimed?"CLAIMED ✓":eligible?"CLAIM":"PENDING";
  button.classList.toggle("is-claimed",claimed);
- button.classList.toggle("is-eligible",state==="eligible");
+ button.classList.toggle("is-eligible",eligible);
+ button.classList.toggle("is-pending",!claimed&&!eligible);
  button.disabled=claimed;
- button.setAttribute("aria-label",claimed?"Already claimed":state==="eligible"?"Claim promotional offer":"Complete wallet binding first");
+ button.setAttribute("aria-label",claimed?"Already claimed":eligible?"Claim promotional offer":"Pending · bind this wallet to become eligible");
 }
 function promoTaskIsComplete(key,accounts){
  const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
@@ -3624,6 +3643,35 @@ async function refreshPromoTaskClaimStates(){
   promoTaskRefreshInFlight=false;
  }
 }
+function updateRewardCenterProgress(){
+ const keys=["signup-bonus","new-user","bank-bind","paytm","phonepe","mobikwik","navi","freecharge","paytm-business","phonepe-business","gpay-business"];
+ const claims=getDemoPromotionalClaims();
+ const claimed=new Set(claims.map(row=>row?.key));
+ const count=keys.filter(key=>claimed.has(key)).length;
+ const countEl=document.getElementById("taskProgressCount");
+ const bar=document.getElementById("taskProgressBar");
+ if(countEl)countEl.textContent=count+" / "+keys.length+" CLAIMED";
+ if(bar)bar.style.width=(count/keys.length*100)+"%";
+}
+function updateTaskCenterClaimableLabels(){
+ if(!activeUser)return;
+ const claims=new Set(getDemoPromotionalClaims().map(row=>row?.key));
+ const items=[
+  ["signup-bonus","claimDemoSignupBonus","Claim ₹99 Promotional Bonus"],
+  ["new-user","claimDemoNewUserBonus","Claim ₹77 Promotional Bonus"],
+  ["bank-bind","claimDemoBankBindBonus","Claim ₹77 Promotional Bonus"]
+ ];
+ items.forEach(([key,id,label])=>{
+  const button=document.getElementById(id);if(!button)return;
+  const claimed=claims.has(key);
+  button.disabled=claimed;
+  button.textContent=claimed?(key==="new-user"?"Bonus Already Claimed ✓":"Claimed ✓"):label;
+  button.classList.toggle("is-claimed",claimed);
+ });
+ const newUser=document.querySelector("#tab-task .new-user-bonus-btn");
+ if(newUser){const claimed=claims.has("new-user");newUser.setAttribute("aria-label",claimed?"New User Bonus already claimed":"Claim New User Bonus ₹77");newUser.style.opacity=claimed?".72":"1";}
+ updateRewardCenterProgress();
+}
 function renderPremiumPromoTaskCards(){
  const root=document.getElementById("tab-task");if(!root)return;
  root.querySelectorAll('article[onclick*="completeDemoTaskAndClaim"]').forEach(card=>{
@@ -3644,6 +3692,7 @@ function renderPremiumPromoTaskCards(){
   card.classList.add("promo-task-card");card.dataset.promoPremiumRendered="1";card.dataset.promoKey=key;
  });
  refreshPromoTaskClaimStates();
+ updateTaskCenterClaimableLabels();
 }
 async function checkPromotionalBinding(key){
  if(key==="bank-bind"){
@@ -3679,7 +3728,8 @@ async function claimDemoPromotionalBonus(key,amount,title){
  localStorage.setItem("ukpg_demo_promotional_claims_"+activeUser.id,JSON.stringify(claims));
  loadPromotionalCredit();
  updateTaskCenterClaimableLabels();
- message("Claimed successfully","success",2500);
+ updateRewardCenterProgress();
+ message("₹"+Number(amount).toLocaleString("en-IN")+" Promotional Reward Claimed Successfully!","success",3500);
 }
 async function loadPromotionalCredit(){
  if(!activeUser)return;
