@@ -1449,6 +1449,47 @@ input,select,textarea{min-width:0}
 
 /* Promotional transaction amounts and premium Task Center wallet cards */
 .home-transaction-row.promo-transaction-compact{align-items:center;gap:12px}.home-transaction-copy{min-width:0;flex:1}.home-transaction-amount{font-size:14px;font-weight:900;white-space:nowrap}.promo-task-card{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:13px!important;border:1px solid #66512d!important;border-radius:15px!important;background:radial-gradient(circle at 100% 0%,#765b2926,transparent 42%),linear-gradient(145deg,#242016,#11100d)!important;box-shadow:0 8px 22px #0006!important}.promo-task-brand{display:flex;align-items:center;gap:11px;min-width:0;color:#f1e5c9;font-weight:750;font-size:13px}.promo-task-brand>span{display:flex;align-items:center;gap:10px;min-width:0}.promo-task-brand img{width:28px;height:28px;object-fit:contain}.promo-task-action{display:flex;align-items:center;gap:10px;flex:0 0 auto}.promo-task-amount{color:#8ee5a0;font-size:16px;font-weight:900;white-space:nowrap}.promo-task-claim{width:auto;min-width:78px;margin:0;padding:9px 12px;border:1px solid #b18a42;border-radius:10px;background:linear-gradient(145deg,#ffe49a,#c89d43);color:#20180b;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 3px 0 #68491a}.promo-task-claim:disabled{background:#173d2b;color:#a9edbf;border-color:#477b55;box-shadow:none;opacity:1}.promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;color:#e3ffeb!important;border:1px solid #58b77c!important;box-shadow:0 0 12px #38c87955!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}.promo-task-claim.is-claimed .claim-check{font-size:15px;line-height:1;font-weight:1000}@media(max-width:420px){.promo-task-card{gap:7px;padding:10px!important}.promo-task-brand{font-size:12px;gap:7px}.promo-task-action{gap:7px}.promo-task-amount{font-size:14px}.promo-task-claim{min-width:68px;padding:8px 9px;font-size:9px}}
+
+/* UKPG refreshed authentication experience */
+.auth-shell-splash{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#302718 0%,#14120e 42%,#080808 100%);transition:opacity .35s ease,visibility .35s ease}
+.auth-shell-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.auth-splash-inner{display:flex;flex-direction:column;align-items:center;gap:18px}
+.auth-splash-logo-wrap{position:relative;width:104px;height:104px;display:grid;place-items:center}
+.auth-splash-logo-wrap:before{content:"";position:absolute;inset:0;border:3px solid #d9b45b22;border-top-color:#f1d58e;border-right-color:#b88a3b;border-radius:50%;animation:ukpgSplashSpin .9s linear infinite;box-shadow:0 0 22px #d9b45b20}
+.auth-splash-logo{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 15px #d9b45b66);animation:ukpgSplashFloat 1.5s ease-in-out infinite}
+.auth-splash-name{color:#f1d58e;font-size:13px;font-weight:900;letter-spacing:2.5px}
+.auth-splash-caption{color:#96886d;font-size:10px;letter-spacing:1.5px}
+@keyframes ukpgSplashSpin{to{transform:rotate(360deg)}}
+@keyframes ukpgSplashFloat{50%{transform:scale(1.06)}}
+#auth.card{position:relative;width:min(100%,470px);max-width:470px;padding:30px 28px 24px;border:1px solid #796039;border-radius:24px;background:linear-gradient(155deg,#1c1a15 0%,#11100e 58%,#0d0c0b 100%);box-shadow:0 24px 70px #000b,0 0 34px #d9b45b14,inset 0 1px #ffffff0c}
+#auth .auth-brand{justify-content:center;flex-direction:column;gap:9px;margin:0 0 20px}
+#auth .auth-brand img{width:76px;height:66px}
+#auth .auth-brand h1{text-align:center;color:#f1d58e;font-size:16px;letter-spacing:1.8px}
+#auth .auth-eyebrow{margin:0;text-align:center;color:#c39b50;font-size:9px;font-weight:900;letter-spacing:2px}
+#auth .sub{margin:8px 0 22px;color:#b9ae99;font-size:14px}
+#auth input:not([type=checkbox]){min-height:51px;margin:7px 0;padding:14px 15px;border:1px solid #51452f;border-radius:12px;background:#0d0d0c;color:#fff;font-size:14px}
+#auth input:not([type=checkbox])::placeholder{color:#827b6d}
+#auth input:not([type=checkbox]):focus{border-color:#d9b45b;box-shadow:0 0 0 3px #d9b45b1c}
+#auth .password-wrap .eye-button{right:7px}
+#auth #googleAuthButton{min-height:50px!important;margin:14px 0 12px!important;border-radius:12px!important;box-shadow:0 5px 18px #0004!important}
+#auth .auth-divider{display:flex;align-items:center;gap:12px;margin:12px 0;color:#8c8068;font-size:9px;font-weight:800;letter-spacing:1.1px}
+#auth .auth-divider:before,#auth .auth-divider:after{content:"";height:1px;flex:1;background:#3d3425}
+#auth .auth-option{margin:10px 0;color:#bfb49e;font-size:12px}
+#auth .auth-option label{line-height:1.5}
+#auth #mainButton{min-height:51px;margin-top:14px;border-radius:12px;font-weight:900;letter-spacing:.4px}
+#auth .switch{margin-top:19px;color:#a99f8b;font-size:12px}
+#auth .switch a,#auth a{color:#e7c46e;font-weight:800;text-decoration:none}
+#auth .switch a:hover,#auth a:hover{text-decoration:underline}
+#auth #message{margin:12px 0 0;min-height:18px}
+#auth .small{margin-top:16px;color:#716b5e;font-size:10px}
+#auth .privacy-policy{background:#0c0c0b;border-color:#51452f}
+#auth .policy-copy{color:#bdb29a}
+#auth .auth-controls{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#auth .auth-control{width:auto;margin:0;padding:7px 10px;background:#17140f;border:1px solid #51452f;color:#bdb29a;box-shadow:none;font-size:10px}
+#auth .auth-control:hover{transform:none;box-shadow:0 0 12px #d9b45b18}
+@media(max-width:480px){body{padding:12px}#auth.card{padding:25px 19px 21px;border-radius:20px}#auth .auth-brand img{width:68px;height:60px}}
+@media(prefers-reduced-motion:reduce){.auth-shell-splash{transition:none}.auth-splash-logo-wrap:before,.auth-splash-logo{animation:none}}
+
 </style>
 <style id="premiumRewardCenterStyles">
 /* UI-only Reward Center refresh. Existing reward IDs, values, and handlers remain untouched. */
@@ -2383,6 +2424,8 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
   <div class="timed-notice-caption">TIME REMAINING</div>
  </div>
 </div>
+
+<div class="auth-shell-splash" id="authSplash" aria-label="Loading UK Payments Global"><div class="auth-splash-inner"><div class="auth-splash-logo-wrap"><img class="auth-splash-logo" src="/uk-logo.svg" alt=""></div><div class="auth-splash-name">UK PAYMENTS GLOBAL</div><div class="auth-splash-caption">BUY · SELL · GROW</div></div></div>
 
 <div id="toast" class="info" role="status" aria-live="polite"><span id="toastIcon">ℹ️</span><span id="toastText"></span></div>
 
@@ -5944,6 +5987,16 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
  window.addEventListener("unhandledrejection",event=>{console.error("UKPG unhandled action error:",event.reason);if(typeof message==="function"&&navigator.onLine)message("A page action did not finish. Please retry; if it continues, contact support.","error",5500);});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",connectionBanner,{once:true});else connectionBanner();
 })();
+
+/* Brief branded entry animation; authentication and account flows remain unchanged. */
+(function showAuthSplash(){
+ const splash=document.getElementById("authSplash");
+ if(!splash)return;
+ const finish=()=>splash.classList.add("is-hidden");
+ window.setTimeout(finish,1500);
+ window.setTimeout(()=>splash.remove(),1950);
+})();
+
 </script>
 </body>
 </html>
