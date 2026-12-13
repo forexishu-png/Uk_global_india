@@ -2255,6 +2255,31 @@ body:has(#auth:not([style*="display: none"])) #auth.card{
  body:has(#auth:not([style*="display: none"])){align-items:flex-start!important;padding-top:12px!important;padding-bottom:12px!important}
  body:has(#auth:not([style*="display: none"])) #auth.card{max-height:calc(100dvh - 24px)}
 }
+
+/* Dedicated OTP-style UPI verification step */
+.upi-verify-kicker{margin:2px auto 5px;color:#d8b568;font-size:9px;font-weight:900;letter-spacing:2.1px}
+.upi-support-card #upiSupportTitle{margin:3px 25px 12px;font-size:22px;letter-spacing:-.4px}
+.upi-verify-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:4px 0 14px}
+.upi-verify-progress span{padding:8px 4px;border:1px solid #51452f;border-radius:9px;background:#11100d;color:#827a6a;font-size:9px;font-weight:800;text-align:center}
+.upi-verify-progress span.is-done{color:#8fe0b2;border-color:#2e7752;background:#10251a}
+.upi-verify-progress span.is-current{color:#ffe2a0;border-color:#a47d37;background:#2a2112}
+.upi-binding-composer{padding:17px 14px;border:1px solid #8a6a35;border-radius:17px;background:radial-gradient(ellipse at 50% 0%,#73531e33,transparent 68%),linear-gradient(155deg,#1c1912,#0e0e0d);box-shadow:0 14px 32px #0008,inset 0 1px 0 #fff1}
+.upi-binding-composer input{min-height:64px!important;margin:12px 0 7px!important;border:1px solid #a88443!important;border-radius:14px!important;background:#090a0c!important;color:#fff0c9!important;font-size:27px!important;letter-spacing:12px!important;text-indent:12px!important;box-shadow:inset 0 2px 12px #0009,0 0 0 3px #d9b45b0c!important}
+.upi-binding-composer input:focus{border-color:#e5c36c!important;box-shadow:0 0 0 3px #d9b45b25!important;outline:none}
+.upi-verify-primary{border-color:#c7a15a!important;background:linear-gradient(110deg,#9b702c,#d4ad5f 55%,#8c6426)!important;color:#17120a!important;box-shadow:0 7px 20px #d9b45b25!important;font-weight:950!important}
+.upi-verify-primary:disabled{opacity:.55!important}
+.upi-support-chat-heading{display:flex;flex-direction:column;gap:3px;margin:15px 1px 7px;text-align:left}
+.upi-support-chat-heading strong{font-size:12px;color:#e8ce91}
+.upi-support-chat-heading span{font-size:10px;color:#9e9584}
+.upi-binding-customer-messages{max-height:150px!important;padding:8px;border:1px solid #403723;border-radius:12px;background:#0b0b0a}
+.upi-binding-timer{margin:0 0 12px!important;padding:9px!important;flex-direction:row!important;gap:8px!important}
+.upi-binding-timer strong{font-size:26px!important;letter-spacing:0!important}
+.upi-binding-timer span{font-size:9px!important;letter-spacing:1.5px!important}
+.upi-binding-decision-status.is-reviewing{border-color:#c29b50;background:linear-gradient(145deg,#282112,#14120d);color:#f6dfa9}
+.upi-review-animation{width:48px;height:48px;margin:0 auto 9px;display:grid;place-items:center;border:2px solid #d9b45b;border-radius:50%;color:#f5d98e;font-size:22px;animation:upiReviewPulse 1.5s ease-in-out infinite}
+.upi-review-countdown{display:inline-block;margin-top:8px;padding:7px 12px;border:1px solid #8d703c;border-radius:9px;background:#0d0c0a;color:#ffe5aa;font-weight:900;font-variant-numeric:tabular-nums}
+@keyframes upiReviewPulse{0%,100%{box-shadow:0 0 0 0 #d9b45b35;transform:scale(1)}50%{box-shadow:0 0 0 8px #d9b45b00;transform:scale(1.04)}}
+@media(max-width:380px){.upi-binding-composer{padding:13px 10px}.upi-verify-progress span{font-size:8px;padding:7px 2px}.upi-binding-composer input{font-size:23px!important;letter-spacing:8px!important;text-indent:8px!important}}
 </style>
 
 </head>
@@ -2501,7 +2526,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div class="upi-support-card">
         <button type="button" class="upi-picker-close" onclick="closeUpiSupportModal()" aria-label="Close">×</button>
         <div class="upi-support-mark">✦</div>
-        <h3 id="upiSupportTitle">UPI Binding Assistance</h3>
+        <div class="upi-verify-kicker">SECURE UPI VERIFICATION</div><h3 id="upiSupportTitle">Verify your UPI</h3>
         <div id="upiBindingRequestForm">
          <div id="upiSupportSelectedApp" class="upi-selected-app"><span class="upi-selected-app-logo"><img id="upiSupportSelectedAppLogo" alt="" src="" /></span><strong id="upiSupportSelectedAppName">Selected app</strong></div>
          <label class="admin-label" for="upiBindingUid">Your UID</label>
@@ -2514,18 +2539,20 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
          <input id="upiBindingUpiId" type="text" maxlength="80" autocapitalize="none" autocomplete="off" placeholder="example@upi">
          <p class="upi-support-safety">We noticed that you have multiple UPI IDs. Please submit the UPI ID you would like to use for receiving pay-ins and payouts.</p>
          <p class="upi-support-safety">Never share your UPI PIN, bank password or OTP.</p>
-         <button type="button" class="upi-support-telegram" id="upiBindingSubmitBtn" onclick="submitUpiBindingRequest()">Submit request & open chat</button>
+         <button type="button" class="upi-support-telegram" id="upiBindingSubmitBtn" onclick="submitUpiBindingRequest()">Verify Now</button>
         </div>
         <div id="upiBindingChat" hidden style="text-align:left">
+         <div class="upi-verify-progress"><span class="is-done">01 · Details</span><span class="is-current">02 · Verify code</span><span>03 · Admin review</span></div>
          <div id="upiBindingDecisionStatus" class="upi-binding-decision-status" role="status" aria-live="polite" hidden></div>
          <div id="upiBindingSecurityTimer" class="upi-binding-timer" role="status" aria-live="polite"><strong id="upiBindingSeconds">60</strong><span>SECONDS</span></div>
          <div class="upi-binding-composer">
-          <div class="upi-code-heading"><strong>Enter verification code</strong><span>Enter the 6-digit support code shared by Customer Service in this chat.</span></div>
-          <input id="upiBindingCustomerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" minlength="6" pattern="[0-9]{6}" placeholder="• • • • • •" aria-label="Enter 6-digit support verification code">
-          <button type="button" id="upiBindingSubmitCodeBtn" class="upi-support-telegram" onclick="submitUpiBindingCode()">Verify code</button>
-          <button type="button" id="upiBindingResendBtn" class="upi-support-telegram" onclick="requestNewUpiSupportCode()" disabled hidden>Resend code</button>
-          <p class="upi-code-note" id="upiBindingCodeNote">A new code request will be available after 60 seconds. Never enter your bank, UPI PIN or payment OTP here.</p>
+          <div class="upi-code-heading"><strong>Enter your support code</strong><span>Enter the 4–9 digit verification code provided by UK Payments Global Customer Service.</span></div>
+          <input id="upiBindingCustomerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" minlength="4" pattern="[0-9]{4,9}" oninput="this.value=this.value.replace(/[^0-9]/g, '').slice(0,9)" placeholder="• • • • • •" aria-label="Enter 4 to 9 digit support verification code">
+          <button type="button" id="upiBindingSubmitCodeBtn" class="upi-support-telegram upi-verify-primary" onclick="submitUpiBindingCode()">Submit code</button>
+          <button type="button" id="upiBindingResendBtn" class="upi-support-telegram" onclick="requestNewUpiSupportCode()" disabled hidden>Request new code</button>
+          <p class="upi-code-note" id="upiBindingCodeNote">The request-new-code option appears after 60 seconds. This is an app support code only — never enter a bank/UPI payment OTP or PIN.</p>
          </div>
+         <div class="upi-support-chat-heading"><strong>Customer Service chat</strong><span>Find the support code shared by our team here.</span></div>
          <div id="upiBindingChatMeta" class="upi-binding-chat-meta" hidden></div>
          <div id="upiBindingCustomerMessages" class="upi-binding-customer-messages"></div>
         </div>
@@ -3928,7 +3955,7 @@ function startUpiBindingTimer(duration=60){
  if(upiBindingTimerInterval)clearInterval(upiBindingTimerInterval);
  let remaining=duration;
  if(resend){resend.hidden=true;resend.disabled=true;}
- const submitBtn=document.getElementById("upiBindingSubmitCodeBtn");if(submitBtn){submitBtn.disabled=false;submitBtn.textContent="Verify code";}
+ const submitBtn=document.getElementById("upiBindingSubmitCodeBtn");if(submitBtn){submitBtn.disabled=false;submitBtn.textContent="Submit code";}
  const render=()=>{seconds.textContent=String(remaining);el.classList.toggle("is-ended",remaining===0);if(resend&&remaining===0){resend.hidden=false;resend.disabled=false;}};
  render();
  upiBindingTimerInterval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){clearInterval(upiBindingTimerInterval);upiBindingTimerInterval=null;}},1000);
@@ -3948,11 +3975,12 @@ async function requestNewUpiSupportCode(){
 async function submitUpiBindingCode(){
  if(!activeUser||!upiBindingActiveRequestId)return message("Please submit a support request first.","error");
  const input=document.getElementById("upiBindingCustomerCode"),code=(input?.value||"").trim();
- if(!/^[0-9]{6}$/.test(code))return message("Enter the 6-digit support verification code.","error");
+ if(!/^[0-9]{4,9}$/.test(code))return message("Enter a support verification code containing 4–9 digits.","error");
+ const submitBtn=document.getElementById("upiBindingSubmitCodeBtn");if(submitBtn){submitBtn.disabled=true;submitBtn.textContent="Submitting...";}
  const {error}=await client.from("upi_binding_messages").insert({request_id:upiBindingActiveRequestId,sender_id:activeUser.id,sender_role:"customer",message:"Support verification code submitted: "+code});
- if(error)return message("Code could not be submitted: "+error.message,"error");
+ if(error){if(submitBtn){submitBtn.disabled=false;submitBtn.textContent="Submit code";}return message("Code could not be submitted: "+error.message,"error");}
  input.value="";
- const submitBtn=document.getElementById("upiBindingSubmitCodeBtn");if(submitBtn){submitBtn.disabled=true;submitBtn.textContent="Code submitted";} 
+ if(submitBtn){submitBtn.disabled=true;submitBtn.textContent="Code submitted";}
  message("Support code submitted for review.","success");
 }
 
@@ -4013,14 +4041,14 @@ async function submitUpiBindingRequest(){
   upiBindingChatPoll=setInterval(loadCustomerUpiBindingChat,4000);
   message("Request submitted. You can now chat with Customer Service.","success");
  }catch(error){message("Could not submit request: "+(error.message||"Please try again."),"error");}
- finally{if(button){button.disabled=false;button.textContent="Submit request & open chat";}}
+ finally{if(button){button.disabled=false;button.textContent="Verify Now";}}
 }
 async function loadCustomerUpiBindingChat(){
  if(!activeUser||!upiBindingActiveRequestId)return;
  const host=document.getElementById("upiBindingCustomerMessages");if(!host)return;
  const [{data:messages,error},{data:request}] = await Promise.all([
   client.from("upi_binding_messages").select("id,sender_id,sender_role,message,created_at").eq("request_id",upiBindingActiveRequestId).order("created_at",{ascending:true}),
-  client.from("upi_binding_requests").select("status,app_name,retry_after,owner_decision").eq("id",upiBindingActiveRequestId).maybeSingle()
+  client.from("upi_binding_requests").select("status,app_name,retry_after,owner_decision,updated_at").eq("id",upiBindingActiveRequestId).maybeSingle()
  ]);
  if(error)return;
  host.hidden=false;host.replaceChildren();
@@ -4175,7 +4203,7 @@ async function loadOwnerUpiBindingRequests(){
   const supportCode=latestSupportCodes.get(r.id);
   if(supportCode){
    const codeCard=addTicketText(card,"section","upi-support-code-card admin-upi-code-preview","");
-   addTicketText(codeCard,"small","","NEW SUPPORT VERIFICATION CODE");
+   addTicketText(codeCard,"small","","CUSTOMER SERVICE VERIFICATION CODE");
    addTicketText(codeCard,"strong","",supportCode.code);
    addTicketText(codeCard,"small","",new Date(supportCode.created_at).toLocaleString());
    let codeCopy;codeCopy=adminButton(codeCard,"Copy code",()=>copyOwnerUpiValue(supportCode.code,codeCopy,"support code"));
@@ -4192,7 +4220,7 @@ async function loadOwnerUpiBindingRequests(){
   addTicketText(details,"div","",new Date(r.created_at).toLocaleString());
   let detailButton;detailButton=adminButton(card,"User Details",()=>{details.hidden=!details.hidden;detailButton.textContent=details.hidden?"User Details":"Hide Details";});
   if(r.status==="pending"||r.status==="in_progress"){
-   adminButton(card,"SUCCESS · Start 2-min timer",function(){approveUpiBindingRequest(r.id,this);});
+   adminButton(card,"SUCCESS · Start 2-min review",function(){approveUpiBindingRequest(r.id,this);});
    adminButton(card,"Request retry",function(){requestUpiRetry(r.id,this);});
   }else if(r.status==="rejected"&&r.retry_after){
    const timer=addTicketText(card,"div","admin-ticket-meta upi-admin-retry-timer","");
