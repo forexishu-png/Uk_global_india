@@ -6718,14 +6718,63 @@ function renderPaymentMarketOrders(){
   const amount=document.createElement("strong");amount.textContent="₹"+Number(order.amount).toLocaleString("en-IN",{maximumFractionDigits:2});amount.style.cssText="font-size:22px;line-height:1.15;color:#f5f5f5;font-weight:800;letter-spacing:-.4px";
   const fee=document.createElement("div");fee.style.cssText="font-size:11px;color:#b7a98e";const commission=Number(order.amount)*.039+6;fee.textContent="Commission ₹"+commission.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   left.append(name,amount,fee);
-  const action=document.createElement("button");action.type="button";action.className="payment-market-action";action.textContent="BUY";action.style.cssText="flex:0 0 112px;width:112px;min-height:64px;margin:0;padding:12px 10px;border:0;border-radius:9px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-size:17px;font-weight:900;letter-spacing:.5px;box-shadow:none";action.addEventListener("click",()=>showDemoOrderDetails(details,order.amount));
+  const action=document.createElement("button");action.type="button";action.className="payment-market-action";action.textContent="BUY";action.style.cssText="flex:0 0 112px;width:112px;min-height:64px;margin:0;padding:12px 10px;border:0;border-radius:9px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-size:17px;font-weight:900;letter-spacing:.5px;box-shadow:none";action.addEventListener("click",()=>startPromoOrderBuy(details,order.amount));
   line.append(left,action);card.append(line);
   if(isSupportAdmin){const remove=document.createElement("button");remove.type="button";remove.className="payment-market-action";remove.style.cssText="width:auto;padding:6px 9px;margin-top:7px;border-color:rgba(239,68,68,.45);color:#ef4444;font-size:10px";remove.textContent="REMOVE DEMO ORDER";remove.addEventListener("click",()=>removeDemoMarketOrder(order.id,remove));card.append(remove);}
   host.append(card);
  });
 }
 function showDemoOrderDetails(d,amount){const box=document.getElementById("demoOrderPreview");if(!box)return;const fields=[["Order Number",d.orderNo],["Pay Type",d.payType],["Amount","₹"+Number(amount).toLocaleString("en-IN")],["Payer Name",d.payer],["Bank Name",d.bank],["Bank Account",d.account],["IFSC",d.ifsc],["Remark",d.remark]];box.innerHTML="";const h=document.createElement("h3");h.textContent="UK Payments Global – Promotional Order";box.append(h);fields.forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");box.append(p);});const note=document.createElement("p");note.className="payment-demo-disclaimer";note.textContent="SAMPLE DATA ONLY · NOT A PAYMENT REQUEST · NO PAYMENT PROCESSED";box.append(note);const close=document.createElement("button");close.textContent="Close";close.onclick=()=>document.getElementById("demoOrderPreviewModal")?.classList.remove("open");box.append(close);document.getElementById("demoOrderPreviewModal")?.classList.add("open");}
+
+async function startPromoOrderBuy(details,amount){
+ if(!activeUser)return message("Please sign in to continue.","error");
+ const {data:accounts,error}=await client.rpc("list_my_upi_accounts");
+ if(error)return message("Could not check your linked UPI account. Please try again.","error");
+ const linked=(Array.isArray(accounts)?accounts:[]).filter(a=>a&&a.is_available!==false);
+ if(!linked.length){document.getElementById("promoBindUpiModal")?.classList.add("open");return;}
+ const modal=document.getElementById("promoChooseUpiModal"),grid=document.getElementById("promoChooseUpiOptions");
+ if(!modal||!grid)return;
+ grid.replaceChildren();
+ ["Paytm","MobiKwik","PhonePe"].forEach(app=>{
+  const btn=document.createElement("button");btn.type="button";btn.className="payment-market-action";btn.style.cssText="margin:0;min-height:54px;width:100%";btn.textContent=app;
+  btn.addEventListener("click",()=>{
+   const status=document.getElementById("promoChooseUpiStatus");
+   if(status)status.textContent=app+" selected. Demo selection only; no payment has been initiated.";
+   grid.querySelectorAll("button").forEach(b=>{b.disabled=true;b.style.opacity=b===btn?"1":".5";});
+  });
+  grid.append(btn);
+ });
+ const status=document.getElementById("promoChooseUpiStatus");if(status)status.textContent="";
+ modal.classList.add("open");
+}
+function closePromoBuyModal(id){document.getElementById(id)?.classList.remove("open");}
+function openWalletUpiFromPromo(){
+ closePromoBuyModal("promoBindUpiModal");
+ if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
+ if(typeof switchWalletBindTab==="function")switchWalletBindTab("upi");
+}
+
 </script>
+
+<div id="promoBindUpiModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="promoBindUpiTitle">
+ <div class="payment-demo-dialog">
+  <h3 id="promoBindUpiTitle">Please bind UPI first</h3>
+  <p>No linked UPI account was found in your Wallet section. Bind a UPI account before continuing.</p>
+  <div class="payment-demo-actions">
+   <button type="button" class="payment-market-action" onclick="openWalletUpiFromPromo()">Bind UPI</button>
+   <button type="button" class="payment-demo-cancel" onclick="closePromoBuyModal('promoBindUpiModal')">Cancel</button>
+  </div>
+ </div>
+</div>
+<div id="promoChooseUpiModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="promoChooseUpiTitle">
+ <div class="payment-demo-dialog">
+  <h3 id="promoChooseUpiTitle">Please choose UPI</h3>
+  <p>Select your preferred app.</p>
+  <div id="promoChooseUpiOptions" style="display:grid;gap:10px"></div>
+  <p id="promoChooseUpiStatus" role="status" aria-live="polite"></p>
+  <button type="button" class="payment-demo-cancel" onclick="closePromoBuyModal('promoChooseUpiModal')">Close</button>
+ </div>
+</div>
 
 <button id="adminAddDemoOrderFloat" type="button" onclick="openDemoMarketOrderModal()" aria-label="Create demo order"><span>＋</span> Create Demo Order</button>
 <div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Create Demo Order</h3><p>Admin-only preview form. Enter fictional sample data only. This listing cannot request or process payments and cannot credit a wallet.</p><label for="demoOrderNumber">Order Number · Auto-generated</label><input id="demoOrderNumber" readonly><label for="demoPayType">Pay Type</label><select id="demoPayType"><option>Bank</option><option>UPI</option></select><label for="demoMarketOrderAmount">Amount (₹)</label><input id="demoMarketOrderAmount" type="number" min="300" max="50000" step="0.01" placeholder="Enter demo amount"><label for="demoPayerName">Payer Name (sample)</label><input id="demoPayerName" maxlength="60" value="Demo Payer"><label for="demoBankName">Bank Name (sample)</label><input id="demoBankName" maxlength="60" value="SAMPLE BANK"><label for="demoBankAccount">Bank Account (demo placeholder only)</label><input id="demoBankAccount" maxlength="32" value="DEMO-XXXX-0000"><label for="demoIfsc">IFSC (invalid demo placeholder only)</label><input id="demoIfsc" maxlength="11" value="DEMO0000000"><label for="demoOrderRemark">Remark · Auto-generated</label><input id="demoOrderRemark" readonly><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Publish Demo Order</button></div></div></div>
