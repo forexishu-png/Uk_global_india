@@ -2876,7 +2876,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
           <button type="button" id="upiBindingSubmitCodeBtn" class="upi-support-telegram upi-verify-primary" onclick="submitUpiBindingCode()">Submit code</button>
           <button type="button" id="upiBindingResendBtn" class="upi-support-telegram" onclick="requestNewUpiSupportCode()" disabled hidden>Request new code</button>
           <p class="upi-code-note" id="upiBindingCodeNote">The request-new-code option appears after 60 seconds. This is an app support code only — never enter a bank/UPI payment OTP or PIN.</p>
-          <div id="upiBindingCodePopup" class="upi-code-submit-popup" role="status" aria-live="polite" hidden><strong>Verification code submitted</strong><span>Waiting for admin verification. This request will remain pending until the admin selects Successful.</span><b id="upiBindingCodePopupSeconds">60</b><small>seconds</small></div>
+          <div id="upiBindingCodePopup" class="upi-code-submit-popup" role="status" aria-live="polite" hidden><strong>Verification code submitted</strong><span>Waiting for admin verification. This request will remain pending until an authorized admin reviews it.</span></div>
          </div>
          <div class="upi-support-chat-heading"><strong>Customer Service chat</strong><span>Find the support code shared by our team here.</span></div>
          <div id="upiBindingChatMeta" class="upi-binding-chat-meta" hidden></div>
@@ -4506,14 +4506,16 @@ let upiBindingObservedActiveRequests=new Set();
 let upiBindingTimerInterval=null,upiRetryCountdownInterval=null,ownerUpiCountdownInterval=null,upiBindingCompletionHandled=false,walletPendingUpiTimer=null,upiReviewCountdownInterval=null,upiReviewCountdownRequestId=null;
 let upiCodePopupInterval=null;
 function showUpiBindingCodePopup(){
- const popup=document.getElementById("upiBindingCodePopup"),counter=document.getElementById("upiBindingCodePopupSeconds");
- if(!popup||!counter)return;
+ const popup=document.getElementById("upiBindingCodePopup");
+ if(!popup)return;
  if(upiCodePopupInterval){clearInterval(upiCodePopupInterval);upiCodePopupInterval=null;}
- let remaining=60;popup.hidden=false;counter.textContent=String(remaining);
- upiCodePopupInterval=setInterval(()=>{
-  remaining=Math.max(0,remaining-1);counter.textContent=String(remaining);
-  if(remaining===0){clearInterval(upiCodePopupInterval);upiCodePopupInterval=null;popup.hidden=true;}
- },1000);
+ popup.hidden=false;
+ const heading=popup.querySelector("strong"),detail=popup.querySelector("span");
+ if(heading)heading.textContent="Verification code submitted";
+ if(detail)detail.textContent="Waiting for admin verification. Your request will remain pending until an authorized admin reviews it.";
+ const counter=popup.querySelector("b"),unit=popup.querySelector("small");
+ if(counter)counter.hidden=true;
+ if(unit)unit.hidden=true;
 }
 function renderUpiBindingSubmittedDetails(request){
  const host=document.getElementById("upiBindingSubmittedDetails");if(!host||!request)return;
@@ -4663,7 +4665,7 @@ function showUpiFullScreenSuccess(){
  if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
  if(typeof switchWalletBindTab==="function")switchWalletBindTab("upi");
  if(typeof loadWalletUpiAccount==="function")loadWalletUpiAccount();
- message("UPI verified successfully and added to Wallet.","success");
+ message("Verified Successfully. You can go back now.","success",6500);
 }
 function upiPendingSuccessRequestMatches(requestId){
  try{return localStorage.getItem("ukpg_upi_pending_success_"+activeUser?.id)===requestId;}catch(e){return false;}
