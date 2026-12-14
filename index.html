@@ -6660,7 +6660,7 @@ function setPaymentAmountFilter(min,max,button){
 }
 function openDemoMarketOrderModal(){if(!isSupportAdmin)return message("Admin access required.","error");refreshDemoOrderMeta();const modal=document.getElementById("demoMarketOrderModal");if(modal){modal.classList.add("open");document.getElementById("demoMarketOrderAmount")?.focus();}}
 function closeDemoMarketOrderModal(){document.getElementById("demoMarketOrderModal")?.classList.remove("open");}
-function makeDemoOrderNumber(){return "DEMO-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();}
+function makeDemoOrderNumber(){return "UKGP-DEMO-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();}
 function refreshDemoOrderMeta(){const n=document.getElementById("demoOrderNumber");if(n)n.value=makeDemoOrderNumber();const r=document.getElementById("demoOrderRemark");if(r)r.value="UKPG DEMO LISTING · "+new Date().toLocaleString();}
 async function createDemoMarketOrder(){
  if(!activeUser?.id||!isSupportAdmin)return message("Admin access required.","error");
