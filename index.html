@@ -2498,6 +2498,9 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 #tab-task .promo-task-claim.is-pending{background:#29251e!important;border-color:#65583f!important;color:#d2c4a2!important;box-shadow:none!important}
 #tab-task .promo-task-claim.is-eligible{background:linear-gradient(145deg,#ffe49a,#c89d43)!important;color:#20180b!important}
 #tab-task .promo-task-claim.is-claimed{background:linear-gradient(145deg,#1d7044,#12452e)!important;color:#e3ffeb!important;border:1px solid #58b77c!important;box-shadow:0 0 12px #38c87955!important}
+
+/* Admin-created demo marketplace */
+.payment-amount-filters{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;white-space:nowrap;padding:2px 1px 12px;margin:-8px 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.payment-amount-filters::-webkit-scrollbar{display:none}.payment-amount-chip{flex:0 0 auto;width:auto;margin:0;padding:9px 13px;border:1px solid #65502d;border-radius:999px;background:#17140f;color:#e5d2a8;font-size:12px;font-weight:800;box-shadow:none}.payment-amount-chip.is-active{background:linear-gradient(145deg,#ffe49a,#d9b45b 55%,#9b7025);color:#17120a;border-color:#f7dc91}.payment-market-list{display:grid;gap:11px}.payment-market-card{padding:15px;border:1px solid #514329;border-radius:14px;background:linear-gradient(145deg,#1c1a15,#111);box-shadow:0 8px 20px #0004}.payment-market-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.payment-market-title{color:#f1d995;font-weight:800;font-size:14px}.payment-market-status{font-size:10px;font-weight:900;letter-spacing:.6px;color:#9be2b6;background:#173323;border:1px solid #326447;border-radius:30px;padding:5px 8px}.payment-market-status.pending{color:#ffd58a;background:#342713;border-color:#755629}.payment-market-amount{font-size:23px;font-weight:900;color:#fff;margin:13px 0 5px}.payment-market-meta{font-size:11px;color:#a99e88;line-height:1.5}.payment-market-note{font-size:12px;color:#d0c5ad;margin-top:8px;white-space:pre-wrap}.payment-market-action{width:auto;margin:12px 0 0;padding:10px 14px;font-size:12px}.payment-demo-modal{display:none;position:fixed;inset:0;z-index:10020;background:#000b;align-items:center;justify-content:center;padding:18px}.payment-demo-modal.open{display:flex}.payment-demo-dialog{width:min(100%,430px);max-height:90vh;overflow:auto;padding:20px;border:1px solid #8a6b37;border-radius:18px;background:#15130f;box-shadow:0 24px 70px #000b}.payment-demo-dialog h3{margin:0 0 6px;color:#f3d993}.payment-demo-dialog p{font-size:12px;line-height:1.5;color:#bdb29d}.payment-demo-dialog label{display:block;margin:13px 0 6px;color:#d8c69f;font-size:12px;font-weight:700}.payment-demo-dialog input,.payment-demo-dialog select,.payment-demo-dialog textarea{width:100%;padding:12px;border:1px solid #5c4b30;border-radius:10px;background:#0d0d0c;color:#fff;font:inherit}.payment-demo-dialog textarea{resize:vertical}.payment-demo-actions{display:flex;gap:9px;margin-top:16px}.payment-demo-actions button{margin:0;flex:1}.payment-demo-cancel{background:#29251d!important;border:1px solid #5c4b30!important;color:#e6d5b3!important}#adminAddDemoOrderFloat{display:none;position:fixed;right:18px;bottom:104px;z-index:9990;width:auto;min-width:58px;height:58px;padding:0 17px;border:1px solid #ffe3a0;border-radius:999px;background:linear-gradient(145deg,#ffe49a,#d9b45b 55%,#9b7025);color:#211808;font-size:14px;font-weight:900;box-shadow:0 10px 28px #0008;align-items:center;justify-content:center;gap:7px}#adminAddDemoOrderFloat span{font-size:22px;line-height:1}@media(max-width:420px){.payment-amount-chip{padding:8px 11px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -2743,11 +2746,19 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-payment" style="display:none;padding:16px 12px 90px;max-width:760px;margin:0 auto">
     <div class="payment-topbar">
      <button type="button" class="payment-top-tab is-active" id="paymentActiveTab" onclick="switchPaymentTopTab('active')">Active</button>
-     <button type="button" class="payment-top-tab" id="paymentPendingTab" onclick="openTab('pending-orders',null)">Pending</button>
-     <button type="button" class="payment-top-tab" id="paymentUsdtTab" onclick="openTab('usdt',null)">USDT</button>
+     <button type="button" class="payment-top-tab" id="paymentPendingTab" onclick="switchPaymentTopTab('pending')">Pending</button>
+     <button type="button" class="payment-top-tab" id="paymentUsdtTab" onclick="switchPaymentTopTab('usdt')">USDT</button>
      <button type="button" class="payment-history-circle" onclick="openTab('payment-history',null)" aria-label="History" title="History"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8m0-5v5h5M12 7v5l3 2"/></svg></button>
     </div>
-    <div id="paymentActiveContent" class="payment-empty-state"><div class="payment-empty-mark">A</div><strong>Active Orders</strong><p>No active orders.</p></div>
+    <div id="paymentAmountFilters" class="payment-amount-filters" aria-label="Filter demo orders by amount">
+     <button type="button" class="payment-amount-chip is-active" data-min="300" data-max="700" onclick="setPaymentAmountFilter(300,700,this)">₹300–700</button>
+     <button type="button" class="payment-amount-chip" data-min="700" data-max="1500" onclick="setPaymentAmountFilter(700,1500,this)">₹700–1.5K</button>
+     <button type="button" class="payment-amount-chip" data-min="1500" data-max="4000" onclick="setPaymentAmountFilter(1500,4000,this)">₹1.5K–4K</button>
+     <button type="button" class="payment-amount-chip" data-min="4000" data-max="15000" onclick="setPaymentAmountFilter(4000,15000,this)">₹4K–15K</button>
+     <button type="button" class="payment-amount-chip" data-min="15000" data-max="25000" onclick="setPaymentAmountFilter(15000,25000,this)">₹15K–25K</button>
+     <button type="button" class="payment-amount-chip" data-min="25000" data-max="50000" onclick="setPaymentAmountFilter(25000,50000,this)">₹25K–50K</button>
+    </div>
+    <div id="paymentMarketList" class="payment-market-list" aria-live="polite"><div class="payment-empty-state"><div class="payment-empty-mark">A</div><strong>Active Demo Orders</strong><p>Loading demo marketplace...</p></div></div>
    </section>
    <section id="tab-payment-history" style="display:none;padding:16px 12px 90px;max-width:760px;margin:0 auto">
     <button type="button" class="page-back-btn" onclick="openTab('payment',null)">← Back</button>
@@ -5464,6 +5475,7 @@ function openTab(name,button){
   dock.style.display="grid";
   dock.querySelectorAll("[data-dock]").forEach(item=>item.classList.toggle("active",item.dataset.dock===name));
  }
+ if(name === "payment") loadMarketOrders();
  if(name === "login") loadLoginHistory();
  if(name === "security") loadSecurityCenter();
  if(name === "activity"||name === "balance-details") loadPromotionalCredit();
@@ -5758,6 +5770,8 @@ async function checkAdminAccess(){
   isSupportAdmin = !!data; isMasterOwner = data?.access_role==="master_owner";
   isUpiSupportOwner=!profileError&&profile?.uid==="215905";
   if(item) item.style.display = isSupportAdmin ? "block" : "none";
+  const marketFloat=document.getElementById("adminAddDemoOrderFloat");
+  if(marketFloat)marketFloat.style.display=isSupportAdmin?"grid":"none";
   const ownerPanel=document.getElementById("ownerUpiBindingPanel");
   const ownerFloat=document.getElementById("ownerUpiFloatButton");
   if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.removeProperty("display");ownerPanel.setAttribute("aria-hidden","true");}
@@ -6623,6 +6637,58 @@ async function copyUsdtDemoReference(){
  window.setTimeout(()=>splash.remove(),1950);
 })();
 
+
+let paymentMarketTab="active";
+let paymentMarketAmountRange={min:300,max:700};
+let paymentMarketRows=[];
+function switchPaymentTopTab(tab){
+ paymentMarketTab=["active","pending","usdt"].includes(tab)?tab:"active";
+ ["active","pending","usdt"].forEach(key=>{const el=document.getElementById("payment"+key.charAt(0).toUpperCase()+key.slice(1)+"Tab");if(el)el.classList.toggle("is-active",key===paymentMarketTab);});
+ const filters=document.getElementById("paymentAmountFilters");if(filters)filters.style.display=paymentMarketTab==="usdt"?"none":"flex";
+ renderPaymentMarketOrders();
+}
+function setPaymentAmountFilter(min,max,button){
+ paymentMarketAmountRange={min:Number(min),max:Number(max)};
+ document.querySelectorAll("#paymentAmountFilters .payment-amount-chip").forEach(el=>el.classList.toggle("is-active",el===button));
+ renderPaymentMarketOrders();
+}
+function openDemoMarketOrderModal(){if(!isSupportAdmin)return message("Admin access required.","error");const modal=document.getElementById("demoMarketOrderModal");if(modal){modal.classList.add("open");document.getElementById("demoMarketOrderAmount")?.focus();}}
+function closeDemoMarketOrderModal(){document.getElementById("demoMarketOrderModal")?.classList.remove("open");}
+async function createDemoMarketOrder(){
+ if(!activeUser?.id||!isSupportAdmin)return message("Admin access required.","error");
+ const amount=Number(document.getElementById("demoMarketOrderAmount")?.value||0),currency=document.getElementById("demoMarketOrderCurrency")?.value||"INR",order_type=document.getElementById("demoMarketOrderType")?.value||"sell",note=String(document.getElementById("demoMarketOrderNote")?.value||"").trim();
+ if(!Number.isFinite(amount)||amount<=0||amount>50000)return message("Enter a valid demo amount (up to 50,000).","error");
+ if(currency==="INR"&&(amount<300||amount>50000))return message("INR demo orders must be between ₹300 and ₹50,000.","error");
+ const btn=document.getElementById("saveDemoMarketOrderBtn");if(btn){btn.disabled=true;btn.textContent="Saving...";}
+ const {error}=await client.from("demo_market_orders").insert({order_type,currency,amount,note,created_by:activeUser.id});
+ if(btn){btn.disabled=false;btn.textContent="Add Demo Order";}
+ if(error)return message("Demo order could not be added: "+error.message,"error");
+ document.getElementById("demoMarketOrderAmount").value="";document.getElementById("demoMarketOrderNote").value="";closeDemoMarketOrderModal();
+ message("Demo order added to Active.","success");await loadMarketOrders();
+}
+async function loadMarketOrders(){
+ const host=document.getElementById("paymentMarketList");if(!host)return;
+ host.replaceChildren();const loading=document.createElement("div");loading.className="payment-empty-state";loading.textContent="Loading demo marketplace...";host.append(loading);
+ const {data,error}=await client.from("demo_market_orders").select("id,order_type,currency,amount,note,status,created_at,purchased_by").order("created_at",{ascending:false}).limit(250);
+ if(error){host.replaceChildren();const e=document.createElement("div");e.className="payment-empty-state";e.textContent="Demo orders could not be loaded. Please refresh.";host.append(e);return;}
+ paymentMarketRows=data||[];renderPaymentMarketOrders();
+}
+function renderPaymentMarketOrders(){
+ const host=document.getElementById("paymentMarketList");if(!host)return;host.replaceChildren();
+ let rows=paymentMarketRows.filter(row=>paymentMarketTab==="usdt"?row.currency==="USDT":paymentMarketTab==="pending"?row.currency==="INR"&&row.status==="pending":row.currency==="INR"&&row.status==="active");
+ if(paymentMarketTab!=="usdt")rows=rows.filter(row=>Number(row.amount)>=paymentMarketAmountRange.min&&(Number(row.amount)<paymentMarketAmountRange.max||(paymentMarketAmountRange.max===50000&&Number(row.amount)<=50000)));
+ if(!rows.length){const empty=document.createElement("div");empty.className="payment-empty-state";const mark=document.createElement("div");mark.className="payment-empty-mark";mark.textContent=paymentMarketTab==="pending"?"◷":paymentMarketTab==="usdt"?"₮":"A";const title=document.createElement("strong");title.textContent=paymentMarketTab==="pending"?"Pending Demo Orders":paymentMarketTab==="usdt"?"USDT Demo Listings":"Active Demo Orders";const p=document.createElement("p");p.textContent="No orders in this section.";empty.append(mark,title,p);host.append(empty);return;}
+ rows.forEach(order=>{const card=document.createElement("article");card.className="payment-market-card";const head=document.createElement("div");head.className="payment-market-head";const title=document.createElement("strong");title.className="payment-market-title";title.textContent=(order.order_type==="buy"?"Buy":"Sell")+" · "+order.currency;const status=document.createElement("span");status.className="payment-market-status"+(order.status==="pending"?" pending":"");status.textContent=order.status==="pending"?"PENDING":"ACTIVE";head.append(title,status);const amount=document.createElement("div");amount.className="payment-market-amount";amount.textContent=order.currency==="USDT"?"$"+Number(order.amount).toLocaleString("en-US",{maximumFractionDigits:2})+" USDT":"₹"+Number(order.amount).toLocaleString("en-IN",{maximumFractionDigits:2});const meta=document.createElement("div");meta.className="payment-market-meta";meta.textContent="Demo listing · "+new Date(order.created_at).toLocaleString();card.append(head,amount,meta);if(order.note){const note=document.createElement("div");note.className="payment-market-note";note.textContent=order.note;card.append(note);}const label=document.createElement("div");label.className="payment-market-meta";label.style.marginTop="9px";label.textContent="DEMO ONLY · NO PAYMENT VERIFIED · NO WALLET CREDIT";card.append(label);if(order.status==="active"&&paymentMarketTab!=="usdt"){const action=document.createElement("button");action.type="button";action.className="payment-market-action";action.textContent="Start Demo Purchase";action.addEventListener("click",()=>startDemoMarketPurchase(order.id,action));card.append(action);}host.append(card);});
+}
+async function startDemoMarketPurchase(orderId,button){
+ if(!activeUser?.id||!orderId)return;button.disabled=true;button.textContent="Starting...";
+ const {error}=await client.from("demo_market_orders").update({status:"pending",purchased_by:activeUser.id,purchased_at:new Date().toISOString()}).eq("id",orderId).eq("status","active").is("purchased_by",null);
+ if(error){button.disabled=false;button.textContent="Start Demo Purchase";return message("Could not start demo purchase: "+error.message,"error");}
+ message("Demo order moved to Pending.","success");await loadMarketOrders();
+}
 </script>
+
+<button id="adminAddDemoOrderFloat" type="button" onclick="openDemoMarketOrderModal()" aria-label="Add demo order"><span>＋</span> Add Order</button>
+<div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Add Demo Order</h3><p>Admin-only demo listing. This creates a display-only marketplace order; no payment or wallet action is available.</p><label for="demoMarketOrderType">Order type</label><select id="demoMarketOrderType"><option value="sell">Sell</option><option value="buy">Buy</option></select><label for="demoMarketOrderCurrency">Currency</label><select id="demoMarketOrderCurrency"><option value="INR">INR</option><option value="USDT">USDT · Display only</option></select><label for="demoMarketOrderAmount">Amount</label><input id="demoMarketOrderAmount" type="number" min="1" max="50000" step="0.01" placeholder="Enter demo amount"><label for="demoMarketOrderNote">Note (optional)</label><textarea id="demoMarketOrderNote" maxlength="180" rows="2" placeholder="Short demo order note"></textarea><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Add Demo Order</button></div></div></div>
 </body>
 </html>
