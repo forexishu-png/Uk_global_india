@@ -2746,7 +2746,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-payment" style="display:none;padding:16px 12px 90px;max-width:760px;margin:0 auto">
     <div class="payment-topbar">
      <button type="button" class="payment-top-tab is-active" id="paymentActiveTab" onclick="switchPaymentTopTab('active')">Active</button>
-     <button type="button" class="payment-top-tab" id="paymentPendingTab" onclick="switchPaymentTopTab('pending')">Pending</button>
+     <button type="button" class="payment-top-tab" id="paymentPendingTab" onclick="openPendingOrders()">Pending</button>
      <button type="button" class="payment-top-tab" id="paymentUsdtTab" onclick="switchPaymentTopTab('usdt')">USDT</button>
      <button type="button" class="payment-history-circle" onclick="openTab('payment-history',null)" aria-label="History" title="History"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8m0-5v5h5M12 7v5l3 2"/></svg></button>
     </div>
@@ -5373,7 +5373,6 @@ function openPendingOrders(){
  pendingOrderCurrency="INR";
  switchPendingOrderCurrency("INR");
  openTab("pending-orders",null);
- loadPendingOrders();
 }
 function switchPendingOrderCurrency(currency){
  pendingOrderCurrency=currency==="USDT"?"USDT":"INR";
@@ -5395,17 +5394,18 @@ function renderPendingOrders(){
   addTicketText(card,"div","pending-order-amount",pendingOrderCurrency==="USDT"?"$"+Number(order.amount).toFixed(2)+" USDT":"₹"+Number(order.amount).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}));
   addTicketText(card,"div","pending-order-meta",new Date(order.created_at).toLocaleString());
   if(order.reference)addTicketText(card,"div","pending-order-reference","Reference: "+order.reference);
-  addTicketText(card,"div","pending-order-demo-label","Demo request only · Payment not verified");
+  addTicketText(card,"div","pending-order-demo-label","Promo Order · Payment not processed · No wallet credit");
  });
 }
 async function loadPendingOrders(){
  const host=document.getElementById("pendingOrderList");if(!host||!activeUser?.id)return;
  host.replaceChildren();addTicketText(host,"div","pending-order-empty","Loading pending requests...");
- const [requestsResult,historyResult]=await Promise.all([
+ const [requestsResult,historyResult,marketResult]=await Promise.all([
   client.from("demo_requests").select("id,request_type,amount,status,note,created_at").eq("user_id",activeUser.id).in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(200),
-  client.from("transaction_history_demo").select("id,record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",activeUser.id).in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(200)
+  client.from("transaction_history_demo").select("id,record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",activeUser.id).in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(200),
+  client.from("demo_market_orders").select("id,order_type,currency,amount,note,status,created_at").eq("purchased_by",activeUser.id).eq("status","pending").order("created_at",{ascending:false}).limit(200)
  ]);
- if(requestsResult.error||historyResult.error){
+ if(requestsResult.error||historyResult.error||marketResult.error){
   host.replaceChildren();addTicketText(host,"div","pending-order-empty","Pending requests could not be loaded. Please refresh and try again.");return;
  }
  pendingOrderRows={INR:[],USDT:[]};
@@ -5422,6 +5422,10 @@ async function loadPendingOrders(){
    pending.reference=note.slice(0,90);
    pendingOrderRows.INR.push(pending);
   }
+ });
+ (marketResult.data||[]).forEach(row=>{
+  const currency=row.currency==="USDT"?"USDT":"INR";
+  pendingOrderRows[currency].push({title:(row.order_type==="buy"?"Buy":"Sell")+" · "+currency+" Promo Order",amount:Number(row.amount)||0,created_at:row.created_at,reference:row.id});
  });
  (historyResult.data||[]).forEach(row=>{
   const description=String(row.description||""),type=String(row.record_type||"").toLowerCase();
