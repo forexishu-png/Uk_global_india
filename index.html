@@ -3082,7 +3082,6 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button type="button" class="pending-order-tab is-active" id="pendingInrTab" role="tab" aria-selected="true" onclick="switchPendingOrderCurrency('INR')">INR</button>
      <button type="button" class="pending-order-tab" id="pendingUsdtTab" role="tab" aria-selected="false" onclick="switchPendingOrderCurrency('USDT')">USDT</button>
     </div>
-    <div class="pending-order-notice">DEMO REQUESTS ONLY · PAYMENT NOT VERIFIED · NO LIVE CREDIT</div>
     <div id="pendingOrderList" aria-live="polite"><div class="pending-order-empty">Loading pending requests...</div></div>
    </section>
    <section id="tab-pin" style="display:none">
@@ -5378,32 +5377,40 @@ function renderPendingOrders(){
 async function loadPendingOrders(){
  const host=document.getElementById("pendingOrderList");if(!host||!activeUser?.id)return;
  host.replaceChildren();addTicketText(host,"div","pending-order-empty","Loading pending requests...");
- const [requestsResult,usdtResult]=await Promise.all([
-  client.from("demo_requests").select("id,request_type,amount,status,note,created_at").eq("user_id",activeUser.id).in("status",["submitted","under_review"]).order("created_at",{ascending:false}).limit(50),
-  client.from("transaction_history_demo").select("id,record_type,description,status,created_at,demo_only").eq("user_id",activeUser.id).eq("record_type","usdt_recharge").in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(50)
+ const [requestsResult,historyResult]=await Promise.all([
+  client.from("demo_requests").select("id,request_type,amount,status,note,created_at").eq("user_id",activeUser.id).in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(200),
+  client.from("transaction_history_demo").select("id,record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",activeUser.id).in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(200)
  ]);
- if(requestsResult.error||usdtResult.error){
+ if(requestsResult.error||historyResult.error){
   host.replaceChildren();addTicketText(host,"div","pending-order-empty","Pending requests could not be loaded. Please refresh and try again.");return;
  }
  pendingOrderRows={INR:[],USDT:[]};
  (requestsResult.data||[]).forEach(row=>{
-  const note=String(row.note||"");
-  const pending={amount:Number(row.amount),created_at:row.created_at,reference:"",title:"Order request"};
-  if(["demo_inr_buy","demo_inr_sell"].includes(row.request_type)){
-   pending.title=row.request_type==="demo_inr_buy"?"INR Buy Order":"INR Sell Order";
-   pending.reference=note.slice(0,90);
-   pendingOrderRows.INR.push(pending);
-  }else if(note.startsWith("USDT_DEMO|")){
+  const note=String(row.note||""),type=String(row.request_type||"").toLowerCase();
+  const pending={amount:Number(row.amount)||0,created_at:row.created_at,reference:"",title:"Order request"};
+  if(type.includes("usdt")||note.startsWith("USDT_DEMO|")||note.includes("TRC20")){
    const parts=note.split("|");
-   pending.title="USDT "+(row.request_type==="demo_withdrawal"?"Withdrawal":"Deposit")+" Request";
+   pending.title="USDT "+(type.includes("withdraw")?"Withdrawal":"Deposit")+" Request";
    pending.reference=parts[2]||"";
    pendingOrderRows.USDT.push(pending);
+  }else{
+   pending.title=type.includes("sell")?"INR Sell Order":type.includes("buy")?"INR Buy Order":"INR Order Request";
+   pending.reference=note.slice(0,90);
+   pendingOrderRows.INR.push(pending);
   }
  });
- (usdtResult.data||[]).forEach(row=>{
-  const match=String(row.description||"").match(new RegExp("^USDT_RECHARGE\\|amount=([0-9]+(?:\\.[0-9]+)?)\\|ref=([A-Z0-9-]+)"));
-  if(!match)return;
-  pendingOrderRows.USDT.push({title:"USDT Recharge Request",amount:Number(match[1]),created_at:row.created_at,reference:match[2]});
+ (historyResult.data||[]).forEach(row=>{
+  const description=String(row.description||""),type=String(row.record_type||"").toLowerCase();
+  if(["credit","debit"].includes(type))return;
+  const usdtMatch=description.match(/^USDT_RECHARGE\\|amount=([0-9]+(?:\\.[0-9]+)?)\\|ref=([A-Z0-9-]+)/);
+  const upper=description.toUpperCase();
+  const isUsdt=Boolean(usdtMatch)||type.includes("usdt")||upper.includes("USDT")||upper.includes("TRC20")||(type==="deposit_demo_request"&&description.toLowerCase().includes("demo_deposit"));
+  const isInr=type.includes("inr")||upper.includes("INR");
+  if(!isUsdt&&!isInr)return;
+  const currency=isUsdt?"USDT":"INR";
+  const amount=usdtMatch?Number(usdtMatch[1]):(isUsdt?Number(description.match(/(?:amount|usdt)[=: ]+([0-9]+(?:\\.[0-9]+)?)/i)?.[1]||0):Number(row.amount_inr)||0);
+  const ref=usdtMatch?.[2]||String(description.match(/(?:TRX|REF|ID)[:= ]+([A-Z0-9-]+)/i)?.[1]||row.id||"").slice(0,90);
+  pendingOrderRows[currency].push({title:currency+" "+(type.includes("withdraw")||description.toLowerCase().includes("withdraw")?"Withdrawal":"Order")+" Request",amount,created_at:row.created_at,reference:ref});
  });
  pendingOrderRows.INR.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  pendingOrderRows.USDT.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
