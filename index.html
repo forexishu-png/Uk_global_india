@@ -6547,10 +6547,10 @@ async function showUsdtDemoNotice(){
     amount_inr:null,status:"pending",demo_only:true
    });
    if(error)throw error;
-   message("Demo preview created. No payment or credit was made.","success");
+   // Confirmation opens the clearly labelled preview without an extra toast.
   }catch(saveError){
    console.warn("Demo preview is stored on this device only; server history unavailable:",saveError);
-   message("Demo preview opened. History is saved on this device only; server save unavailable.","info");
+   // Keep the preview screen uncluttered if server history is unavailable.
   }
   try{await loadPromotionalCredit();}catch(historyError){console.warn("Could not refresh transaction display:",historyError);}
  }catch(error){
