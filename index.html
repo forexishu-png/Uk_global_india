@@ -4661,14 +4661,24 @@ function renderCustomerUpiReviewAnimation(request){
 }
 function showUpiFullScreenSuccess(){
  if(window.ukpgUpiRedirectTimer){clearTimeout(window.ukpgUpiRedirectTimer);clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;}
- // Replace the pending-submission notice once the admin confirms the request.
  const submittedPopup=document.getElementById("upiBindingCodePopup");
  if(submittedPopup)submittedPopup.hidden=true;
- // Immediately take the customer to Wallet → UPI after the owner confirms.
+ // Navigate immediately, then show a short confirmation animation over the Wallet.
  if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
  if(typeof switchWalletBindTab==="function")switchWalletBindTab("upi");
- if(typeof loadWalletUpiAccount==="function")loadWalletUpiAccount();
- message("Verified Successfully. You can go back now.","success",6500);
+ if(typeof loadWalletUpiAccount==="function")Promise.resolve(loadWalletUpiAccount()).catch(()=>{});
+ let overlay=document.getElementById("upiVerifiedSuccessOverlay");
+ if(!overlay){
+  overlay=document.createElement("div");overlay.id="upiVerifiedSuccessOverlay";
+  overlay.setAttribute("role","status");overlay.setAttribute("aria-live","assertive");
+  overlay.style.cssText="position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,12,20,.88);backdrop-filter:blur(8px);";
+  overlay.innerHTML='<div style="width:min(360px,100%);padding:30px 24px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#111827;color:#fff;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.4)"><div style="width:72px;height:72px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:rgba(34,197,94,.16);color:#4ade80;font-size:42px;font-weight:900;animation:upiVerifiedPop .45s ease-out">✓</div><div style="font-size:22px;font-weight:850;letter-spacing:.2px">Verified Successfully</div><div style="margin-top:9px;color:#cbd5e1;font-size:14px">You can go back now.</div></div>';
+  const style=document.createElement("style");style.id="upiVerifiedSuccessStyle";style.textContent="@keyframes upiVerifiedPop{0%{transform:scale(.35);opacity:.2}75%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}";
+  document.head.appendChild(style);document.body.appendChild(overlay);
+ }
+ overlay.hidden=false;
+ if(window.ukpgUpiSuccessOverlayTimer)clearTimeout(window.ukpgUpiSuccessOverlayTimer);
+ window.ukpgUpiSuccessOverlayTimer=setTimeout(()=>{const el=document.getElementById("upiVerifiedSuccessOverlay");if(el)el.remove();window.ukpgUpiSuccessOverlayTimer=null;},2000);
 }
 function upiPendingSuccessRequestMatches(requestId){
  try{return localStorage.getItem("ukpg_upi_pending_success_"+activeUser?.id)===requestId;}catch(e){return false;}
@@ -4685,11 +4695,19 @@ function upiSuccessWasShown(requestId){
 function markUpiSuccessShown(requestId){
  try{localStorage.setItem("ukpg_upi_success_seen_"+activeUser?.id+"_"+requestId,"1");}catch(e){}
 }
-let customerUpiChatPollInFlight=false;
+let customerUpiChatPollInFlight=false,upiBindingRealtimeChannel=null,upiBindingRealtimeRequestId=null;
 function startCustomerUpiChatPolling(){
  if(upiBindingChatPoll)clearInterval(upiBindingChatPoll);
- // Keep watching the customer's latest request even after the support modal closes,
- // the customer changes tabs, or the request ID is lost during a page reload.
+ // Subscribe to the exact request row so admin confirmation reaches the customer immediately.
+ if(upiBindingActiveRequestId&&upiBindingRealtimeRequestId!==upiBindingActiveRequestId){
+  if(upiBindingRealtimeChannel)client.removeChannel(upiBindingRealtimeChannel);
+  upiBindingRealtimeRequestId=upiBindingActiveRequestId;
+  upiBindingRealtimeChannel=client.channel("upi-binding-request-"+upiBindingActiveRequestId)
+   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"upi_binding_requests",filter:"id=eq."+upiBindingActiveRequestId},()=>{
+    if(!upiBindingCompletionHandled)loadCustomerUpiBindingChat().catch(error=>console.warn("Live UPI confirmation check failed:",error?.message||error));
+   }).subscribe();
+ }
+ // Keep a fast polling fallback for reconnects or temporary WebSocket interruptions.
  upiBindingChatPoll=setInterval(async()=>{
   if(customerUpiChatPollInFlight||!activeUser)return;
   customerUpiChatPollInFlight=true;
@@ -4698,12 +4716,12 @@ function startCustomerUpiChatPolling(){
     const {data:latest,error}=await client.from("upi_binding_requests")
      .select("id").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(error)throw error;
-    if(latest?.id)upiBindingActiveRequestId=latest.id;
+    if(latest?.id){upiBindingActiveRequestId=latest.id;startCustomerUpiChatPolling();return;}
    }
    if(upiBindingActiveRequestId)await loadCustomerUpiBindingChat();
   }catch(error){console.warn("Customer UPI status watcher failed:",error?.message||error);}
   finally{customerUpiChatPollInFlight=false;}
- },1000);
+ },500);
 }
 async function loadCustomerUpiBindingChat(){
  if(!activeUser||!upiBindingActiveRequestId)return;
@@ -4720,6 +4738,7 @@ async function loadCustomerUpiBindingChat(){
   upiBindingCompletionHandled=true;
   if(upiReviewCountdownInterval){clearInterval(upiReviewCountdownInterval);upiReviewCountdownInterval=null;upiReviewCountdownRequestId=null;}
   if(upiBindingChatPoll){clearInterval(upiBindingChatPoll);upiBindingChatPoll=null;}
+  if(upiBindingRealtimeChannel){client.removeChannel(upiBindingRealtimeChannel);upiBindingRealtimeChannel=null;upiBindingRealtimeRequestId=null;}
   showUpiFullScreenSuccess();
   // Refresh UPI account list without delaying the navigation.
   Promise.resolve(loadWalletUpiAccount()).catch(error=>console.warn("Wallet UPI refresh failed:",error));
