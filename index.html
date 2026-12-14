@@ -6728,20 +6728,24 @@ function showDemoOrderDetails(d,amount){const box=document.getElementById("demoO
 
 async function startPromoOrderBuy(details,amount){
  if(!activeUser)return message("Please sign in to continue.","error");
+ // Always re-read the signed-in user's current UPI rows from the database.
+ // Business variants and soft-deleted/unavailable rows must never appear here.
  const {data:accounts,error}=await client.rpc("list_my_upi_accounts");
  if(error)return message("Could not check your linked UPI account. Please try again.","error");
- const linked=(Array.isArray(accounts)?accounts:[]).filter(a=>a&&a.is_available!==false);
+ const normalize=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
+ const supportedKeys=new Set(["paytm","phonepe","mobikwik"]);
+ const linked=(Array.isArray(accounts)?accounts:[]).filter(account=>{
+  if(!account||account.is_available!==true)return false;
+  const appName=normalize(account.app_name);
+  return supportedKeys.has(appName)&&!appName.includes("business");
+ });
  if(!linked.length){document.getElementById("promoBindUpiModal")?.classList.add("open");return;}
  const appDefs=[
   {key:"paytm",label:"Paytm",logo:"https://cdn.simpleicons.org/paytm/00BAF2",fallback:"P"},
   {key:"phonepe",label:"PhonePe",logo:"https://cdn.simpleicons.org/phonepe/5F259F",fallback:"पे"},
-  {key:"mobikwik",label:"MobiKwik",logo:"https://cdn.simpleicons.org/mobikwik/2479D8",fallback:"M"}
+  {key:"mobikwik",label:"MobiKwik",logo:"https://promotions.mobikwik.com/files/blog/press-kit/logo/RGB-Digital/SVG/digital/MBK-Logo-Blue.svg",fallback:"M"}
  ];
- const normalize=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
- const linkedApps=appDefs.filter(app=>linked.some(account=>{
-  const name=normalize(account.app_name);
-  return name.includes(app.key);
- }));
+ const linkedApps=appDefs.filter(app=>linked.some(account=>normalize(account.app_name)===app.key));
  const modal=document.getElementById("promoChooseUpiModal"),grid=document.getElementById("promoChooseUpiOptions");
  if(!modal||!grid)return;
  grid.replaceChildren();
