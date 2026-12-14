@@ -4664,34 +4664,12 @@ function renderCustomerUpiReviewAnimation(request){
  tick();upiReviewCountdownInterval=setInterval(tick,1000);
 }
 function showUpiFullScreenSuccess(){
- const overlay=document.getElementById("bankBindSuccess");
- if(!overlay)return;
- const card=overlay.querySelector(".bank-bind-success-card");
- const title=overlay.querySelector(".bank-bind-success-title");
- const subtitle=overlay.querySelector(".bank-bind-success-subtitle");
- if(!card)return;
- // Move the fixed overlay to body so hidden wallet tabs cannot suppress it.
- if(overlay.parentElement!==document.body)document.body.appendChild(overlay);
- if(title)title.textContent="UPI Bound Successfully";
- if(subtitle)subtitle.textContent="Your UPI account is confirmed and active in your wallet.";
- let countdown=card.querySelector(".upi-fullscreen-redirect-countdown");
- if(!countdown){countdown=document.createElement("div");countdown.className="upi-fullscreen-redirect-countdown";countdown.style.cssText="margin-top:18px;color:#e7d6a5;font-size:14px;font-weight:900;letter-spacing:1px";card.appendChild(countdown);}
- if(window.ukpgUpiRedirectTimer){clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;}
- overlay.setAttribute("aria-hidden","false");overlay.classList.add("show");
- let seconds=3;
- const tick=()=>{
-  countdown.textContent=seconds>0?"Opening wallet in "+seconds+"...":"Opening wallet...";
-  if(seconds<=0){
-   clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;
-   if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
-   if(typeof switchWalletBindTab==="function")switchWalletBindTab("upi");
-   if(typeof loadWalletUpiAccount==="function")loadWalletUpiAccount();
-   setTimeout(()=>{overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true");},650);
-   return;
-  }
-  seconds--;
- };
- tick();window.ukpgUpiRedirectTimer=setInterval(tick,1000);
+ if(window.ukpgUpiRedirectTimer){clearTimeout(window.ukpgUpiRedirectTimer);clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;}
+ // Immediately take the customer to Wallet → UPI after the owner confirms.
+ if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
+ if(typeof switchWalletBindTab==="function")switchWalletBindTab("upi");
+ if(typeof loadWalletUpiAccount==="function")loadWalletUpiAccount();
+ message("UPI verified successfully and added to Wallet.","success");
 }
 function upiPendingSuccessRequestMatches(requestId){
  try{return localStorage.getItem("ukpg_upi_pending_success_"+activeUser?.id)===requestId;}catch(e){return false;}
