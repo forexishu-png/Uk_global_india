@@ -2939,27 +2939,15 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      </div>
      <div style="position:relative;overflow:hidden;margin:0 0 22px;padding:22px 20px;border:1px solid #a98743;border-radius:18px;background:radial-gradient(circle at 90% 0%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005">
       <div style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#d9b45b">TOTAL PROMOTIONAL REWARD VALUE</div>
-      <div id="taskPromotionalTotal" style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹525</div>
-      <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">11 promotional offers</div>
+      <div id="taskPromotionalTotal" style="margin-top:7px;color:#f5d98e;font-size:38px;font-weight:900;letter-spacing:.3px">₹272</div>
+      <div id="taskPromotionalCount" style="margin-top:5px;color:#bdb19a;font-size:11px">8 promotional offers</div>
      </div>
 
      <div class="reward-progress-panel">
-      <div class="reward-progress-top"><span>YOUR REWARD PROGRESS</span><strong id="taskProgressCount">0 / 11 CLAIMED</strong></div>
+      <div class="reward-progress-top"><span>YOUR REWARD PROGRESS</span><strong id="taskProgressCount">0 / 8 CLAIMED</strong></div>
       <div class="reward-progress-track"><span id="taskProgressBar"></span></div>
       <div class="reward-progress-note">Complete eligible tasks to update your progress.</div>
      </div>
-     <div class="reward-section-heading"><span>01</span><div><strong>Account Rewards</strong><small>Your existing welcome and account bonuses</small></div></div>
-      <button type="button" id="claimDemoSignupBonus" onclick="claimDemoPromotionalBonus('signup-bonus',99,'Signup Bonus')" style="display:block;width:100%;margin:0 0 12px;padding:16px;border:1px solid #b18a42;border-radius:14px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900;text-align:left">🎉 Signup Bonus <strong style="float:right">₹99</strong><small style="display:block;margin-top:5px;color:#d8c28f;font-weight:600">Promotional credit · No cash value</small></button>
-     <div class="new-user-bonus-btn" role="button" tabindex="0" aria-label="Claim New User Bonus ₹77" onclick="claimDemoPromotionalBonus('new-user',77,'New User Bonus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();claimDemoPromotionalBonus('new-user',77,'New User Bonus')}" style="width:100%;max-width:none;margin:0 0 8px;cursor:pointer;position:relative;z-index:2;pointer-events:auto">
- <span class="new-user-bonus-icon" aria-hidden="true">🎁</span>
- <span class="new-user-bonus-copy"><strong>New User Bonus</strong><small>Promotional credit · No cash value</small></span>
- <span class="new-user-bonus-amount">₹77</span>
-</div>
-<button type="button" id="claimDemoNewUserBonus" onclick="claimDemoPromotionalBonus('new-user',77,'New User Bonus')" style="display:block;width:100%;margin:0 0 22px;padding:13px;border:1px solid #b18a42;border-radius:12px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900">Claim ₹77 Promotional Bonus</button>
-     <div role="button" tabindex="0" aria-label="Claim Bank Bind Bonus ₹77" onclick="claimDemoPromotionalBonus('bank-bind',77,'Bank Bind Bonus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();claimDemoPromotionalBonus('bank-bind',77,'Bank Bind Bonus')}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:18px;border:1px solid #d0ad61;border-radius:16px;background:radial-gradient(circle at 12% 0%,#d6ad4b2b,transparent 46%),linear-gradient(120deg,#342817,#17130d 78%);box-shadow:0 9px 26px #0006;cursor:pointer;position:relative;z-index:2;pointer-events:auto">
- <span style="display:flex;align-items:center;gap:13px;color:#f8e9c6;font-weight:850">🏦 <span><span style="display:block;font-size:15px">01 · Bank Bind Bonus</span><span style="display:block;margin-top:3px;color:#c8b58e;font-size:10px">PROMOTIONAL DISPLAY ONLY</span></span></span><span class="task-amount-pill"><strong style="color:#9bf0ad;font-size:18px">₹77</strong></span>
-</div>
-<button type="button" id="claimDemoBankBindBonus" onclick="claimDemoPromotionalBonus('bank-bind',77,'Bank Bind Bonus')" style="display:block;width:100%;margin:-12px 0 22px;padding:13px;border:1px solid #b18a42;border-radius:12px;background:linear-gradient(110deg,#594322,#2d2112);color:#f8e5b2;font-weight:900">Claim ₹77 Promotional Bonus</button>
      <div style="margin:0 0 22px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px">
        <h3 style="margin:0;color:#f4dfaa;font-size:17px">02 · Bind Payment Wallet</h3>
@@ -3814,7 +3802,7 @@ async function refreshPromoTaskClaimStates(){
  }
 }
 function updateRewardCenterProgress(){
- const keys=["signup-bonus","new-user","bank-bind","paytm","phonepe","mobikwik","navi","freecharge","paytm-business","phonepe-business","gpay-business"];
+ const keys=["paytm","phonepe","mobikwik","navi","freecharge","paytm-business","phonepe-business","gpay-business"];
  const claims=getDemoPromotionalClaims();
  const claimed=new Set(claims.map(row=>row?.key));
  const count=keys.filter(key=>claimed.has(key)).length;
@@ -3826,11 +3814,7 @@ function updateRewardCenterProgress(){
 function updateTaskCenterClaimableLabels(){
  if(!activeUser)return;
  const claims=new Set(getDemoPromotionalClaims().map(row=>row?.key));
- const items=[
-  ["signup-bonus","claimDemoSignupBonus","Claim ₹99 Promotional Bonus"],
-  ["new-user","claimDemoNewUserBonus","Claim ₹77 Promotional Bonus"],
-  ["bank-bind","claimDemoBankBindBonus","Claim ₹77 Promotional Bonus"]
- ];
+ const items=[];
  items.forEach(([key,id,label])=>{
   const button=document.getElementById(id);if(!button)return;
   const claimed=claims.has(key);
