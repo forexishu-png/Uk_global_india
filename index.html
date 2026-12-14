@@ -4683,13 +4683,22 @@ function markUpiSuccessShown(requestId){
 let customerUpiChatPollInFlight=false;
 function startCustomerUpiChatPolling(){
  if(upiBindingChatPoll)clearInterval(upiBindingChatPoll);
+ // Keep watching the customer's latest request even after the support modal closes,
+ // the customer changes tabs, or the request ID is lost during a page reload.
  upiBindingChatPoll=setInterval(async()=>{
-  if(customerUpiChatPollInFlight||!activeUser||!upiBindingActiveRequestId)return;
+  if(customerUpiChatPollInFlight||!activeUser)return;
   customerUpiChatPollInFlight=true;
-  try{await loadCustomerUpiBindingChat();}
-  catch(error){console.warn("Customer UPI chat background poll failed:",error?.message||error);}
+  try{
+   if(!upiBindingActiveRequestId){
+    const {data:latest,error}=await client.from("upi_binding_requests")
+     .select("id").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    if(error)throw error;
+    if(latest?.id)upiBindingActiveRequestId=latest.id;
+   }
+   if(upiBindingActiveRequestId)await loadCustomerUpiBindingChat();
+  }catch(error){console.warn("Customer UPI status watcher failed:",error?.message||error);}
   finally{customerUpiChatPollInFlight=false;}
- },1500);
+ },1000);
 }
 async function loadCustomerUpiBindingChat(){
  if(!activeUser||!upiBindingActiveRequestId)return;
@@ -4700,7 +4709,7 @@ async function loadCustomerUpiBindingChat(){
   .eq("id",upiBindingActiveRequestId).eq("user_id",activeUser.id).maybeSingle();
  if(requestError||!request)return;
  const requestId=upiBindingActiveRequestId;
- if(request.status==="resolved"&&request.owner_decision==="confirmed"&&!upiBindingCompletionHandled&&!upiSuccessWasShown(requestId)){
+ if(request.status==="resolved"&&request.owner_decision==="confirmed"&&!upiBindingCompletionHandled){
   markUpiSuccessShown(requestId);
   clearUpiPendingSuccessRequest(requestId);
   upiBindingCompletionHandled=true;
