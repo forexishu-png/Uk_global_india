@@ -6857,30 +6857,59 @@ function showDemoOrderDetails(d,amount){
  modal.style.cssText="display:flex;position:fixed;inset:0;z-index:12000;padding:0;background:#090909;align-items:stretch;justify-content:center";
  box.style.cssText="width:100%;max-width:760px;max-height:100dvh;overflow:auto;border:0;border-radius:0;padding:24px 18px 40px;background:#111;box-shadow:none";
  box.replaceChildren();
- const top=document.createElement("div");top.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px";
- const brand=document.createElement("strong");brand.textContent="UK PAYMENTS GLOBAL";brand.style.cssText="color:#e8c77b;letter-spacing:1px;font-size:13px";
- const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close order details");close.style.cssText="background:#29251d;color:#fff;border:1px solid #665331;border-radius:10px;width:40px;height:40px;font-size:24px";close.onclick=()=>{modal.classList.remove("open");modal.style.display="none";openTab("pending-orders",null);};
- top.append(brand,close);box.append(top);
- const h=document.createElement("h2");h.textContent="Order payment details";h.style.cssText="color:#f3d993;font-size:25px;margin:0 0 8px";box.append(h);
- const subtitle=document.createElement("p");subtitle.textContent="Complete the manual test payment flow, then wait for admin review.";box.append(subtitle);
- const timerCard=document.createElement("div");timerCard.style.cssText="margin:20px 0;padding:18px;border:1px solid #a17b3c;border-radius:15px;background:#211b10";
- const timerTitle=document.createElement("div");timerTitle.textContent="TIME REMAINING · EXPIRES IN 30 MINUTES";timerTitle.style.cssText="font-size:11px;letter-spacing:1px;color:#d9bd7c;font-weight:800";
- const timer=document.createElement("strong");timer.id="promoOrderDetailTimer";timer.style.cssText="display:block;font-size:34px;color:#fff;margin-top:8px;font-variant-numeric:tabular-nums";
- timerCard.append(timerTitle,timer);box.append(timerCard);
- const fields=[["Order Number",d.orderNo],["Payment method",d.payType],["Selected UPI app",d.selectedApp],["Order amount","₹"+Number(amount).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})],["Payer name",d.payer],["Bank name",d.bank],["Account number",d.account],["IFSC",d.ifsc],["Payment remark",d.remark]].filter(([,v])=>v);
- const detailsCard=document.createElement("div");detailsCard.style.cssText="padding:16px;border:1px solid #39332a;border-radius:14px;background:#171717";
- fields.forEach(([k,v])=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #39332a";const key=document.createElement("span");key.textContent=k;key.style.cssText="font-size:12px;color:#a99f8b";const val=document.createElement("strong");val.textContent=String(v);val.style.cssText="font-size:13px;color:#f2eadb;text-align:right;overflow-wrap:anywhere";row.append(key,val);detailsCard.append(row);});
- box.append(detailsCard);
- const note=document.createElement("p");note.className="payment-demo-disclaimer";note.style.cssText="margin-top:18px";note.textContent="PROMOTIONAL TEST FLOW ONLY · Any admin-approved credit is non-withdrawable promotional balance. This page does not verify or initiate a bank/UPI payment.";box.append(note);
- const processing=document.createElement("div");processing.style.cssText="margin-top:18px;padding:14px;border-radius:12px;background:#102219;border:1px solid #245a38;color:#a9e5b9;font-weight:800";processing.textContent="✓ Order added to your Processing section. Admin review is pending.";box.append(processing);
- const go=document.createElement("button");go.type="button";go.textContent="VIEW PROCESSING ORDER";go.style.cssText="width:100%;min-height:52px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-weight:900";go.onclick=()=>{modal.classList.remove("open");modal.style.display="none";openTab("pending-orders",null);};box.append(go);
- if(d.orderId&&d.status==="pending"&&new Date(d.purchasedAt).getTime()+30*60*1000>Date.now()){
-  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="CANCEL ORDER";cancel.style.cssText="width:100%;min-height:50px;margin-top:11px;border:1px solid #a34d52;border-radius:12px;background:#321719;color:#ffb5b5;font-weight:900;box-shadow:none";
-  cancel.onclick=()=>cancelMyPromoMarketOrder(d.orderId,cancel);box.append(cancel);
- }
+ let currentStep=1;
  const expiresAt=new Date(d.purchasedAt).getTime()+30*60*1000;
- const update=()=>{const left=Math.max(0,expiresAt-Date.now()),mins=Math.floor(left/60000),secs=Math.floor((left%60000)/1000);timer.textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");if(left<=0){timerTitle.textContent="ORDER EXPIRED · ADMIN CONFIRMATION WINDOW CLOSED";timer.style.color="#ff8b8b";clearInterval(promoOrderCountdownInterval);}};
- update();promoOrderCountdownInterval=setInterval(update,1000);modal.classList.add("open");
+ const top=document.createElement("div");top.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px";
+ const brand=document.createElement("strong");brand.textContent="UK PAYMENTS GLOBAL";brand.style.cssText="color:#e8c77b;letter-spacing:1px;font-size:13px";
+ const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close order flow");close.style.cssText="background:#29251d;color:#fff;border:1px solid #665331;border-radius:10px;width:40px;height:40px;font-size:24px";close.onclick=()=>{if(promoOrderCountdownInterval)clearInterval(promoOrderCountdownInterval);modal.classList.remove("open");modal.style.display="none";openTab("pending-orders",null);};
+ top.append(brand,close);box.append(top);
+ const stepper=document.createElement("div");stepper.style.cssText="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px";
+ const stepNames=["Bank details","Demo confirmation","Verification"];
+ const stepNodes=[];
+ stepNames.forEach((name,index)=>{const item=document.createElement("div");item.style.cssText="padding:10px 5px;text-align:center;border:1px solid #403829;border-radius:10px;background:#171717;color:#9c927f;font-size:11px;font-weight:800";const num=document.createElement("span");num.textContent=(index+1)+" · ";const label=document.createElement("span");label.textContent=name;item.append(num,label);stepper.append(item);stepNodes.push(item);});
+ box.append(stepper);
+ const timerCard=document.createElement("div");timerCard.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px;padding:10px 13px;border:1px solid #715b31;border-radius:11px;background:#1b170f";
+ const timerTitle=document.createElement("span");timerTitle.textContent="ORDER WINDOW";timerTitle.style.cssText="font-size:10px;letter-spacing:1px;color:#d9bd7c;font-weight:800";
+ const timer=document.createElement("strong");timer.id="promoOrderDetailTimer";timer.style.cssText="font-size:19px;color:#fff;font-variant-numeric:tabular-nums";
+ timerCard.append(timerTitle,timer);box.append(timerCard);
+ const disclaimer=document.createElement("div");disclaimer.style.cssText="margin:0 0 20px;padding:10px 12px;border:1px solid #765c2e;border-radius:10px;background:#211b10;color:#e8d5a7;font-size:11px;line-height:1.5;font-weight:700";disclaimer.textContent="DEMO MODE · This is a promotional test flow. No bank/UPI payment is requested, received, verified or transferred. Do not enter real banking details or upload a real receipt.";box.append(disclaimer);
+ const content=document.createElement("div");box.append(content);
+ const amountText="₹"+Number(amount).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const makeField=(host,label,value)=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #39332a";const key=document.createElement("span");key.textContent=label;key.style.cssText="font-size:12px;color:#a99f8b";const val=document.createElement("strong");val.textContent=String(value||"—");val.style.cssText="font-size:13px;color:#f2eadb;text-align:right;overflow-wrap:anywhere";row.append(key,val);host.append(row);};
+ const cardStyle="padding:16px;border:1px solid #39332a;border-radius:14px;background:#171717";
+ const render=()=>{
+  content.replaceChildren();stepNodes.forEach((node,index)=>{node.style.borderColor=index+1===currentStep?"#c9a65b":"#403829";node.style.background=index+1===currentStep?"#282113":"#171717";node.style.color=index+1===currentStep?"#f3d993":"#9c927f";});
+  const heading=document.createElement("h2");heading.style.cssText="color:#f3d993;font-size:24px;margin:0 0 7px";heading.textContent=currentStep===1?"Bank transfer details":currentStep===2?"Confirm demo step":"Payment verification";content.append(heading);
+  const sub=document.createElement("p");sub.style.cssText="color:#aaa;margin:0 0 18px;line-height:1.6";sub.textContent=currentStep===1?"Review the sample order information before continuing.":currentStep===2?"This step simulates a proof-submission checkpoint. No actual payment proof is collected.":"Your promotional test order is reserved and waiting for admin review.";content.append(sub);
+  if(currentStep===1){
+   const details=document.createElement("div");details.style.cssText=cardStyle;
+   makeField(details,"Order number",d.orderNo||d.orderId);makeField(details,"Payment method",d.payType||"UPI");makeField(details,"Selected app",d.selectedApp||"—");makeField(details,"Order amount",amountText);
+   makeField(details,"Sample beneficiary",d.payer||"DEMO BENEFICIARY");makeField(details,"Sample bank",d.bank||"SAMPLE BANK");makeField(details,"Sample account",d.account||"DEMO-XXXX-0000");makeField(details,"Sample IFSC",d.ifsc||"DEMO0000000");makeField(details,"Demo remark",d.remark||"TEST ONLY");
+   content.append(details);
+   const next=document.createElement("button");next.type="button";next.textContent="CONTINUE";next.style.cssText="width:100%;min-height:52px;margin-top:17px;border:0;border-radius:12px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-weight:900";next.onclick=()=>{if(Date.now()>=expiresAt)return message("This demo order window has expired.","error");currentStep=2;render();};content.append(next);
+  }else if(currentStep===2){
+   const panel=document.createElement("div");panel.style.cssText=cardStyle;
+   const icon=document.createElement("div");icon.textContent="✓";icon.style.cssText="width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#1d3828;color:#9be2ae;font-size:25px;font-weight:900;margin-bottom:13px";
+   const title=document.createElement("strong");title.textContent="Demo submission checkpoint";title.style.cssText="display:block;color:#f3d993;font-size:16px;margin-bottom:8px";
+   const copy=document.createElement("p");copy.textContent="For safety, this demo does not accept a real UTR, banking OTP, PIN, bank statement or payment receipt. Continue to view the existing admin-review status.";copy.style.cssText="color:#b8b0a2;line-height:1.6;font-size:13px;margin:0";
+   panel.append(icon,title,copy);content.append(panel);
+   const back=document.createElement("button");back.type="button";back.textContent="BACK";back.style.cssText="width:100%;min-height:46px;margin-top:12px;border:1px solid #665331;border-radius:12px;background:#191713;color:#e8d5a7;font-weight:800";back.onclick=()=>{currentStep=1;render();};content.append(back);
+   const next=document.createElement("button");next.type="button";next.textContent="VIEW VERIFICATION STATUS";next.style.cssText="width:100%;min-height:52px;margin-top:10px;border:0;border-radius:12px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-weight:900";next.onclick=()=>{currentStep=3;render();};content.append(next);
+  }else{
+   const panel=document.createElement("div");panel.style.cssText=cardStyle;
+   const status=document.createElement("span");status.textContent="PENDING ADMIN REVIEW";status.style.cssText="display:inline-block;padding:7px 10px;border-radius:20px;background:#3a2d13;color:#f3d993;font-size:10px;font-weight:900;letter-spacing:.7px";
+   const title=document.createElement("h3");title.textContent="Order reserved successfully";title.style.cssText="color:#f2eadb;font-size:19px;margin:16px 0 7px";
+   const copy=document.createElement("p");copy.textContent="Your promotional test order is in the existing admin review queue. Admin confirmation can issue non-withdrawable promotional credit only. This is not a payment confirmation.";copy.style.cssText="color:#b8b0a2;line-height:1.6;font-size:13px;margin:0";
+   panel.append(status,title,copy);content.append(panel);
+   makeField(content,"Order reference",d.orderNo||d.orderId);makeField(content,"Amount",amountText);makeField(content,"Status","Pending admin review");
+   const done=document.createElement("button");done.type="button";done.textContent="VIEW PROCESSING ORDER";done.style.cssText="width:100%;min-height:52px;margin-top:17px;border:0;border-radius:12px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-weight:900";done.onclick=()=>{if(promoOrderCountdownInterval)clearInterval(promoOrderCountdownInterval);modal.classList.remove("open");modal.style.display="none";openTab("pending-orders",null);};content.append(done);
+  }
+  if(d.orderId&&d.status==="pending"&&Date.now()<expiresAt&&currentStep!==3){
+   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="CANCEL ORDER";cancel.style.cssText="width:100%;min-height:46px;margin-top:10px;border:1px solid #a34d52;border-radius:12px;background:#321719;color:#ffb5b5;font-weight:900;box-shadow:none";cancel.onclick=()=>cancelMyPromoMarketOrder(d.orderId,cancel);content.append(cancel);
+  }
+ };
+ const update=()=>{const left=Math.max(0,expiresAt-Date.now()),mins=Math.floor(left/60000),secs=Math.floor((left%60000)/1000);timer.textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");if(left<=0){timerTitle.textContent="ORDER WINDOW EXPIRED";timer.style.color="#ff8b8b";if(promoOrderCountdownInterval)clearInterval(promoOrderCountdownInterval);}};
+ render();update();promoOrderCountdownInterval=setInterval(update,1000);modal.classList.add("open");
 }
 async function loadAdminPromoOrderQueue(){
  const host=document.getElementById("adminPromoOrderQueue");if(!host||!isSupportAdmin)return;
