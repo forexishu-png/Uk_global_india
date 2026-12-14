@@ -3828,7 +3828,13 @@ function updateTaskCenterClaimableLabels(){
 }
 function renderPremiumPromoTaskCards(){
  const root=document.getElementById("tab-task");if(!root)return;
+ // Remove legacy signup/new-user promotional claim cards from Task Center only.
+ root.querySelectorAll('#claimDemoNewUserBonus,#claimDemoSignupBonus,.new-user-bonus-btn,[data-promo-key="new-user"],[data-promo-key="signup-bonus"]').forEach(node=>node.remove());
  root.querySelectorAll('article[onclick*="completeDemoTaskAndClaim"]').forEach(card=>{
+  const legacyHandler=card.getAttribute("onclick")||"";
+  if(/completeDemoTaskAndClaim\(['"](?:new-user|signup-bonus)['"]/.test(legacyHandler)){card.remove();return;}
+  const legacyText=(card.innerText||card.textContent||"").replace(/\s+/g," ").trim();
+  if(/claim(?:\s+₹?\s*77|\s+₹?\s*99)/i.test(legacyText)){card.remove();return;}
   if(card.dataset.promoPremiumRendered==="1")return;
   const handler=card.getAttribute("onclick")||"";
   const match=handler.match(/completeDemoTaskAndClaim\('([^']+)'\s*,\s*(\d+)\s*,\s*'([^']+)'\)/);
