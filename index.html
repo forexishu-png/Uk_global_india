@@ -4661,6 +4661,9 @@ function renderCustomerUpiReviewAnimation(request){
 }
 function showUpiFullScreenSuccess(){
  if(window.ukpgUpiRedirectTimer){clearTimeout(window.ukpgUpiRedirectTimer);clearInterval(window.ukpgUpiRedirectTimer);window.ukpgUpiRedirectTimer=null;}
+ // Replace the pending-submission notice once the admin confirms the request.
+ const submittedPopup=document.getElementById("upiBindingCodePopup");
+ if(submittedPopup)submittedPopup.hidden=true;
  // Immediately take the customer to Wallet → UPI after the owner confirms.
  if(typeof openTab==="function")openTab("wallet",document.querySelector('[data-tab="wallet"]'));
  if(typeof switchWalletBindTab==="function")switchWalletBindTab("upi");
