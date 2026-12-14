@@ -6661,7 +6661,8 @@ function setPaymentAmountFilter(min,max,button){
 function openDemoMarketOrderModal(){if(!isSupportAdmin)return message("Admin access required.","error");refreshDemoOrderMeta();const modal=document.getElementById("demoMarketOrderModal");if(modal){modal.classList.add("open");document.getElementById("demoMarketOrderAmount")?.focus();}}
 function closeDemoMarketOrderModal(){document.getElementById("demoMarketOrderModal")?.classList.remove("open");}
 function makeDemoOrderNumber(){return "UKGP-PROMO-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();}
-function refreshDemoOrderMeta(){const n=document.getElementById("demoOrderNumber");if(n)n.value=makeDemoOrderNumber();const r=document.getElementById("demoOrderRemark");if(r)r.value="UKPG DEMO LISTING · "+new Date().toLocaleString();}
+function makePromoRemarkCode(){const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";return Array.from({length:8},()=>chars[Math.floor(Math.random()*chars.length)]).join("");}
+function refreshDemoOrderMeta(){const n=document.getElementById("demoOrderNumber");if(n)n.value=makeDemoOrderNumber();const r=document.getElementById("demoOrderRemark");if(r)r.value=makePromoRemarkCode();}
 async function createDemoMarketOrder(){
  if(!activeUser?.id||!isSupportAdmin)return message("Admin access required.","error");
  const amount=Number(document.getElementById("demoMarketOrderAmount")?.value||0),payType=document.getElementById("demoPayType")?.value||"Bank";
@@ -6670,7 +6671,7 @@ async function createDemoMarketOrder(){
  const account=String(document.getElementById("demoBankAccount")?.value||"DEMO-XXXX-0000").trim();
  const ifsc=String(document.getElementById("demoIfsc")?.value||"DEMO0000000").trim();
  const orderNo=String(document.getElementById("demoOrderNumber")?.value||makeDemoOrderNumber());
- const remark=String(document.getElementById("demoOrderRemark")?.value||"UKPG DEMO LISTING");
+ const remark=String(document.getElementById("demoOrderRemark")?.value||makePromoRemarkCode());
  if(!Number.isFinite(amount)||amount<300||amount>50000)return message("Enter a demo amount between ₹300 and ₹50,000.","error");
  if(!payer||!bank||!account||!ifsc)return message("Complete all demo fields.","error");
  if(!account.toUpperCase().includes("DEMO")||!ifsc.toUpperCase().startsWith("DEMO"))return message("Use sample-only account and IFSC values (DEMO placeholders). Real banking details are not accepted.","error");
