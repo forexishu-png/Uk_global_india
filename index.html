@@ -6666,16 +6666,13 @@ function refreshDemoOrderMeta(){const n=document.getElementById("demoOrderNumber
 async function createDemoMarketOrder(){
  if(!activeUser?.id||!isSupportAdmin)return message("Admin access required.","error");
  const amount=Number(document.getElementById("demoMarketOrderAmount")?.value||0),payType=document.getElementById("demoPayType")?.value||"Bank";
- const payer=String(document.getElementById("demoPayerName")?.value||"Demo Payer").trim();
- const bank=String(document.getElementById("demoBankName")?.value||"SAMPLE BANK").trim();
- const account=String(document.getElementById("demoBankAccount")?.value||"DEMO-XXXX-0000").trim();
- const ifsc=String(document.getElementById("demoIfsc")?.value||"DEMO0000000").trim();
  const orderNo=String(document.getElementById("demoOrderNumber")?.value||makeDemoOrderNumber());
  const remark=String(document.getElementById("demoOrderRemark")?.value||makePromoRemarkCode());
- if(!Number.isFinite(amount)||amount<300||amount>50000)return message("Enter a demo amount between ₹300 and ₹50,000.","error");
- if(!payer||!bank||!account||!ifsc)return message("Complete all demo fields.","error");
- if(!account.toUpperCase().includes("DEMO")||!ifsc.toUpperCase().startsWith("DEMO"))return message("Use sample-only account and IFSC values (DEMO placeholders). Real banking details are not accepted.","error");
- const meta={demo:true,orderNo,payType,payer,bank,account,ifsc,remark};
+ if(!Number.isFinite(amount)||amount<300||amount>50000)return message("Enter a promo amount between ₹300 and ₹50,000.","error");
+ // Admin test form accepts arbitrary entries, but never stores submitted personal/banking details.
+ const testCode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+ const payer="TEST HOLDER",bank="TEST BANK",account="TEST-ACCOUNT-"+testCode(),ifsc="TESTIFSC"+testCode();
+ const meta={demo:true,orderNo,payType,payer,bank,account,ifsc,remark,testRecord:true};
  const btn=document.getElementById("saveDemoMarketOrderBtn");if(btn){btn.disabled=true;btn.textContent="Publishing...";}
  const {error}=await client.from("demo_market_orders").insert({order_type:"buy",currency:"INR",amount,note:JSON.stringify(meta),created_by:activeUser.id});
  if(btn){btn.disabled=false;btn.textContent="Publish Demo Order";}
