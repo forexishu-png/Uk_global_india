@@ -6754,7 +6754,7 @@ function setPaymentAmountFilter(min,max,button){
  document.querySelectorAll("#paymentAmountFilters .payment-amount-chip").forEach(el=>el.classList.toggle("is-active",el===button));
  renderPaymentMarketOrders();
 }
-function openDemoMarketOrderModal(){if(!isSupportAdmin)return message("Admin access required.","error");refreshDemoOrderMeta();const owner=!!isUpiSupportOwner;const title=document.getElementById("demoMarketOrderTitle"),desc=document.querySelector("#demoMarketOrderModal .payment-demo-dialog > p"),save=document.getElementById("saveDemoMarketOrderBtn");if(title)title.textContent=owner?"Create Order":"Create Test Order";if(desc)desc.textContent=owner?"Owner access · Enter order details. This listing remains a preview and does not process or verify payments.":"Admin test access · Use DEMO/TEST/SAMPLE placeholders only. This listing cannot process payments or credit wallets.";if(save)save.textContent=owner?"Publish Order":"Publish Test Order";const modal=document.getElementById("demoMarketOrderModal");if(modal){modal.classList.add("open");document.getElementById("demoMarketOrderAmount")?.focus();}}
+function openDemoMarketOrderModal(){if(!isSupportAdmin)return message("Admin access required.","error");refreshDemoOrderMeta();const owner=!!isUpiSupportOwner;const title=document.getElementById("demoMarketOrderTitle"),desc=document.querySelector("#demoMarketOrderModal .payment-demo-dialog > p"),save=document.getElementById("saveDemoMarketOrderBtn");if(title)title.textContent=owner?"Create Order":"Create Test Order";if(desc)desc.textContent="Test workflow · Enter normal order details. Payment verification and wallet credit remain disabled.";if(save)save.textContent="Publish Test Order";const modal=document.getElementById("demoMarketOrderModal");if(modal){modal.classList.add("open");document.getElementById("demoMarketOrderAmount")?.focus();}}
 function closeDemoMarketOrderModal(){document.getElementById("demoMarketOrderModal")?.classList.remove("open");}
 function makeDemoOrderNumber(){return "UKGP-PROMO-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();}
 function makePromoRemarkCode(){const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";return Array.from({length:8},()=>chars[Math.floor(Math.random()*chars.length)]).join("");}
@@ -6771,24 +6771,23 @@ async function createDemoMarketOrder(){
  const ifscRaw=String(document.getElementById("demoIfsc")?.value||"").trim();
  const accountHolder=String(document.getElementById("demoAccountHolder")?.value||"").trim();
  const owner=!!isUpiSupportOwner;
- const isTestValue=value=>/(demo|test|sample|xxxx|placeholder)/i.test(value);
- if(![payer,bank,account,ifscRaw,accountHolder].every(value=>value&&isTestValue(value))){
-  return message("Other admins can publish test orders only. Bank Name, Account Number and IFSC must contain DEMO/TEST/SAMPLE placeholders.","error");
+ if(!payer||!bank||!account||!ifscRaw||!accountHolder){
+  return message("Please complete all beneficiary details before publishing the test order.","error");
  }
- const ifsc=owner?ifscRaw:ifscRaw.toUpperCase();
+ const ifsc=ifscRaw.toUpperCase();
  const meta={o:orderNo,t:payType,p:payer,b:bank,a:account,i:ifsc,r:remark,h:accountHolder,d:1};
  const btn=document.getElementById("saveDemoMarketOrderBtn");if(btn){btn.disabled=true;btn.textContent="Publishing...";}
  const {error}=await client.from("demo_market_orders").insert({order_type:"buy",currency:"INR",amount,note:JSON.stringify(meta),created_by:activeUser.id});
  if(btn){btn.disabled=false;btn.textContent=owner?"Publish Order":"Publish Test Order";}
  if(error)return message("Order could not be published: "+error.message,"error");
  document.getElementById("demoMarketOrderAmount").value="";
- document.getElementById("demoPayerName").value="Demo Payer";
+ document.getElementById("demoPayerName").value="";
  document.getElementById("demoBankName").value="SAMPLE BANK";
  document.getElementById("demoBankAccount").value="DEMO-XXXX-0000";
  document.getElementById("demoIfsc").value="DEMO-IFSC-0000";
  document.getElementById("demoAccountHolder").value="DEMO ACCOUNT HOLDER";
  refreshDemoOrderMeta();closeDemoMarketOrderModal();
- message(owner?"Order listing published. Payment is not processed or verified.":"Test order published. No payment or wallet action is enabled.","success");await loadMarketOrders();
+ message("Test order published. Payment verification and wallet credit are disabled.","success");await loadMarketOrders();
 }
 async function removeDemoMarketOrder(orderId,button){
  if(!activeUser?.id||!isSupportAdmin||!orderId)return message("Admin access required.","error");
