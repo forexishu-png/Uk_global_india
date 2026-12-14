@@ -262,6 +262,18 @@ body::after{
 .referral-step span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#6a512c,#382a17);border:1px solid #806536;color:#f5d88e;font-weight:900;flex:0 0 27px}
 @media(max-width:420px){.referral-hero{padding:16px}.referral-link-panel{padding:14px}.referral-link-row span{font-size:15px}.referral-stat{padding:12px;grid-template-columns:29px 1fr}.referral-stat strong{font-size:18px}}
 /* Quote history empty state and status tabs */
+.pending-order-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0 12px;padding:6px;border:1px solid #554328;border-radius:14px;background:#11100d}
+.pending-order-tab{min-height:44px;border:1px solid transparent;border-radius:10px;background:transparent;color:#b9aa88;font-size:13px;font-weight:800;cursor:pointer}
+.pending-order-tab.is-active{border-color:#a98745;background:linear-gradient(145deg,#594522,#30230f);color:#ffe5a2;box-shadow:0 4px 14px #0005}
+.pending-order-notice{margin:0 0 16px;padding:10px 12px;border:1px solid #715a31;border-radius:10px;background:#211a10;color:#d8bd7a;font-size:9px;font-weight:850;letter-spacing:.65px;text-align:center}
+.pending-order-empty{min-height:160px;display:flex;align-items:center;justify-content:center;padding:24px 14px;border:1px solid #403522;border-radius:16px;background:linear-gradient(145deg,#191713,#111);color:#b9aa88;font-size:13px;text-align:center}
+.pending-order-card{margin:0 0 12px;padding:15px;border:1px solid #59472a;border-radius:14px;background:linear-gradient(145deg,#1c1913,#111)}
+.pending-order-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pending-order-title{color:#f1dfb6;font-size:13px}
+.pending-order-status{padding:5px 9px;border:1px solid #8b713d;border-radius:20px;background:#302411;color:#f1d58e;font-size:9px;font-weight:850;text-transform:uppercase}
+.pending-order-amount{margin:13px 0 8px;color:#f5d98e;font-size:24px;font-weight:900}
+.pending-order-meta,.pending-order-reference{margin-top:5px;color:#a99b7d;font-size:10px;overflow-wrap:anywhere}
+.pending-order-demo-label{margin-top:12px;padding-top:9px;border-top:1px solid #403522;color:#d8bd7a;font-size:9px;font-weight:750;letter-spacing:.3px}
 .quote-record-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0 16px;padding:6px;border:1px solid #554328;border-radius:14px;background:#11100d}
 .quote-record-tab{min-height:44px;border:1px solid transparent;border-radius:10px;background:transparent;color:#b9aa88;font-size:13px;font-weight:800;cursor:pointer}
 .quote-record-tab.is-active{border-color:#a98745;background:linear-gradient(145deg,#594522,#30230f);color:#ffe5a2;box-shadow:0 4px 14px #0005}
@@ -3039,7 +3051,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="premium-section-heading premium-shortcut-heading"><div><span class="profile-kicker">ACCOUNT RECORDS</span><h3>Bills &amp; History</h3><p class="welcome">Review your requests and account activity.</p></div></div>
      <div class="profile-app-grid">
       <button type="button" class="profile-app" onclick="openQuoteRecords('quote')"><span class="profile-app-icon">⌁</span><span>Quote History</span></button>
-      <button type="button" class="profile-app" onclick="message('There are no live order records in this portal yet.','info',3000)"><span class="profile-app-icon">◷</span><span>Pending Orders</span><small>Not available yet</small></button>
+      <button type="button" class="profile-app" onclick="openPendingOrders()"><span class="profile-app-icon">◷</span><span>Pending Orders</span><small>INR &amp; USDT requests</small></button>
       <button type="button" class="profile-app" onclick="openTab('activity',null)"><span class="profile-app-icon">▤</span><span>Payments History</span></button>
       <button type="button" class="profile-app" onclick="openQuoteRecords('withdrawal')"><span class="profile-app-icon">↗</span><span>Quote Withdrawal History</span></button>
      </div>
@@ -3062,6 +3074,16 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="quote-record-empty-icon">▤</div>
      <p>You did not receive any order</p>
     </div>
+   </section>
+   <section id="tab-pending-orders" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
+    <div class="dash-heading"><div><h2>Pending Orders</h2><p class="welcome">Review requests awaiting processing.</p></div></div>
+    <div class="pending-order-tabs" role="tablist" aria-label="Pending order currency">
+     <button type="button" class="pending-order-tab is-active" id="pendingInrTab" role="tab" aria-selected="true" onclick="switchPendingOrderCurrency('INR')">INR</button>
+     <button type="button" class="pending-order-tab" id="pendingUsdtTab" role="tab" aria-selected="false" onclick="switchPendingOrderCurrency('USDT')">USDT</button>
+    </div>
+    <div class="pending-order-notice">DEMO REQUESTS ONLY · PAYMENT NOT VERIFIED · NO LIVE CREDIT</div>
+    <div id="pendingOrderList" aria-live="polite"><div class="pending-order-empty">Loading pending requests...</div></div>
    </section>
    <section id="tab-pin" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
@@ -5322,6 +5344,71 @@ function switchQuoteRecordStatus(status){
  const empty=document.getElementById("quoteRecordEmpty");
  if(empty)empty.querySelector("p").textContent="You did not receive any order";
 }
+let pendingOrderCurrency="INR";
+let pendingOrderRows={INR:[],USDT:[]};
+function openPendingOrders(){
+ pendingOrderCurrency="INR";
+ switchPendingOrderCurrency("INR");
+ openTab("pending-orders",null);
+ loadPendingOrders();
+}
+function switchPendingOrderCurrency(currency){
+ pendingOrderCurrency=currency==="USDT"?"USDT":"INR";
+ const inr=document.getElementById("pendingInrTab"),usdt=document.getElementById("pendingUsdtTab");
+ if(inr){inr.classList.toggle("is-active",pendingOrderCurrency==="INR");inr.setAttribute("aria-selected",String(pendingOrderCurrency==="INR"));}
+ if(usdt){usdt.classList.toggle("is-active",pendingOrderCurrency==="USDT");usdt.setAttribute("aria-selected",String(pendingOrderCurrency==="USDT"));}
+ renderPendingOrders();
+}
+function renderPendingOrders(){
+ const host=document.getElementById("pendingOrderList");if(!host)return;
+ host.replaceChildren();
+ const rows=pendingOrderRows[pendingOrderCurrency]||[];
+ if(!rows.length){addTicketText(host,"div","pending-order-empty","No pending "+pendingOrderCurrency+" orders.");return;}
+ rows.forEach(order=>{
+  const card=addTicketText(host,"article","pending-order-card","");
+  const head=addTicketText(card,"div","pending-order-card-head","");
+  addTicketText(head,"strong","pending-order-title",order.title);
+  addTicketText(head,"span","pending-order-status","Processing");
+  addTicketText(card,"div","pending-order-amount",pendingOrderCurrency==="USDT"?"$"+Number(order.amount).toFixed(2)+" USDT":"₹"+Number(order.amount).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}));
+  addTicketText(card,"div","pending-order-meta",new Date(order.created_at).toLocaleString());
+  if(order.reference)addTicketText(card,"div","pending-order-reference","Reference: "+order.reference);
+  addTicketText(card,"div","pending-order-demo-label","Demo request only · Payment not verified");
+ });
+}
+async function loadPendingOrders(){
+ const host=document.getElementById("pendingOrderList");if(!host||!activeUser?.id)return;
+ host.replaceChildren();addTicketText(host,"div","pending-order-empty","Loading pending requests...");
+ const [requestsResult,usdtResult]=await Promise.all([
+  client.from("demo_requests").select("id,request_type,amount,status,note,created_at").eq("user_id",activeUser.id).in("status",["submitted","under_review"]).order("created_at",{ascending:false}).limit(50),
+  client.from("transaction_history_demo").select("id,record_type,description,status,created_at,demo_only").eq("user_id",activeUser.id).eq("record_type","usdt_recharge").in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(50)
+ ]);
+ if(requestsResult.error||usdtResult.error){
+  host.replaceChildren();addTicketText(host,"div","pending-order-empty","Pending requests could not be loaded. Please refresh and try again.");return;
+ }
+ pendingOrderRows={INR:[],USDT:[]};
+ (requestsResult.data||[]).forEach(row=>{
+  const note=String(row.note||"");
+  const pending={amount:Number(row.amount),created_at:row.created_at,reference:"",title:"Order request"};
+  if(["demo_inr_buy","demo_inr_sell"].includes(row.request_type)){
+   pending.title=row.request_type==="demo_inr_buy"?"INR Buy Order":"INR Sell Order";
+   pending.reference=note.slice(0,90);
+   pendingOrderRows.INR.push(pending);
+  }else if(note.startsWith("USDT_DEMO|")){
+   const parts=note.split("|");
+   pending.title="USDT "+(row.request_type==="demo_withdrawal"?"Withdrawal":"Deposit")+" Request";
+   pending.reference=parts[2]||"";
+   pendingOrderRows.USDT.push(pending);
+  }
+ });
+ (usdtResult.data||[]).forEach(row=>{
+  const match=String(row.description||"").match(new RegExp("^USDT_RECHARGE\\|amount=([0-9]+(?:\\.[0-9]+)?)\\|ref=([A-Z0-9-]+)"));
+  if(!match)return;
+  pendingOrderRows.USDT.push({title:"USDT Recharge Request",amount:Number(match[1]),created_at:row.created_at,reference:match[2]});
+ });
+ pendingOrderRows.INR.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ pendingOrderRows.USDT.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ renderPendingOrders();
+}
 function openTab(name,button){
  // Use normal document scrolling for every dashboard tab. Reset scroll when
  // switching pages so Wallet / Transaction History never opens below its content.
@@ -5334,7 +5421,7 @@ function openTab(name,button){
  window.scrollTo(0,0);
  document.documentElement.scrollTop=0;
  if(name!=="admin"&&name!=="support-admin")sessionStorage.setItem("ukpg_last_tab",name);
- ["overview","balance-details","task","activity","profile","login","security","payment","usdt","wallet","team","tutorial","support","support-admin","pin","quote-records","admin","notifications","faq"].forEach(tab=>{
+ ["overview","balance-details","task","activity","profile","login","security","payment","usdt","wallet","team","tutorial","support","support-admin","pin","quote-records","pending-orders","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
@@ -5347,6 +5434,7 @@ function openTab(name,button){
  if(name === "security") loadSecurityCenter();
  if(name === "activity"||name === "balance-details") loadPromotionalCredit();
  if(name === "pin") loadAppPinStatus();
+ if(name === "pending-orders") loadPendingOrders();
  if(name === "wallet") { loadWalletBankAccounts(); loadWalletUpiAccount(); }
  if(name === "team") { updateReferralLink(); loadReferralEarnings(); }
  if(name === "support") loadMySupportCases();
