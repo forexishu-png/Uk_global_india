@@ -5402,6 +5402,7 @@ function renderPendingOrders(){
 async function loadPendingOrders(){
  const host=document.getElementById("pendingOrderList");if(!host||!activeUser?.id)return;
  host.replaceChildren();addTicketText(host,"div","pending-order-empty","Loading pending requests...");
+ await client.rpc("expire_my_demo_market_orders");
  const [requestsResult,historyResult,marketResult]=await Promise.all([
   client.from("demo_requests").select("id,request_type,amount,status,note,created_at").eq("user_id",activeUser.id).in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(200),
   client.from("transaction_history_demo").select("id,record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",activeUser.id).in("status",["pending","processing","submitted","under_review"]).order("created_at",{ascending:false}).limit(200),
@@ -6748,7 +6749,7 @@ function showDemoOrderDetails(d,amount){
  box.replaceChildren();
  const top=document.createElement("div");top.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px";
  const brand=document.createElement("strong");brand.textContent="UK PAYMENTS GLOBAL";brand.style.cssText="color:#e8c77b;letter-spacing:1px;font-size:13px";
- const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close order details");close.style.cssText="background:#29251d;color:#fff;border:1px solid #665331;border-radius:10px;width:40px;height:40px;font-size:24px";close.onclick=()=>{modal.classList.remove("open");openTab("pending-orders",null);};
+ const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close order details");close.style.cssText="background:#29251d;color:#fff;border:1px solid #665331;border-radius:10px;width:40px;height:40px;font-size:24px";close.onclick=()=>{modal.classList.remove("open");modal.style.display="none";openTab("pending-orders",null);};
  top.append(brand,close);box.append(top);
  const h=document.createElement("h2");h.textContent="Order payment details";h.style.cssText="color:#f3d993;font-size:25px;margin:0 0 8px";box.append(h);
  const subtitle=document.createElement("p");subtitle.textContent="Complete the manual test payment flow, then wait for admin review.";box.append(subtitle);
@@ -6762,7 +6763,7 @@ function showDemoOrderDetails(d,amount){
  box.append(detailsCard);
  const note=document.createElement("p");note.className="payment-demo-disclaimer";note.style.cssText="margin-top:18px";note.textContent="PROMOTIONAL TEST FLOW ONLY · Any admin-approved credit is non-withdrawable promotional balance. This page does not verify or initiate a bank/UPI payment.";box.append(note);
  const processing=document.createElement("div");processing.style.cssText="margin-top:18px;padding:14px;border-radius:12px;background:#102219;border:1px solid #245a38;color:#a9e5b9;font-weight:800";processing.textContent="✓ Order added to your Processing section. Admin review is pending.";box.append(processing);
- const go=document.createElement("button");go.type="button";go.textContent="VIEW PROCESSING ORDER";go.style.cssText="width:100%;min-height:52px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-weight:900";go.onclick=()=>{modal.classList.remove("open");openTab("pending-orders",null);};box.append(go);
+ const go=document.createElement("button");go.type="button";go.textContent="VIEW PROCESSING ORDER";go.style.cssText="width:100%;min-height:52px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-weight:900";go.onclick=()=>{modal.classList.remove("open");modal.style.display="none";openTab("pending-orders",null);};box.append(go);
  const expiresAt=new Date(d.purchasedAt).getTime()+30*60*1000;
  const update=()=>{const left=Math.max(0,expiresAt-Date.now()),mins=Math.floor(left/60000),secs=Math.floor((left%60000)/1000);timer.textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");if(left<=0){timerTitle.textContent="ORDER EXPIRED · ADMIN CONFIRMATION WINDOW CLOSED";timer.style.color="#ff8b8b";clearInterval(promoOrderCountdownInterval);}};
  update();promoOrderCountdownInterval=setInterval(update,1000);modal.classList.add("open");
@@ -6876,6 +6877,6 @@ function openWalletUpiFromPromo(){
 
 <button id="adminAddDemoOrderFloat" type="button" onclick="openDemoMarketOrderModal()" aria-label="Create demo order"><span>＋</span> Create Demo Order</button>
 <div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Create Demo Order</h3><p>Admin-only preview form. Enter fictional sample data only. This listing cannot request or process payments and cannot credit a wallet.</p><label for="demoOrderNumber">Order Number · Auto-generated</label><input id="demoOrderNumber" readonly><label for="demoPayType">Pay Type</label><select id="demoPayType"><option>Bank</option><option>UPI</option></select><label for="demoMarketOrderAmount">Amount (₹)</label><input id="demoMarketOrderAmount" type="number" min="300" max="50000" step="0.01" placeholder="Enter demo amount"><label for="demoPayerName">Payer Name (sample)</label><input id="demoPayerName" value="Demo Payer"><label for="demoBankName">Bank Name (sample)</label><input id="demoBankName" value="SAMPLE BANK"><label for="demoBankAccount">Bank Account (demo placeholder only)</label><input id="demoBankAccount" value="DEMO-XXXX-0000"><label for="demoIfsc">IFSC (invalid demo placeholder only)</label><input id="demoIfsc" value="DEMO0000000"><label for="demoOrderRemark">Remark · Auto-generated</label><input id="demoOrderRemark" readonly><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Publish Demo Order</button></div></div></div>
-<div id="demoOrderPreviewModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-label="Demo order details" onclick="if(event.target===this)this.classList.remove('open')"><div class="payment-demo-dialog" id="demoOrderPreview"></div></div>
+<div id="demoOrderPreviewModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-label="Demo order details" onclick="if(event.target===this){this.classList.remove('open');this.style.display='none';}"><div class="payment-demo-dialog" id="demoOrderPreview"></div></div>
 </body>
 </html>
