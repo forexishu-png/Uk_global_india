@@ -5470,12 +5470,14 @@ function openTab(name,button){
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
+ const adminOrderFloat=document.getElementById("adminAddDemoOrderFloat");
+ if(adminOrderFloat)adminOrderFloat.style.display=isSupportAdmin&&(name==="overview"||name==="admin")?"grid":"none";
  const dock=document.getElementById("bottomDock");
  if(dock){
   dock.style.display="grid";
   dock.querySelectorAll("[data-dock]").forEach(item=>item.classList.toggle("active",item.dataset.dock===name));
  }
- if(name === "payment") loadMarketOrders();
+ if(name === "payment") { switchPaymentTopTab("active"); loadMarketOrders(); }
  if(name === "login") loadLoginHistory();
  if(name === "security") loadSecurityCenter();
  if(name === "activity"||name === "balance-details") loadPromotionalCredit();
@@ -5771,7 +5773,7 @@ async function checkAdminAccess(){
   isUpiSupportOwner=!profileError&&profile?.uid==="215905";
   if(item) item.style.display = isSupportAdmin ? "block" : "none";
   const marketFloat=document.getElementById("adminAddDemoOrderFloat");
-  if(marketFloat)marketFloat.style.display=isSupportAdmin?"grid":"none";
+  if(marketFloat)marketFloat.style.display=isSupportAdmin&&(document.getElementById("tab-overview")?.style.display!=="none"||document.getElementById("tab-admin")?.style.display==="block")?"grid":"none";
   const ownerPanel=document.getElementById("ownerUpiBindingPanel");
   const ownerFloat=document.getElementById("ownerUpiFloatButton");
   if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.removeProperty("display");ownerPanel.setAttribute("aria-hidden","true");}
