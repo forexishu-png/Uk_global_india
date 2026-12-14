@@ -219,6 +219,17 @@ body::after{
 .support-card-copy small{font-size:11px;color:#bdb19a}
 .support-card-arrow{font-size:29px;color:#e6c77f;line-height:1}
 .customer-support-card:active{transform:scale(.99)}
+/* Referral earnings summary */
+.referral-total-card{position:relative;overflow:hidden;margin:12px 0 16px;padding:20px;border:1px solid #b18a42;border-radius:18px;background:radial-gradient(circle at 92% 8%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005}
+.referral-total-card:after{content:"₹";position:absolute;right:18px;top:8px;font-size:76px;font-weight:900;color:#f5d98e;opacity:.07;pointer-events:none}
+.referral-total-kicker{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#d9b45b}
+.referral-total-value{margin:9px 0 5px;font-size:clamp(32px,7vw,42px);font-weight:950;letter-spacing:.3px;color:#f5d98e;font-variant-numeric:tabular-nums}
+.referral-total-note{font-size:10px;line-height:1.5;color:#c1b59f}
+.referral-earnings-admin{position:relative;z-index:1;margin-top:14px;padding-top:13px;border-top:1px solid #806536}
+.referral-earnings-admin label{display:block;margin:0 0 5px;color:#e8ce91;font-size:11px;font-weight:800}
+.referral-earnings-admin input{margin:0 0 8px!important}
+.referral-earnings-admin button{margin:0;padding:10px 12px;font-size:12px}
+@media(max-width:420px){.referral-total-card{padding:16px}.referral-total-value{font-size:34px}}
 /* Referral program */
 .referral-heading-kicker{display:inline-flex;align-items:center;gap:7px;margin:2px 0 8px;color:#d9b45b;font-size:10px;font-weight:900;letter-spacing:1.5px}
 .referral-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:15px;padding:21px;margin:15px 0;border:1px solid #806536;border-radius:20px;background:radial-gradient(circle at 90% 10%,#6a512c66,transparent 38%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0004}
@@ -2831,6 +2842,16 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-team" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
     <div class="dash-heading"><div><div class="referral-heading-kicker">✦ INVITE • CONNECT • GROW</div><h2>Referral Program</h2><p class="welcome">Your personal invite code and referral overview.</p></div></div>
+    <div class="referral-total-card">
+     <div class="referral-total-kicker">UKPG · REFERRAL OVERVIEW</div>
+     <div class="referral-total-value" id="referralTotalEarnings">₹0.00</div>
+     <div class="referral-total-note">Total earnings display · Referral tracking is currently inactive; this figure is admin-managed and is not a payout or proof of earned funds.</div>
+     <div class="referral-earnings-admin" id="adminReferralEarningsControl" style="display:none">
+      <label for="adminReferralEarningsInput">Admin · Set displayed total earnings (₹)</label>
+      <input id="adminReferralEarningsInput" type="number" min="0" max="100000000" step="0.01" placeholder="Enter amount in INR">
+      <button type="button" onclick="saveReferralEarnings()">Save total earnings</button>
+     </div>
+    </div>
     <div class="referral-hero">
      <div class="referral-hero-icon">🤝</div>
      <div><strong>Grow Your Network</strong><p>Share your unique code with people you know and keep your invite details in one place.</p></div>
@@ -4023,6 +4044,28 @@ async function loadAccountUid(){
   }
  })();
  try{await accountUidLoadPromise;}finally{accountUidLoadPromise=null;}
+}
+async function loadReferralEarnings(){
+ const valueEl=document.getElementById("referralTotalEarnings");
+ const control=document.getElementById("adminReferralEarningsControl");
+ const input=document.getElementById("adminReferralEarningsInput");
+ if(control)control.style.display=isSupportAdmin?"block":"none";
+ if(!valueEl)return;
+ const {data,error}=await client.from("ukpg_referral_earnings").select("amount_inr,updated_at").eq("id",1).maybeSingle();
+ if(error||!data){valueEl.textContent="₹0.00";if(input)input.value="0.00";console.warn("Referral earnings display unavailable:",error?.message);return;}
+ const amount=Number(data.amount_inr||0);
+ valueEl.textContent="₹"+amount.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ if(input)input.value=amount.toFixed(2);
+}
+async function saveReferralEarnings(){
+ if(!isSupportAdmin||!activeUser?.id)return message("Authorized admin access required.","error");
+ const input=document.getElementById("adminReferralEarningsInput");
+ const amount=Number(input?.value);
+ if(!Number.isFinite(amount)||amount<0||amount>100000000)return message("Enter a valid amount from ₹0 to ₹1,00,00,000.","error");
+ const {error}=await client.from("ukpg_referral_earnings").update({amount_inr:amount,updated_by:activeUser.id,updated_at:new Date().toISOString()}).eq("id",1);
+ if(error)return message("Could not update total earnings. Admin permission is required.","error");
+ message("Referral total earnings display updated.","success");
+ await loadReferralEarnings();
 }
 function getReferralLink(){
  if(!currentAccountUid) return "";
@@ -5258,7 +5301,7 @@ function openTab(name,button){
  if(name === "activity"||name === "balance-details") loadPromotionalCredit();
  if(name === "pin") loadAppPinStatus();
  if(name === "wallet") { loadWalletBankAccounts(); loadWalletUpiAccount(); }
- if(name === "team") updateReferralLink();
+ if(name === "team") { updateReferralLink(); loadReferralEarnings(); }
  if(name === "support") loadMySupportCases();
   if(name === "task") { renderPremiumPromoTaskCards(); loadTaskCenter(); }
  if(name === "support-admin") { loadAdminCases(); if(isUpiSupportOwner)loadOwnerUpiBindingRequests(); }
@@ -5552,6 +5595,7 @@ async function checkAdminAccess(){
   if(ownerFloat)ownerFloat.style.display=isUpiSupportOwner?"grid":"none";
   const controlFloat=document.getElementById("ownerUpiControlFloat");if(controlFloat)controlFloat.style.display=isUpiSupportOwner?"grid":"none";
   if(isUpiSupportOwner){loadOwnerUpiBindingRequests();loadOwnerUpiControlRequests();updateOwnerUpiUnreadCount();startOwnerUpiRealtime();}
+   if(document.getElementById("tab-team")?.style.display==="block")loadReferralEarnings();
  }catch(error){ console.warn("Admin access check unavailable:",error.message); }
 }
 
