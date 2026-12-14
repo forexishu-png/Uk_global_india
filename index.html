@@ -2580,7 +2580,7 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
  <span>Continue with Google</span>
 </button>
 <div class="auth-divider"><span>OR SIGN IN WITH PASSWORD</span></div>
-<div class="auth-option" id="rememberOption" style="display:none"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember username on this device</span></label></div>
+<div class="auth-option" id="rememberOption"><label><input id="rememberEmail" type="checkbox"> <span id="rememberLabel">Remember username on this device</span></label></div>
 <div id="registerPolicy" style="display:none">
 <div class="auth-option policy-option">
  <label><input id="acceptPolicy" type="checkbox"> <span>I have read and agree to the <a href="#privacyPolicy" onclick="document.getElementById('privacyPolicy').open=true">Privacy Policy</a>.</span></label>
@@ -5488,7 +5488,7 @@ async function loadPendingOrders(){
  });
  (marketResult.data||[]).forEach(row=>{
   const currency=row.currency==="USDT"?"USDT":"INR";
-  let details={};try{const n=JSON.parse(row.note||"{}");details={orderNo:n.o||n.orderNo||row.id,payType:n.t||n.payType||"UPI",payer:n.p,bank:n.b,account:n.a,ifsc:n.i,remark:n.r};}catch(_){details={orderNo:row.id};}
+  let details={};try{const n=JSON.parse(row.note||"{}");details={orderNo:n.o||n.orderNo||row.id,payType:n.t||n.payType||"UPI",payer:n.p,bank:n.b,account:n.a,ifsc:n.i,remark:n.r,accountHolder:n.h,upiName:n.un,upiId:n.ui};}catch(_){details={orderNo:row.id};}
   details={...details,orderId:row.id,purchasedAt:row.purchased_at,status:row.status};
   pendingOrderRows[currency].push({title:(row.order_type==="buy"?"Buy":"Sell")+" · "+currency+" Promo Order",amount:Number(row.amount)||0,created_at:row.purchased_at||row.created_at,purchased_at:row.purchased_at,status:row.status,reference:row.id,marketOrder:true,details});
  });
@@ -6769,13 +6769,16 @@ async function createDemoMarketOrder(){
  const bank=String(document.getElementById("demoBankName")?.value||"").trim();
  const account=String(document.getElementById("demoBankAccount")?.value||"").trim();
  const ifscRaw=String(document.getElementById("demoIfsc")?.value||"").trim();
+ const accountHolder=String(document.getElementById("demoAccountHolder")?.value||"").trim();
+ const upiName=String(document.getElementById("demoUpiName")?.value||"").trim();
+ const upiId=String(document.getElementById("demoUpiId")?.value||"").trim();
  const owner=!!isUpiSupportOwner;
  const isTestValue=value=>/(demo|test|sample|xxxx|placeholder)/i.test(value);
- if(!owner&&(!isTestValue(bank)||!isTestValue(account)||!isTestValue(ifscRaw))){
+ if(![payer,bank,account,ifscRaw,accountHolder,upiName,upiId].every(value=>value&&isTestValue(value))){
   return message("Other admins can publish test orders only. Bank Name, Account Number and IFSC must contain DEMO/TEST/SAMPLE placeholders.","error");
  }
  const ifsc=owner?ifscRaw:ifscRaw.toUpperCase();
- const meta={o:orderNo,t:payType,p:payer,b:bank,a:account,i:ifsc,r:remark,d:1};
+ const meta={o:orderNo,t:payType,p:payer,b:bank,a:account,i:ifsc,r:remark,h:accountHolder,un:upiName,ui:upiId,d:1};
  const btn=document.getElementById("saveDemoMarketOrderBtn");if(btn){btn.disabled=true;btn.textContent="Publishing...";}
  const {error}=await client.from("demo_market_orders").insert({order_type:"buy",currency:"INR",amount,note:JSON.stringify(meta),created_by:activeUser.id});
  if(btn){btn.disabled=false;btn.textContent=owner?"Publish Order":"Publish Test Order";}
@@ -6784,7 +6787,10 @@ async function createDemoMarketOrder(){
  document.getElementById("demoPayerName").value="Demo Payer";
  document.getElementById("demoBankName").value="SAMPLE BANK";
  document.getElementById("demoBankAccount").value="DEMO-XXXX-0000";
- document.getElementById("demoIfsc").value="DEMO0000000";
+ document.getElementById("demoIfsc").value="DEMO-IFSC-0000";
+ document.getElementById("demoAccountHolder").value="DEMO ACCOUNT HOLDER";
+ document.getElementById("demoUpiName").value="DEMO UPI NAME";
+ document.getElementById("demoUpiId").value="demo-user@upi.invalid";
  refreshDemoOrderMeta();closeDemoMarketOrderModal();
  message(owner?"Order listing published. Payment is not processed or verified.":"Test order published. No payment or wallet action is enabled.","success");await loadMarketOrders();
 }
@@ -6812,7 +6818,7 @@ function renderPaymentMarketOrders(){
  if(!rows.length){const empty=document.createElement("div");empty.className="payment-empty-state";const mark=document.createElement("div");mark.className="payment-empty-mark";mark.textContent=paymentMarketTab==="pending"?"◷":paymentMarketTab==="usdt"?"₮":"A";const title=document.createElement("strong");title.textContent=paymentMarketTab==="pending"?"Pending Promo Orders":paymentMarketTab==="usdt"?"USDT Promo Orders":"Active Promo Orders";const p=document.createElement("p");p.textContent="No orders in this section.";empty.append(mark,title,p);host.append(empty);return;}
  rows.forEach(order=>{
   const card=document.createElement("article");card.className="payment-market-card";card.style.cssText="padding:13px 14px;margin:0 0 10px;border:1px solid #39332a;border-radius:13px;background:#111";
-  let details={};try{const raw=JSON.parse(order.note||"{}");details={orderNo:raw.o||raw.orderNo,payType:raw.t||raw.payType,payer:raw.p||raw.payer,bank:raw.b||raw.bank,account:raw.a||raw.account,ifsc:raw.i||raw.ifsc,remark:raw.r||raw.remark};}catch(e){}
+  let details={};try{const raw=JSON.parse(order.note||"{}");details={orderNo:raw.o||raw.orderNo,payType:raw.t||raw.payType,payer:raw.p||raw.payer,bank:raw.b||raw.bank,account:raw.a||raw.account,ifsc:raw.i||raw.ifsc,remark:raw.r||raw.remark,accountHolder:raw.h||raw.accountHolder,upiName:raw.un||raw.upiName,upiId:raw.ui||raw.upiId};}catch(e){}
   const line=document.createElement("div");line.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0";
   const left=document.createElement("div");left.style.cssText="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1";
   const name=document.createElement("div");name.style.cssText="display:flex;align-items:center;gap:7px;color:#f0e8d8;font-size:13px;font-weight:700";
@@ -6913,19 +6919,19 @@ function showDemoOrderDetails(d,amount){
   const heading=document.createElement("h2");heading.className="ukpg-heading";heading.textContent=currentStep===1?"Order details":currentStep===2?"Review your order":"Order status";content.append(heading);
   const sub=document.createElement("p");sub.className="ukpg-sub";sub.textContent=currentStep===1?"Review the sample beneficiary and payer information for this promotional order.":currentStep===2?"Check the order summary before submitting it for promotional review.":"Your promotional order has been submitted to the manual review queue.";content.append(sub);
   if(currentStep===1){
-   const configured={bank:String(d.bank||"").trim(),account:String(d.account||"").trim(),ifsc:String(d.ifsc||"").trim(),payer:String(d.payer||"").trim()};
-   const isPlaceholder=value=>/(demo|test|sample|xxxx|placeholder)/i.test(value);
+   const configured={bank:String(d.bank||"").trim(),account:String(d.account||"").trim(),ifsc:String(d.ifsc||"").trim(),payer:String(d.payer||"").trim(),accountHolder:String(d.accountHolder||"").trim(),upiName:String(d.upiName||"").trim(),upiId:String(d.upiId||"").trim()};
+   const isPlaceholder=value=>/(demo|test|sample|xxxx|placeholder|\.invalid)/i.test(value);
    const safeDemo=Object.values(configured).every(value=>value&&isPlaceholder(value));
-   const bank=card("ADMIN ORDER DETAILS",safeDemo?"CONFIGURED DEMO DATA":"DETAILS NOT AVAILABLE");const grid=document.createElement("div");grid.className="ukpg-grid";bank.append(grid);
+   const bank=card("ADMIN BENEFICIARY DETAILS",safeDemo?"CONFIGURED DEMO DATA":"DETAILS NOT AVAILABLE");const grid=document.createElement("div");grid.className="ukpg-grid";bank.append(grid);
    if(safeDemo){
-    field(grid,"ACCOUNT NUMBER · DEMO",configured.account,true);field(grid,"IFSC CODE · DEMO",configured.ifsc,true);field(grid,"PAYER NAME · DEMO",configured.payer);field(grid,"BANK NAME · DEMO",configured.bank);
+    field(grid,"BANK NAME · DEMO",configured.bank);field(grid,"ACCOUNT HOLDER · DEMO",configured.accountHolder);field(grid,"ACCOUNT NUMBER · DEMO",configured.account,true);field(grid,"IFSC CODE · DEMO",configured.ifsc,true);field(grid,"UPI NAME · DEMO",configured.upiName);field(grid,"UPI ID · DEMO",configured.upiId,true);field(grid,"PAYER DETAIL · DEMO",configured.payer);
    }else{
-    const blocked=document.createElement("div");blocked.className="ukpg-note";blocked.style.gridColumn="1/-1";blocked.textContent="This listing contains non-demo payment details. Payment instructions are disabled because this promotional order flow is not connected to a verified payment gateway. No transfer should be made.";grid.append(blocked);
+    const blocked=document.createElement("div");blocked.className="ukpg-note";blocked.style.gridColumn="1/-1";blocked.textContent="This promotional listing is missing demo-only beneficiary fields or contains non-demo payment details. No transfer should be made.";grid.append(blocked);
    }
    content.append(bank);
-   const payer=card("PAYMENT METHOD","PREVIEW ONLY");const pg=document.createElement("div");pg.className="ukpg-grid";payer.append(pg);
-   field(pg,"SELECTED APP",d.selectedApp||"Not selected");field(pg,"ORDER TYPE",d.payType||"Bank");content.append(payer);
-   const next=document.createElement("button");next.type="button";next.className="ukpg-primary";next.textContent="CONTINUE TO REVIEW  →";next.disabled=!safeDemo;next.onclick=()=>{if(!safeDemo)return message("Payment details are unavailable in this promotional flow.","error");if(Date.now()>=expiresAt)return message("This promotional order window has expired.","error");currentStep=2;render();};content.append(next);
+   const payer=card("YOUR LINKED UPI DETAILS","PRIVATE TO YOUR ACCOUNT");const pg=document.createElement("div");pg.className="ukpg-grid";payer.append(pg);
+   field(pg,"LINKED APP",d.selectedApp||"Not selected");field(pg,"YOUR UPI ACCOUNT NAME",d.linkedAccountHolder||"Not available");field(pg,"YOUR LINKED UPI ID",d.linkedUpiId||"Not available",!!d.linkedUpiId);field(pg,"ORDER TYPE",d.payType||"Bank");content.append(payer);
+   const next=document.createElement("button");next.type="button";next.className="ukpg-primary";next.textContent="CONTINUE TO REVIEW  →";next.disabled=!safeDemo;next.onclick=()=>{if(!safeDemo)return message("Demo beneficiary details are incomplete or unavailable.","error");if(Date.now()>=expiresAt)return message("This promotional order window has expired.","error");currentStep=2;render();};content.append(next);
   }else if(currentStep===2){
    const summary=card("ORDER SUMMARY","PROMOTIONAL");field(summary,"ORDER REFERENCE",d.orderNo||d.orderId||"—");field(summary,"ORDER TYPE","BUY · PROMOTIONAL");field(summary,"ORDER AMOUNT",amountText);field(summary,"REVIEW STATUS","Awaiting admin review");content.append(summary);
    const info=document.createElement("div");info.className="ukpg-note";info.style.marginTop="12px";info.textContent="This is a promotional test order only. No bank transfer, UPI payment, OTP, PIN or receipt is required. Admin review may issue non-withdrawable promotional credits only; this is not payment settlement.";content.append(info);
@@ -6996,6 +7002,7 @@ async function startPromoOrderBuy(details,amount,orderId){
   const bind=document.createElement("button");bind.type="button";bind.className="payment-market-action";bind.textContent="Bind UPI";bind.style.cssText="margin:0;min-height:48px;width:100%";bind.onclick=openWalletUpiFromPromo;grid.append(bind);
  }else{
   linkedApps.forEach(app=>{
+   const linkedAccount=linked.find(account=>normalize(account.app_name)===app.key);
    const btn=document.createElement("button");btn.type="button";btn.className="promo-upi-app-card";
    const logoWrap=document.createElement("span");logoWrap.className="promo-upi-logo-wrap";
    const logo=document.createElement("img");logo.src=app.logo;logo.alt=app.label+" logo";logo.loading="lazy";
@@ -7010,7 +7017,7 @@ async function startPromoOrderBuy(details,amount,orderId){
    btn.addEventListener("click",()=>{
     grid.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("selected",b===btn);});
     closePromoBuyModal("promoChooseUpiModal");
-    claimPromoMarketOrder(orderId,{...details,selectedApp:app.label},amount);
+    claimPromoMarketOrder(orderId,{...details,selectedApp:app.label,linkedAccountHolder:linkedAccount?.account_holder||"",linkedUpiId:linkedAccount?.upi_id||""},amount);
    });
    grid.append(btn);
   });
@@ -7049,7 +7056,7 @@ function openWalletUpiFromPromo(){
 </div>
 
 <button id="adminAddDemoOrderFloat" type="button" onclick="openDemoMarketOrderModal()" aria-label="Create demo order"><span>＋</span> Create Demo Order</button>
-<div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Create Demo Order</h3><p>Admin-only preview form. Enter fictional sample data only. This listing cannot request or process payments and cannot credit a wallet.</p><label for="demoOrderNumber">Order Number · Auto-generated</label><input id="demoOrderNumber" readonly><label for="demoPayType">Pay Type</label><select id="demoPayType"><option>Bank</option><option>UPI</option></select><label for="demoMarketOrderAmount">Amount (₹)</label><input id="demoMarketOrderAmount" type="number" min="300" max="50000" step="0.01" placeholder="Enter demo amount"><label for="demoPayerName">Payer Name (sample)</label><input id="demoPayerName" value="Demo Payer"><label for="demoBankName">Bank Name (sample)</label><input id="demoBankName" value="SAMPLE BANK"><label for="demoBankAccount">Bank Account (demo placeholder only)</label><input id="demoBankAccount" value="DEMO-XXXX-0000"><label for="demoIfsc">IFSC (invalid demo placeholder only)</label><input id="demoIfsc" value="DEMO0000000"><label for="demoOrderRemark">Remark · Auto-generated</label><input id="demoOrderRemark" readonly><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Publish Demo Order</button></div></div></div>
+<div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Create Demo Order</h3><p>Admin-only preview form. Enter fictional sample data only. This listing cannot request or process payments and cannot credit a wallet.</p><label for="demoOrderNumber">Order Number · Auto-generated</label><input id="demoOrderNumber" readonly><label for="demoPayType">Pay Type</label><select id="demoPayType"><option>Bank</option><option>UPI</option></select><label for="demoMarketOrderAmount">Amount (₹)</label><input id="demoMarketOrderAmount" type="number" min="300" max="50000" step="0.01" placeholder="Enter demo amount"><label for="demoPayerName">Payer Name (demo)</label><input id="demoPayerName" value="DEMO PAYER NAME"><label for="demoBankName">Bank Name (demo)</label><input id="demoBankName" value="DEMO SAMPLE BANK"><label for="demoBankAccount">Account Number (demo)</label><input id="demoBankAccount" value="DEMO-XXXX-0000"><label for="demoIfsc">IFSC Code (demo)</label><input id="demoIfsc" value="DEMO-IFSC-0000"><label for="demoAccountHolder">Account Holder Name (demo)</label><input id="demoAccountHolder" value="DEMO ACCOUNT HOLDER"><label for="demoUpiName">UPI Beneficiary Name (demo)</label><input id="demoUpiName" value="DEMO UPI NAME"><label for="demoUpiId">UPI ID (demo only)</label><input id="demoUpiId" value="demo-user@upi.invalid"><label for="demoOrderRemark">Remark · Auto-generated</label><input id="demoOrderRemark" readonly><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Publish Demo Order</button></div></div></div>
 <div id="demoOrderPreviewModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-label="Demo order details" onclick="if(event.target===this){this.classList.remove('open');this.style.display='none';}"><div class="payment-demo-dialog" id="demoOrderPreview"></div></div>
 </body>
 </html>
