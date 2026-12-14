@@ -6732,19 +6732,39 @@ async function startPromoOrderBuy(details,amount){
  if(error)return message("Could not check your linked UPI account. Please try again.","error");
  const linked=(Array.isArray(accounts)?accounts:[]).filter(a=>a&&a.is_available!==false);
  if(!linked.length){document.getElementById("promoBindUpiModal")?.classList.add("open");return;}
+ const appDefs=[
+  {key:"paytm",label:"Paytm",mark:"paytm",color:"#168de2"},
+  {key:"mobikwik",label:"MobiKwik",mark:"M",color:"#168de2"},
+  {key:"phonepe",label:"PhonePe",mark:"पे",color:"#6f35b5"}
+ ];
+ const normalize=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
+ const linkedApps=appDefs.filter(app=>linked.some(account=>{
+  const name=normalize(account.app_name);
+  return name.includes(app.key);
+ }));
  const modal=document.getElementById("promoChooseUpiModal"),grid=document.getElementById("promoChooseUpiOptions");
  if(!modal||!grid)return;
  grid.replaceChildren();
- ["Paytm","MobiKwik","PhonePe"].forEach(app=>{
-  const btn=document.createElement("button");btn.type="button";btn.className="payment-market-action";btn.style.cssText="margin:0;min-height:54px;width:100%";btn.textContent=app;
-  btn.addEventListener("click",()=>{
-   const status=document.getElementById("promoChooseUpiStatus");
-   if(status)status.textContent=app+" selected. Demo selection only; no payment has been initiated.";
-   grid.querySelectorAll("button").forEach(b=>{b.disabled=true;b.style.opacity=b===btn?"1":".5";});
+ const status=document.getElementById("promoChooseUpiStatus");
+ if(status)status.textContent="";
+ if(!linkedApps.length){
+  if(status)status.textContent="No supported UPI app is linked. Please bind Paytm, MobiKwik or PhonePe in Wallet.";
+  const bind=document.createElement("button");bind.type="button";bind.className="payment-market-action";bind.textContent="Bind UPI";bind.style.cssText="margin:0;min-height:48px;width:100%";bind.onclick=openWalletUpiFromPromo;grid.append(bind);
+ }else{
+  linkedApps.forEach(app=>{
+   const btn=document.createElement("button");btn.type="button";btn.className="payment-market-action";
+   btn.style.cssText="margin:0;min-height:60px;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:10px 16px;text-align:left";
+   const logo=document.createElement("span");logo.textContent=app.mark;logo.setAttribute("aria-hidden","true");
+   logo.style.cssText="width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:"+app.color+";color:#fff;font-weight:900;font-size:"+(app.key==="phonepe"?"18px":"13px")+";letter-spacing:-.4px";
+   const label=document.createElement("span");label.textContent=app.label;label.style.cssText="font-size:15px;font-weight:850";
+   btn.append(logo,label);
+   btn.addEventListener("click",()=>{
+    if(status)status.textContent=app.label+" selected. Preview only; no payment has been initiated.";
+    grid.querySelectorAll("button").forEach(b=>{b.disabled=true;b.style.opacity=b===btn?"1":".5";});
+   });
+   grid.append(btn);
   });
-  grid.append(btn);
- });
- const status=document.getElementById("promoChooseUpiStatus");if(status)status.textContent="";
+ }
  modal.classList.add("open");
 }
 function closePromoBuyModal(id){document.getElementById(id)?.classList.remove("open");}
