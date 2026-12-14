@@ -6724,7 +6724,7 @@ function renderPaymentMarketOrders(){
   host.append(card);
  });
 }
-function showDemoOrderDetails(d,amount){const box=document.getElementById("demoOrderPreview");if(!box)return;const fields=[["Order Number",d.orderNo],["Pay Type",d.payType],["Amount","₹"+Number(amount).toLocaleString("en-IN")],["Payer Name",d.payer],["Bank Name",d.bank],["Bank Account",d.account],["IFSC",d.ifsc],["Remark",d.remark]];box.innerHTML="";const h=document.createElement("h3");h.textContent="UK Payments Global – Promotional Order";box.append(h);fields.forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");box.append(p);});const note=document.createElement("p");note.className="payment-demo-disclaimer";note.textContent="SAMPLE DATA ONLY · NOT A PAYMENT REQUEST · NO PAYMENT PROCESSED";box.append(note);const close=document.createElement("button");close.textContent="Close";close.onclick=()=>document.getElementById("demoOrderPreviewModal")?.classList.remove("open");box.append(close);document.getElementById("demoOrderPreviewModal")?.classList.add("open");}
+function showDemoOrderDetails(d,amount){const box=document.getElementById("demoOrderPreview");if(!box)return;const fields=[["Order Number",d.orderNo],["Pay Type",d.payType],["Selected UPI App",d.selectedApp],["Amount","₹"+Number(amount).toLocaleString("en-IN")],["Payer Name",d.payer],["Bank Name",d.bank],["Bank Account",d.account],["IFSC",d.ifsc],["Remark",d.remark]].filter(([,value])=>value);box.innerHTML="";const h=document.createElement("h3");h.textContent="UK Payments Global – Promotional Order";box.append(h);fields.forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");box.append(p);});const note=document.createElement("p");note.className="payment-demo-disclaimer";note.textContent="SAMPLE DATA ONLY · NOT A PAYMENT REQUEST · NO PAYMENT PROCESSED";box.append(note);const close=document.createElement("button");close.textContent="Close";close.onclick=()=>document.getElementById("demoOrderPreviewModal")?.classList.remove("open");box.append(close);document.getElementById("demoOrderPreviewModal")?.classList.add("open");}
 
 async function startPromoOrderBuy(details,amount){
  if(!activeUser)return message("Please sign in to continue.","error");
@@ -6768,8 +6768,9 @@ async function startPromoOrderBuy(details,amount){
    const arrow=document.createElement("span");arrow.className="promo-upi-arrow";arrow.setAttribute("aria-hidden","true");arrow.textContent="›";
    btn.append(logoWrap,info,arrow);
    btn.addEventListener("click",()=>{
-    if(status)status.textContent=app.label+" selected. Preview only; no payment has been initiated.";
     grid.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("selected",b===btn);});
+    closePromoBuyModal("promoChooseUpiModal");
+    showDemoOrderDetails({...details,selectedApp:app.label},amount);
    });
    grid.append(btn);
   });
