@@ -2862,7 +2862,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
          <input id="upiBindingUpiId" type="text" maxlength="80" autocapitalize="none" autocomplete="off" placeholder="example@upi">
          <p class="upi-support-safety">We noticed that you have multiple UPI IDs. Please submit the UPI ID you would like to use for receiving pay-ins and payouts.</p>
          <p class="upi-support-safety">Never share your UPI PIN, bank password or OTP.</p>
-         <button type="button" class="upi-support-telegram" id="upiBindingSubmitBtn" onclick="submitUpiBindingRequest()">Verify Now</button>
+         <button type="button" class="upi-support-telegram" id="upiBindingSubmitBtn" onclick="window.submitUpiBindingRequest()">Verify Now</button>
         </div>
         <div id="upiBindingChat" hidden style="text-align:left">
          <div class="upi-verify-progress"><span class="is-done">01 · Details</span><span class="is-current">02 · Verify code</span><span>03 · Admin review</span></div>
@@ -4636,6 +4636,8 @@ async function submitUpiBindingRequest(){
  }catch(error){message("Could not submit request: "+(error.message||"Please try again."),"error");}
  finally{if(button){button.disabled=false;button.textContent="Verify Now";}}
 }
+window.submitUpiBindingRequest=submitUpiBindingRequest;
+
 function renderCustomerUpiReviewAnimation(request){
  const decision=document.getElementById("upiBindingDecisionStatus");if(!decision||!request?.id)return;
  if(upiReviewCountdownRequestId===request.id&&decision.dataset.reviewRendered==="true")return;
