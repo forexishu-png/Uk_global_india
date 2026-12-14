@@ -4834,7 +4834,7 @@ async function requestUpiRetry(requestId,button){
  await loadOwnerUpiBindingRequests();
  if(ownerUpiBindingActiveRequestId===requestId)await loadOwnerUpiBindingConversation(requestId);
 }
-async async function loadOwnerUpiBindingRequests(){
+async function loadOwnerUpiBindingRequests(){
  const panel=document.getElementById("ownerUpiBindingPanel"),host=document.getElementById("ownerUpiBindingRequests");
  if(!isUpiSupportOwner||!panel||!host)return;
  if(!host.dataset.loaded)host.textContent="Loading requests...";
