@@ -6658,7 +6658,7 @@ function setPaymentAmountFilter(min,max,button){
  document.querySelectorAll("#paymentAmountFilters .payment-amount-chip").forEach(el=>el.classList.toggle("is-active",el===button));
  renderPaymentMarketOrders();
 }
-function openDemoMarketOrderModal(){if(!isSupportAdmin)return message("Admin access required.","error");refreshDemoOrderMeta();const modal=document.getElementById("demoMarketOrderModal");if(modal){modal.classList.add("open");document.getElementById("demoMarketOrderAmount")?.focus();}}
+function openDemoMarketOrderModal(){if(!isSupportAdmin)return message("Admin access required.","error");refreshDemoOrderMeta();const owner=!!isUpiSupportOwner;const title=document.getElementById("demoMarketOrderTitle"),desc=document.querySelector("#demoMarketOrderModal .payment-demo-dialog > p"),save=document.getElementById("saveDemoMarketOrderBtn");if(title)title.textContent=owner?"Create Order":"Create Test Order";if(desc)desc.textContent=owner?"Owner access · Enter order details. This listing remains a preview and does not process or verify payments.":"Admin test access · Use DEMO/TEST/SAMPLE placeholders only. This listing cannot process payments or credit wallets.";if(save)save.textContent=owner?"Publish Order":"Publish Test Order";const modal=document.getElementById("demoMarketOrderModal");if(modal){modal.classList.add("open");document.getElementById("demoMarketOrderAmount")?.focus();}}
 function closeDemoMarketOrderModal(){document.getElementById("demoMarketOrderModal")?.classList.remove("open");}
 function makeDemoOrderNumber(){return "UKGP-PROMO-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();}
 function makePromoRemarkCode(){const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";return Array.from({length:8},()=>chars[Math.floor(Math.random()*chars.length)]).join("");}
@@ -6668,28 +6668,29 @@ async function createDemoMarketOrder(){
  const amount=Number(document.getElementById("demoMarketOrderAmount")?.value||0),payType=document.getElementById("demoPayType")?.value||"Bank";
  const orderNo=String(document.getElementById("demoOrderNumber")?.value||makeDemoOrderNumber());
  const remark=String(document.getElementById("demoOrderRemark")?.value||makePromoRemarkCode());
- if(!Number.isFinite(amount)||amount<300||amount>50000)return message("Enter a promo amount between ₹300 and ₹50,000.","error");
- // Store only clearly fictional test placeholders; reject real-looking bank details.
+ if(!Number.isFinite(amount)||amount<300||amount>50000)return message("Enter an order amount between ₹300 and ₹50,000.","error");
  const payer=String(document.getElementById("demoPayerName")?.value||"").trim();
  const bank=String(document.getElementById("demoBankName")?.value||"").trim();
  const account=String(document.getElementById("demoBankAccount")?.value||"").trim();
- const ifsc=String(document.getElementById("demoIfsc")?.value||"").trim().toUpperCase();
+ const ifscRaw=String(document.getElementById("demoIfsc")?.value||"").trim();
+ const owner=!!isUpiSupportOwner;
  const isTestValue=value=>/(demo|test|sample|xxxx|placeholder)/i.test(value);
- if(!isTestValue(bank)||!isTestValue(account)||!isTestValue(ifsc)){
-  return message("Testing ke liye Bank Name, Account Number aur IFSC mein DEMO/TEST/SAMPLE placeholder use karein. Real bank details accepted nahi hain.","error");
+ if(!owner&&(!isTestValue(bank)||!isTestValue(account)||!isTestValue(ifscRaw))){
+  return message("Other admins can publish test orders only. Bank Name, Account Number and IFSC must contain DEMO/TEST/SAMPLE placeholders.","error");
  }
+ const ifsc=owner?ifscRaw:ifscRaw.toUpperCase();
  const meta={o:orderNo,t:payType,p:payer,b:bank,a:account,i:ifsc,r:remark,d:1};
  const btn=document.getElementById("saveDemoMarketOrderBtn");if(btn){btn.disabled=true;btn.textContent="Publishing...";}
  const {error}=await client.from("demo_market_orders").insert({order_type:"buy",currency:"INR",amount,note:JSON.stringify(meta),created_by:activeUser.id});
- if(btn){btn.disabled=false;btn.textContent="Publish Demo Order";}
- if(error)return message("Demo order could not be published: "+error.message,"error");
+ if(btn){btn.disabled=false;btn.textContent=owner?"Publish Order":"Publish Test Order";}
+ if(error)return message("Order could not be published: "+error.message,"error");
  document.getElementById("demoMarketOrderAmount").value="";
  document.getElementById("demoPayerName").value="Demo Payer";
  document.getElementById("demoBankName").value="SAMPLE BANK";
  document.getElementById("demoBankAccount").value="DEMO-XXXX-0000";
  document.getElementById("demoIfsc").value="DEMO0000000";
  refreshDemoOrderMeta();closeDemoMarketOrderModal();
- message("Demo listing published. No payment or wallet action is enabled.","success");await loadMarketOrders();
+ message(owner?"Order listing published. Payment is not processed or verified.":"Test order published. No payment or wallet action is enabled.","success");await loadMarketOrders();
 }
 async function removeDemoMarketOrder(orderId,button){
  if(!activeUser?.id||!isSupportAdmin||!orderId)return message("Admin access required.","error");
@@ -6815,7 +6816,7 @@ function openWalletUpiFromPromo(){
 </div>
 
 <button id="adminAddDemoOrderFloat" type="button" onclick="openDemoMarketOrderModal()" aria-label="Create demo order"><span>＋</span> Create Demo Order</button>
-<div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Create Demo Order</h3><p>Admin-only preview form. Enter fictional sample data only. This listing cannot request or process payments and cannot credit a wallet.</p><label for="demoOrderNumber">Order Number · Auto-generated</label><input id="demoOrderNumber" readonly><label for="demoPayType">Pay Type</label><select id="demoPayType"><option>Bank</option><option>UPI</option></select><label for="demoMarketOrderAmount">Amount (₹)</label><input id="demoMarketOrderAmount" type="number" min="300" max="50000" step="0.01" placeholder="Enter demo amount"><label for="demoPayerName">Payer Name (sample)</label><input id="demoPayerName" maxlength="60" value="Demo Payer"><label for="demoBankName">Bank Name (sample)</label><input id="demoBankName" maxlength="60" value="SAMPLE BANK"><label for="demoBankAccount">Bank Account (demo placeholder only)</label><input id="demoBankAccount" maxlength="32" value="DEMO-XXXX-0000"><label for="demoIfsc">IFSC (invalid demo placeholder only)</label><input id="demoIfsc" maxlength="11" value="DEMO0000000"><label for="demoOrderRemark">Remark · Auto-generated</label><input id="demoOrderRemark" readonly><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Publish Demo Order</button></div></div></div>
+<div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Create Demo Order</h3><p>Admin-only preview form. Enter fictional sample data only. This listing cannot request or process payments and cannot credit a wallet.</p><label for="demoOrderNumber">Order Number · Auto-generated</label><input id="demoOrderNumber" readonly><label for="demoPayType">Pay Type</label><select id="demoPayType"><option>Bank</option><option>UPI</option></select><label for="demoMarketOrderAmount">Amount (₹)</label><input id="demoMarketOrderAmount" type="number" min="300" max="50000" step="0.01" placeholder="Enter demo amount"><label for="demoPayerName">Payer Name (sample)</label><input id="demoPayerName" value="Demo Payer"><label for="demoBankName">Bank Name (sample)</label><input id="demoBankName" value="SAMPLE BANK"><label for="demoBankAccount">Bank Account (demo placeholder only)</label><input id="demoBankAccount" value="DEMO-XXXX-0000"><label for="demoIfsc">IFSC (invalid demo placeholder only)</label><input id="demoIfsc" value="DEMO0000000"><label for="demoOrderRemark">Remark · Auto-generated</label><input id="demoOrderRemark" readonly><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Publish Demo Order</button></div></div></div>
 <div id="demoOrderPreviewModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-label="Demo order details" onclick="if(event.target===this)this.classList.remove('open')"><div class="payment-demo-dialog" id="demoOrderPreview"></div></div>
 </body>
 </html>
