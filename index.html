@@ -2751,8 +2751,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <button type="button" class="payment-history-circle" onclick="openTab('payment-history',null)" aria-label="History" title="History"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8m0-5v5h5M12 7v5l3 2"/></svg></button>
     </div>
     <div id="paymentAmountFilters" class="payment-amount-filters" aria-label="Filter demo orders by amount">
-     <button type="button" class="payment-amount-chip is-active" data-min="300" data-max="700" onclick="setPaymentAmountFilter(300,700,this)">₹300–700</button>
-     <button type="button" class="payment-amount-chip" data-min="700" data-max="1500" onclick="setPaymentAmountFilter(700,1500,this)">₹700–1.5K</button>
+     <button type="button" class="payment-amount-chip" data-min="300" data-max="700" onclick="setPaymentAmountFilter(300,700,this)">₹300–700</button>
+     <button type="button" class="payment-amount-chip is-active" data-min="700" data-max="1500" onclick="setPaymentAmountFilter(700,1500,this)">₹700–1.5K</button>
      <button type="button" class="payment-amount-chip" data-min="1500" data-max="4000" onclick="setPaymentAmountFilter(1500,4000,this)">₹1.5K–4K</button>
      <button type="button" class="payment-amount-chip" data-min="4000" data-max="15000" onclick="setPaymentAmountFilter(4000,15000,this)">₹4K–15K</button>
      <button type="button" class="payment-amount-chip" data-min="15000" data-max="25000" onclick="setPaymentAmountFilter(15000,25000,this)">₹15K–25K</button>
@@ -6645,7 +6645,7 @@ async function copyUsdtDemoReference(){
 
 
 let paymentMarketTab="active";
-let paymentMarketAmountRange={min:300,max:700};
+let paymentMarketAmountRange={min:700,max:1500};
 let paymentMarketRows=[];
 function switchPaymentTopTab(tab){
  paymentMarketTab=["active","pending","usdt"].includes(tab)?tab:"active";
