@@ -2545,6 +2545,15 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 </div>
 
 <div class="auth-shell-splash" id="authSplash" aria-label="Loading UK Payments Global"><div class="auth-splash-inner"><div class="auth-splash-logo-wrap"><img class="auth-splash-logo" src="/uk-logo.svg" alt=""></div><div class="auth-splash-name">UK PAYMENTS GLOBAL</div><div class="auth-splash-caption">BUY · SELL · GROW</div></div></div>
+<script>
+/* Independent splash failsafe: never let a startup-script error trap the page on the brand loader. */
+(function(){
+ const release=()=>{const el=document.getElementById("authSplash");if(el){el.classList.add("is-hidden");window.setTimeout(()=>el.remove(),450);}};
+ window.setTimeout(release,1800);
+ window.addEventListener("error",()=>window.setTimeout(release,0),{once:true});
+ window.addEventListener("unhandledrejection",()=>window.setTimeout(release,0),{once:true});
+})();
+</script>
 
 <div id="toast" class="info" role="status" aria-live="polite"><span id="toastIcon">ℹ️</span><span id="toastText"></span></div>
 
