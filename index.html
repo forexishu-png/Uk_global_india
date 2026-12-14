@@ -261,6 +261,13 @@ body::after{
 .referral-step:last-child{border-bottom:0}
 .referral-step span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#6a512c,#382a17);border:1px solid #806536;color:#f5d88e;font-weight:900;flex:0 0 27px}
 @media(max-width:420px){.referral-hero{padding:16px}.referral-link-panel{padding:14px}.referral-link-row span{font-size:15px}.referral-stat{padding:12px;grid-template-columns:29px 1fr}.referral-stat strong{font-size:18px}}
+/* Quote history empty state and status tabs */
+.quote-record-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0 16px;padding:6px;border:1px solid #554328;border-radius:14px;background:#11100d}
+.quote-record-tab{min-height:44px;border:1px solid transparent;border-radius:10px;background:transparent;color:#b9aa88;font-size:13px;font-weight:800;cursor:pointer}
+.quote-record-tab.is-active{border-color:#a98745;background:linear-gradient(145deg,#594522,#30230f);color:#ffe5a2;box-shadow:0 4px 14px #0005}
+.quote-record-empty{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 14px;border:1px solid #403522;border-radius:16px;background:linear-gradient(145deg,#191713,#111)}
+.quote-record-empty-icon{width:54px;height:54px;display:grid;place-items:center;border:1px solid #69532f;border-radius:50%;background:#2a2114;color:#e8c879;font-size:25px}
+.quote-record-empty p{margin:0;color:#c9bea6;font-size:13px;font-weight:650;text-align:center}
 /* Profile application shortcuts */
 .my-section-group{margin:18px 0 24px;padding:14px 13px 4px;border:1px solid #4c3d26;border-radius:17px;background:linear-gradient(145deg,#19160f,#11100d)}.my-section-group .premium-section-heading{margin:3px 2px 12px}.my-section-group .premium-section-heading .welcome{margin:5px 0 0;font-size:11px}.my-section-group .profile-app-grid{margin:0 0 12px;gap:10px}.my-section-group .profile-app{min-height:92px;padding:12px 6px;border-radius:13px;background:linear-gradient(145deg,#252015,#17140f);border:1px solid #54442b}.my-section-group .profile-app-icon{color:#e8c879}.my-section-group .profile-app small{display:block;margin-top:3px;color:#a99b7d;font-size:9px;line-height:1.2;text-align:center}.my-history-group{border-color:#66502e}
 .profile-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 28px}
@@ -3031,10 +3038,10 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div class="my-section-group my-history-group">
      <div class="premium-section-heading premium-shortcut-heading"><div><span class="profile-kicker">ACCOUNT RECORDS</span><h3>Bills &amp; History</h3><p class="welcome">Review your requests and account activity.</p></div></div>
      <div class="profile-app-grid">
-      <button type="button" class="profile-app" onclick="message('Quote history is not available yet.','info',3000)"><span class="profile-app-icon">⌁</span><span>Quote History</span><small>Not available yet</small></button>
+      <button type="button" class="profile-app" onclick="openQuoteRecords('quote')"><span class="profile-app-icon">⌁</span><span>Quote History</span></button>
       <button type="button" class="profile-app" onclick="message('There are no live order records in this portal yet.','info',3000)"><span class="profile-app-icon">◷</span><span>Pending Orders</span><small>Not available yet</small></button>
       <button type="button" class="profile-app" onclick="openTab('activity',null)"><span class="profile-app-icon">▤</span><span>Payments History</span></button>
-      <button type="button" class="profile-app" onclick="message('Quote withdrawal history is not available yet.','info',3000)"><span class="profile-app-icon">↗</span><span>Quote Withdrawal History</span><small>Not available yet</small></button>
+      <button type="button" class="profile-app" onclick="openQuoteRecords('withdrawal')"><span class="profile-app-icon">↗</span><span>Quote Withdrawal History</span></button>
      </div>
     </div>
     <button type="button" class="customer-support-card premium-support-card" onclick="openTab('support',null)">
@@ -3044,6 +3051,18 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </button>
    </section>
 
+   <section id="tab-quote-records" style="display:none">
+    <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
+    <div class="dash-heading"><div><h2 id="quoteRecordsTitle">Quote History</h2><p class="welcome">View the status of your quote orders.</p></div></div>
+    <div class="quote-record-tabs" role="tablist" aria-label="Quote order status">
+     <button type="button" class="quote-record-tab is-active" id="quoteSuccessTab" role="tab" aria-selected="true" aria-controls="quoteRecordEmpty" onclick="switchQuoteRecordStatus('success')">Success</button>
+     <button type="button" class="quote-record-tab" id="quoteProcessingTab" role="tab" aria-selected="false" aria-controls="quoteRecordEmpty" onclick="switchQuoteRecordStatus('processing')">Processing</button>
+    </div>
+    <div class="quote-record-empty" id="quoteRecordEmpty" role="status" aria-live="polite">
+     <div class="quote-record-empty-icon">▤</div>
+     <p>You did not receive any order</p>
+    </div>
+   </section>
    <section id="tab-pin" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
     <div class="dash-heading"><div><h2>App PIN</h2><p class="welcome">Set or change your 6-digit app PIN.</p></div></div>
@@ -5288,6 +5307,21 @@ async function reviewMemberTask(id,status,note){
  const {error}=await client.from("task_center_submissions").update({status,admin_note:(note||"").trim(),reviewed_by:activeUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);
  if(error)return message("Review update failed: "+error.message,"error");message("Submission marked "+status+".","success");await loadAdminTasks();
 }
+function openQuoteRecords(kind){
+ const title=document.getElementById("quoteRecordsTitle");
+ if(title)title.textContent=kind==="withdrawal"?"Quote Withdrawal History":"Quote History";
+ switchQuoteRecordStatus("success");
+ openTab("quote-records",null);
+}
+function switchQuoteRecordStatus(status){
+ const success=status==="success";
+ const successTab=document.getElementById("quoteSuccessTab");
+ const processingTab=document.getElementById("quoteProcessingTab");
+ if(successTab){successTab.classList.toggle("is-active",success);successTab.setAttribute("aria-selected",String(success));}
+ if(processingTab){processingTab.classList.toggle("is-active",!success);processingTab.setAttribute("aria-selected",String(!success));}
+ const empty=document.getElementById("quoteRecordEmpty");
+ if(empty)empty.querySelector("p").textContent="You did not receive any order";
+}
 function openTab(name,button){
  // Use normal document scrolling for every dashboard tab. Reset scroll when
  // switching pages so Wallet / Transaction History never opens below its content.
@@ -5300,7 +5334,7 @@ function openTab(name,button){
  window.scrollTo(0,0);
  document.documentElement.scrollTop=0;
  if(name!=="admin"&&name!=="support-admin")sessionStorage.setItem("ukpg_last_tab",name);
- ["overview","balance-details","task","activity","profile","login","security","payment","usdt","wallet","team","tutorial","support","support-admin","pin","admin","notifications","faq"].forEach(tab=>{
+ ["overview","balance-details","task","activity","profile","login","security","payment","usdt","wallet","team","tutorial","support","support-admin","pin","quote-records","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
