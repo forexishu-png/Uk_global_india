@@ -3101,7 +3101,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-pending-orders" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('payment',null)">← Back</button>
-    <div class="dash-heading"><div><h2>Pending Orders</h2><p class="welcome">Review requests awaiting processing.</p></div></div>
+    <div class="dash-heading"><div><h2>Processing Orders</h2><p class="welcome">View and manage the orders you have purchased.</p></div></div>
     <div class="pending-order-tabs" role="tablist" aria-label="Pending order currency">
      <button type="button" class="pending-order-tab is-active" id="pendingInrTab" role="tab" aria-selected="true" onclick="switchPendingOrderCurrency('INR')">INR</button>
      <button type="button" class="pending-order-tab" id="pendingUsdtTab" role="tab" aria-selected="false" onclick="switchPendingOrderCurrency('USDT')">USDT</button>
@@ -5411,6 +5411,19 @@ function renderPendingOrders(){
   if(order.reference)addTicketText(card,"div","pending-order-reference","Order ID: "+order.reference);
   if(order.purchased_at){const expires=new Date(order.purchased_at).getTime()+30*60*1000;const left=expires-Date.now();const status=order.status==="completed"?"SUCCESS":(order.status==="expired"||left<=0?"EXPIRED":"PROCESSING");const state=addTicketText(card,"div","pending-order-demo-label",status==="SUCCESS"?"✓ Promotional credit approved":status==="EXPIRED"?"Order expired · no credit issued":"Admin verification pending");state.style.color=status==="SUCCESS"?"#5bd58a":status==="EXPIRED"?"#ef8888":"#e5c77b";if(status==="PROCESSING"){const timer=addTicketText(card,"div","pending-order-countdown","");timer.textContent="Expires in "+Math.ceil(left/60000)+" minute(s)";}}
   addTicketText(card,"div","pending-order-demo-label","Promotional test order · approved credits are non-withdrawable.");
+  if(order.marketOrder){
+   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:9px;flex-wrap:wrap;margin-top:13px";
+   const open=document.createElement("button");open.type="button";open.textContent="Open Order";open.style.cssText="flex:1;min-width:130px;width:auto;margin:0;padding:11px 14px";
+   open.addEventListener("click",()=>showDemoOrderDetails(order.details,order.amount));
+   actions.append(open);
+   const canCancel=order.status==="pending"&&new Date(order.purchased_at).getTime()+30*60*1000>Date.now();
+   if(canCancel){
+    const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel Order";cancel.style.cssText="flex:1;min-width:130px;width:auto;margin:0;padding:11px 14px;background:#321719;color:#ffb5b5;border:1px solid #a34d52;box-shadow:none";
+    cancel.addEventListener("click",()=>cancelMyPromoMarketOrder(order.reference,cancel));
+    actions.append(cancel);
+   }
+   card.append(actions);
+  }
  });
 }
 async function loadPendingOrders(){
@@ -5442,7 +5455,9 @@ async function loadPendingOrders(){
  });
  (marketResult.data||[]).forEach(row=>{
   const currency=row.currency==="USDT"?"USDT":"INR";
-  pendingOrderRows[currency].push({title:(row.order_type==="buy"?"Buy":"Sell")+" · "+currency+" Promo Order",amount:Number(row.amount)||0,created_at:row.purchased_at||row.created_at,purchased_at:row.purchased_at,status:row.status,reference:row.id});
+  let details={};try{const n=JSON.parse(row.note||"{}");details={orderNo:n.o||n.orderNo||row.id,payType:n.t||n.payType||"UPI",payer:n.p,bank:n.b,account:n.a,ifsc:n.i,remark:n.r};}catch(_){details={orderNo:row.id};}
+  details={...details,orderId:row.id,purchasedAt:row.purchased_at,status:row.status};
+  pendingOrderRows[currency].push({title:(row.order_type==="buy"?"Buy":"Sell")+" · "+currency+" Promo Order",amount:Number(row.amount)||0,created_at:row.purchased_at||row.created_at,purchased_at:row.purchased_at,status:row.status,reference:row.id,marketOrder:true,details});
  });
  (historyResult.data||[]).forEach(row=>{
   const description=String(row.description||""),type=String(row.record_type||"").toLowerCase();
@@ -6753,7 +6768,23 @@ async function claimPromoMarketOrder(orderId,details,amount){
  if(!activeUser?.id||!orderId)return message("Unable to start this order. Please refresh.","error");
  const {data,error}=await client.from("demo_market_orders").update({status:"pending",purchased_by:activeUser.id,purchased_at:new Date().toISOString()}).eq("id",orderId).eq("status","active").is("purchased_by",null).select("id,purchased_at").maybeSingle();
  if(error||!data)return message(error?"Order could not be reserved: "+error.message:"This order is no longer available. Refresh the list.","error");
- showDemoOrderDetails({...details,orderId,purchasedAt:data.purchased_at},amount);
+ showDemoOrderDetails({...details,orderId,purchasedAt:data.purchased_at,status:"pending"},amount);
+}
+async function cancelMyPromoMarketOrder(orderId,button){
+ if(!activeUser?.id||!orderId)return message("Unable to cancel this order. Please refresh.","error");
+ if(!await siteConfirm("Cancel this order and return it to Active Orders? It will become available for other users again.","Cancel Order","Yes, cancel order"))return;
+ if(button){button.disabled=true;button.textContent="Cancelling...";}
+ const {data,error}=await client.rpc("cancel_my_demo_market_order",{p_order_id:orderId});
+ if(error||!data?.success){
+  if(button){button.disabled=false;button.textContent="Cancel Order";}
+  return message(data?.message||error?.message||"Order could not be cancelled. Please refresh and try again.","error");
+ }
+ if(promoOrderCountdownInterval){clearInterval(promoOrderCountdownInterval);promoOrderCountdownInterval=null;}
+ const modal=document.getElementById("demoOrderPreviewModal");
+ if(modal){modal.classList.remove("open");modal.style.display="none";}
+ message("Order cancelled and moved back to Active Orders.","success");
+ await loadPendingOrders();
+ openTab("payment",null);
 }
 function showDemoOrderDetails(d,amount){
  const modal=document.getElementById("demoOrderPreviewModal"),box=document.getElementById("demoOrderPreview");if(!box||!modal)return;
@@ -6778,6 +6809,10 @@ function showDemoOrderDetails(d,amount){
  const note=document.createElement("p");note.className="payment-demo-disclaimer";note.style.cssText="margin-top:18px";note.textContent="PROMOTIONAL TEST FLOW ONLY · Any admin-approved credit is non-withdrawable promotional balance. This page does not verify or initiate a bank/UPI payment.";box.append(note);
  const processing=document.createElement("div");processing.style.cssText="margin-top:18px;padding:14px;border-radius:12px;background:#102219;border:1px solid #245a38;color:#a9e5b9;font-weight:800";processing.textContent="✓ Order added to your Processing section. Admin review is pending.";box.append(processing);
  const go=document.createElement("button");go.type="button";go.textContent="VIEW PROCESSING ORDER";go.style.cssText="width:100%;min-height:52px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-weight:900";go.onclick=()=>{modal.classList.remove("open");modal.style.display="none";openTab("pending-orders",null);};box.append(go);
+ if(d.orderId&&d.status==="pending"&&new Date(d.purchasedAt).getTime()+30*60*1000>Date.now()){
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="CANCEL ORDER";cancel.style.cssText="width:100%;min-height:50px;margin-top:11px;border:1px solid #a34d52;border-radius:12px;background:#321719;color:#ffb5b5;font-weight:900;box-shadow:none";
+  cancel.onclick=()=>cancelMyPromoMarketOrder(d.orderId,cancel);box.append(cancel);
+ }
  const expiresAt=new Date(d.purchasedAt).getTime()+30*60*1000;
  const update=()=>{const left=Math.max(0,expiresAt-Date.now()),mins=Math.floor(left/60000),secs=Math.floor((left%60000)/1000);timer.textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");if(left<=0){timerTitle.textContent="ORDER EXPIRED · ADMIN CONFIRMATION WINDOW CLOSED";timer.style.color="#ff8b8b";clearInterval(promoOrderCountdownInterval);}};
  update();promoOrderCountdownInterval=setInterval(update,1000);modal.classList.add("open");
