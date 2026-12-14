@@ -6720,7 +6720,6 @@ function renderPaymentMarketOrders(){
   left.append(name,amount,fee);
   const action=document.createElement("button");action.type="button";action.className="payment-market-action";action.textContent="BUY";action.style.cssText="flex:0 0 112px;width:112px;min-height:64px;margin:0;padding:12px 10px;border:0;border-radius:9px;background:linear-gradient(135deg,#e3c477,#c99a43);color:#17120a;font-size:17px;font-weight:900;letter-spacing:.5px;box-shadow:none";action.addEventListener("click",()=>showDemoOrderDetails(details,order.amount));
   line.append(left,action);card.append(line);
-  const disclosure=document.createElement("div");disclosure.className="payment-market-meta";disclosure.style.cssText="font-size:9px;margin-top:9px;opacity:.65";disclosure.textContent="SAMPLE LISTING ONLY · NO PAYMENT OR WALLET CREDIT";card.append(disclosure);
   if(isSupportAdmin){const remove=document.createElement("button");remove.type="button";remove.className="payment-market-action";remove.style.cssText="width:auto;padding:6px 9px;margin-top:7px;border-color:rgba(239,68,68,.45);color:#ef4444;font-size:10px";remove.textContent="REMOVE DEMO ORDER";remove.addEventListener("click",()=>removeDemoMarketOrder(order.id,remove));card.append(remove);}
   host.append(card);
  });
