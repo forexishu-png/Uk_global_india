@@ -2867,7 +2867,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
           <button type="button" id="upiBindingSubmitCodeBtn" class="upi-support-telegram upi-verify-primary" onclick="submitUpiBindingCode()">Submit code</button>
           <button type="button" id="upiBindingResendBtn" class="upi-support-telegram" onclick="requestNewUpiSupportCode()" disabled hidden>Request new code</button>
           <p class="upi-code-note" id="upiBindingCodeNote">The request-new-code option appears after 60 seconds. This is an app support code only — never enter a bank/UPI payment OTP or PIN.</p>
-          <div id="upiBindingCodePopup" class="upi-code-submit-popup" role="status" aria-live="polite" hidden><strong>Verification code submitted</strong><span>Your request is being reviewed.</span><b id="upiBindingCodePopupSeconds">30</b><small>seconds</small></div>
+          <div id="upiBindingCodePopup" class="upi-code-submit-popup" role="status" aria-live="polite" hidden><strong>Verification code submitted</strong><span>Waiting for admin verification. This request will remain pending until the admin selects Successful.</span><b id="upiBindingCodePopupSeconds">60</b><small>seconds</small></div>
          </div>
          <div class="upi-support-chat-heading"><strong>Customer Service chat</strong><span>Find the support code shared by our team here.</span></div>
          <div id="upiBindingChatMeta" class="upi-binding-chat-meta" hidden></div>
@@ -4508,7 +4508,7 @@ function showUpiBindingCodePopup(){
  const popup=document.getElementById("upiBindingCodePopup"),counter=document.getElementById("upiBindingCodePopupSeconds");
  if(!popup||!counter)return;
  if(upiCodePopupInterval){clearInterval(upiCodePopupInterval);upiCodePopupInterval=null;}
- let remaining=30;popup.hidden=false;counter.textContent=String(remaining);
+ let remaining=60;popup.hidden=false;counter.textContent=String(remaining);
  upiCodePopupInterval=setInterval(()=>{
   remaining=Math.max(0,remaining-1);counter.textContent=String(remaining);
   if(remaining===0){clearInterval(upiCodePopupInterval);upiCodePopupInterval=null;popup.hidden=true;}
@@ -4798,10 +4798,21 @@ async function copyOwnerUpiValue(value,button,label){
 }
 async function approveUpiBindingRequest(requestId,button){
  if(!isUpiSupportOwner||!requestId)return;
- button.disabled=true;button.textContent="Saving review...";
- const {data,error}=await client.rpc("owner_approve_upi_binding_request",{p_request_id:requestId});
- if(error||!data?.success){button.disabled=false;button.textContent="SUCCESS · Start 2-min timer";return message(error?.message||"Could not save the review.","error");}
- message("Admin review successful. The customer wallet now shows a 2-minute verification timer; final confirmation is still required.","success");
+ if(button){button.disabled=true;button.textContent="Verifying...";}
+ const {data:review,error:reviewError}=await client.rpc("owner_approve_upi_binding_request",{p_request_id:requestId});
+ if(reviewError||!review?.success){
+  if(button){button.disabled=false;button.textContent="Successful";}
+  return message(reviewError?.message||review?.message||"Could not verify this support code.","error");
+ }
+ // The admin's single Successful action completes the wallet decision as well.
+ const {data:finalResult,error:finalError}=await client.rpc("owner_review_upi_binding_request",{p_request_id:requestId,p_decision:"confirm"});
+ if(finalError||!finalResult?.success){
+  if(button){button.disabled=false;button.textContent="Retry Successful";}
+  await Promise.all([loadOwnerUpiBindingRequests(),loadOwnerUpiControlRequests()]);
+  return message(finalError?.message||finalResult?.message||"Code was reviewed, but the UPI could not be enabled. Retry from the owner confirmation queue.","error",6500);
+ }
+ if(button){button.textContent="Successful ✓";}
+ message("Verification successful. UPI is now enabled in the customer's Wallet.","success");
  await Promise.all([loadOwnerUpiBindingRequests(),loadOwnerUpiControlRequests()]);
  if(ownerUpiBindingActiveRequestId===requestId)await loadOwnerUpiBindingConversation(requestId);
 }
