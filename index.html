@@ -2745,6 +2745,15 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div id="usdtDemoAddress" style="display:block;font-size:12px;color:#e6d5ad;overflow-wrap:anywhere;line-height:1.6">TK4aJQPhK6H4ZXxjEywmyfF8D3eBxW3g7r</div>
        <button type="button" onclick="copyUsdtWalletAddress()" style="width:100%;margin-top:11px;padding:11px;border:1px solid #8d713b;border-radius:9px;background:#282115;color:#f1d58f;font-weight:800">COPY WALLET ADDRESS</button>
       </div>
+      <div style="margin-top:15px;background:#101010;border:1px solid #484034;border-radius:13px;padding:13px">
+       <div style="font-size:11px;color:#e7bd58;font-weight:800;letter-spacing:1px;margin-bottom:10px">PAYMENT PROOF</div>
+       <label for="usdtTrxHash" style="display:block;color:#cfc5ae;font-size:12px;margin-bottom:6px">TRX Transaction Hash (TxID)</label>
+       <input id="usdtTrxHash" type="text" autocomplete="off" spellcheck="false" placeholder="Paste your TRON transaction hash" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #514633;border-radius:9px;background:#080808;color:#fff;font-size:13px">
+       <label for="usdtProofScreenshot" style="display:block;color:#cfc5ae;font-size:12px;margin:13px 0 6px">Upload payment screenshot</label>
+       <input id="usdtProofScreenshot" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewUsdtProofScreenshot(this)" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px dashed #8d713b;border-radius:9px;background:#17140e;color:#e8d8b5;font-size:12px">
+       <div id="usdtProofFileName" style="margin-top:8px;color:#bda66f;font-size:11px">PNG, JPG or WEBP · Max 5 MB</div>
+       <img id="usdtProofImagePreview" alt="Selected payment screenshot preview" style="display:none;width:100%;max-height:260px;object-fit:contain;margin-top:10px;border-radius:9px;background:#080808">
+      </div>
       <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Type</span><strong id="usdtDemoNetworkType">Network selected above</strong></div>
       <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Status</span><strong style="color:#e2bd6c">NOT SUBMITTED</strong></div>
       <div style="margin-top:15px;background:#101010;border-radius:11px;padding:13px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">PREVIEW REFERENCE · NOT A TRANSACTION ID</div><strong id="usdtDemoReference" style="display:block;font-size:19px;letter-spacing:1px;margin-top:6px;color:#e7d5a8;overflow-wrap:anywhere">0000000000000000</strong></div>
@@ -6663,6 +6672,14 @@ function updateUsdtEstimate(){
  if(!Number.isFinite(amount)||amount<=0){output.textContent="₹0.00";calc.textContent="Enter an amount to calculate";return;}
  output.textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  calc.textContent=amount.toLocaleString("en-IN")+" USDT × ₹111 · "+selectedUsdtNetwork;
+}
+function previewUsdtProofScreenshot(input){
+ const file=input?.files?.[0],label=document.getElementById("usdtProofFileName"),preview=document.getElementById("usdtProofImagePreview");
+ if(!file){if(label)label.textContent="PNG, JPG or WEBP · Max 5 MB";if(preview){preview.removeAttribute("src");preview.style.display="none";}return;}
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type)){input.value="";if(label)label.textContent="Please choose a PNG, JPG or WEBP image.";if(preview)preview.style.display="none";return;}
+ if(file.size>5*1024*1024){input.value="";if(label)label.textContent="Image is larger than 5 MB. Choose a smaller screenshot.";if(preview)preview.style.display="none";return;}
+ if(label)label.textContent=file.name+" · "+(file.size/1024).toFixed(0)+" KB · Selected on this device";
+ if(preview){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);const url=URL.createObjectURL(file);preview.src=url;preview.dataset.objectUrl=url;preview.style.display="block";}
 }
 function copyUsdtWalletAddress(){
  const address="TK4aJQPhK6H4ZXxjEywmyfF8D3eBxW3g7r";
