@@ -2599,6 +2599,28 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 }
 @media(max-width:520px){#adminReviewHubFloat{right:12px;bottom:calc(104px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 14px}#adminReviewHubPanel{right:10px;bottom:calc(164px + env(safe-area-inset-bottom,0px));}}
 </style>
+<style id="premiumProcessedSellHistory">
+.processed-sell-card{position:relative;overflow:hidden;margin:12px 0;padding:16px 17px;border:1px solid #4d412b;border-radius:17px;background:linear-gradient(145deg,#1c1a16 0%,#11110f 72%);box-shadow:0 10px 28px #0005,inset 0 1px #ffffff0a;transition:border-color .2s,transform .2s}
+.processed-sell-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#e8c878,#80602b)}
+.processed-sell-card.is-success{border-color:#315a43}
+.processed-sell-card.is-success:before{background:linear-gradient(180deg,#7ce0a0,#24774a)}
+.processed-sell-card.is-pending{border-color:#68542e}
+.processed-sell-card.is-pending:before{background:linear-gradient(180deg,#f4d27b,#a77a2c)}
+.processed-sell-card.failed{border-color:#704044;background:linear-gradient(145deg,#211416,#121111)}
+.processed-sell-card.failed:before{background:linear-gradient(180deg,#ff9b9b,#9a343b)}
+.processed-sell-top{display:flex;align-items:center;gap:11px;min-width:0}
+.processed-sell-logo{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#fff;overflow:hidden;box-shadow:0 3px 12px #0005}
+.processed-sell-logo img{display:block;width:30px;height:30px;object-fit:contain}
+.processed-sell-logo.logo-fallback{background:linear-gradient(145deg,#806332,#302313);color:#ffe6a5;font-size:17px;font-weight:900;border:1px solid #a88749}
+.processed-sell-app-name{min-width:0;color:#f3e4c2;font-size:14px;font-weight:800;letter-spacing:.15px}
+.processed-sell-status{margin-left:auto;padding:6px 10px;border-radius:30px;font-size:9px;font-weight:900;letter-spacing:.75px;white-space:nowrap}
+.processed-sell-status.successful{background:#143322;color:#9be7b5;border:1px solid #326e4d}
+.processed-sell-status.pending{background:#342915;color:#f3d58b;border:1px solid #80632e}
+.processed-sell-status.failed{background:#492126;color:#ffb7bd;border:1px solid #98535a}
+.processed-sell-card .processed-sell-amount{margin:14px 0 10px;color:#fff;font-size:23px;font-weight:850;letter-spacing:.2px}
+.processed-sell-card .processed-sell-utr{margin:0;padding-top:11px;border-top:1px solid #ffffff12;color:#cdbb91;font-size:12px;overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:420px){.processed-sell-card{padding:14px}.processed-sell-logo{width:39px;height:39px;flex-basis:39px}.processed-sell-app-name{font-size:13px}.processed-sell-card .processed-sell-amount{font-size:21px}}
+</style>
 </head>
 <body>
 
@@ -5731,7 +5753,7 @@ async function createAdminProcessedSellOrder(){
  const uid=String(document.getElementById("processedSellUserUid")?.value||"").trim(),amount=Number(document.getElementById("processedSellAmount")?.value||0),status=String(document.getElementById("processedSellStatus")?.value||"successful"),utr=String(document.getElementById("processedSellUtr")?.value||"").trim(),appName=String(document.getElementById("processedSellApp")?.value||"").trim();
  if(!uid)return message("Enter the customer's UID.","error");
  if(!Number.isFinite(amount)||amount<=0||amount>5000000)return message("Enter a valid amount.","error");
- if(!["successful","failed"].includes(status))return message("Choose a valid status.","error");
+ if(!["successful","pending"].includes(status))return message("Choose Successful or Pending.","error");
  if(utr.length<4||utr.length>80)return message("Enter a valid UTR / reference (4–80 characters).","error");
  if(!appName)return message("Choose the app name.","error");
  const btn=document.getElementById("saveProcessedSellBtn");if(btn){btn.disabled=true;btn.textContent="Saving...";}
@@ -5810,16 +5832,15 @@ async function switchPaymentHistoryTab(tab){
  if(adminError){const note=document.createElement("p");note.textContent="Some admin-entered sell history could not be loaded.";host.append(note);console.error("Processed sell history load failed:",adminError);return;}
  const logoSlugs={"Paytm":"paytm","PhonePe":"phonepe","Google Pay":"googlepay","MobiKwik":"mobikwik","Navi":"navi"};
  (adminRows||[]).forEach(order=>{
-  const successful=order.status==="successful",card=document.createElement("article");card.className="processed-sell-card"+(successful?"":" failed");
+  const successful=order.status==="successful",pending=order.status==="pending",card=document.createElement("article");card.className="processed-sell-card"+(successful?" is-success":pending?" is-pending":" failed");
   const top=document.createElement("div");top.className="processed-sell-top";
   const logo=document.createElement("span");logo.className="processed-sell-logo";const slug=logoSlugs[order.app_name];
-  if(slug){const img=document.createElement("img");img.alt=order.app_name+" logo";img.src="https://cdn.simpleicons.org/"+slug;img.onerror=()=>{logo.textContent=String(order.app_name||"A").slice(0,1).toUpperCase();};logo.append(img);}else logo.textContent=String(order.app_name||"A").slice(0,1).toUpperCase();
-  const name=document.createElement("strong");name.textContent="INR Sell Order";name.style.cssText="color:#f2dfb4;font-size:14px";
-  const badge=document.createElement("span");badge.className="processed-sell-status "+(successful?"successful":"failed");badge.textContent=successful?"SUCCESSFUL":"FAILED";top.append(logo,name,badge);
+  if(slug){const img=document.createElement("img");img.alt=order.app_name+" official logo";img.src="https://cdn.simpleicons.org/"+slug;img.onerror=()=>{img.remove();logo.classList.add("logo-fallback");logo.textContent=String(order.app_name||"A").slice(0,1).toUpperCase();};logo.append(img);}else{logo.classList.add("logo-fallback");logo.textContent=String(order.app_name||"A").slice(0,1).toUpperCase();}
+  const name=document.createElement("strong");name.className="processed-sell-app-name";name.textContent=order.app_name||"Payment App";
+  const badge=document.createElement("span");badge.className="processed-sell-status "+(successful?"successful":pending?"pending":"failed");badge.textContent=successful?"SUCCESSFUL":pending?"PENDING":"FAILED";top.append(logo,name,badge);
   const amountEl=document.createElement("div");amountEl.className="processed-sell-amount";amountEl.textContent="₹"+Number(order.amount_inr).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
-  const app=document.createElement("p");app.className="processed-sell-meta";app.textContent="App: "+order.app_name+" · "+new Date(order.created_at).toLocaleString();
   const utrEl=document.createElement("p");utrEl.className="processed-sell-utr";utrEl.textContent="UTR: "+order.utr;
-  const note=document.createElement("p");note.className="processed-sell-meta";note.textContent=successful?"Sell order marked successful by admin.":"Sell order marked failed by admin.";card.append(top,amountEl,app,utrEl,note);host.append(card);
+  card.append(top,amountEl,utrEl);host.append(card);
  });
  if(!rows.length&&!(adminRows||[]).length){const note=document.createElement("p");note.textContent=messages.processed;host.append(note);}
 
@@ -7771,7 +7792,7 @@ function openWalletUpiFromPromo(){
 </div>
 
 <button id="adminAddProcessedSellFloat" type="button" onclick="openAdminProcessedSellModal()" aria-label="Add processed sell order"><span>＋</span> ADD SELL ORDER</button>
-<div id="adminProcessedSellModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="adminProcessedSellTitle" onclick="if(event.target===this)closeAdminProcessedSellModal()"><div class="payment-demo-dialog"><h3 id="adminProcessedSellTitle">Add Processed Sell Order</h3><p>Record a verified sell-order outcome for the selected user's Processed history. This is a history record only and does not transfer or credit funds. Enter only an authentic UTR/reference from the payment provider.</p><label for="processedSellUserUid">Customer UID</label><input id="processedSellUserUid" inputmode="numeric" autocomplete="off" placeholder="Enter user's UID"><label for="processedSellAmount">Amount (₹)</label><input id="processedSellAmount" type="number" min="0.01" max="5000000" step="0.01" placeholder="Enter amount"><label for="processedSellStatus">Status</label><select id="processedSellStatus"><option value="successful">Successful</option><option value="failed">Failed</option></select><label for="processedSellUtr">UTR / Reference</label><input id="processedSellUtr" maxlength="80" autocomplete="off" placeholder="Enter verified UTR / reference"><label for="processedSellApp">App Name</label><select id="processedSellApp"><option>Paytm</option><option>PhonePe</option><option>Google Pay</option><option>MobiKwik</option><option>Navi</option><option>Other</option></select><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeAdminProcessedSellModal()">Cancel</button><button type="button" id="saveProcessedSellBtn" onclick="createAdminProcessedSellOrder()">Add to History</button></div></div></div>
+<div id="adminProcessedSellModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="adminProcessedSellTitle" onclick="if(event.target===this)closeAdminProcessedSellModal()"><div class="payment-demo-dialog"><h3 id="adminProcessedSellTitle">Add Processed Sell Order</h3><p>Record a verified sell-order outcome for the selected user's Processed history. This is a history record only and does not transfer or credit funds. Enter only an authentic UTR/reference from the payment provider.</p><label for="processedSellUserUid">Customer UID</label><input id="processedSellUserUid" inputmode="numeric" autocomplete="off" placeholder="Enter user's UID"><label for="processedSellAmount">Amount (₹)</label><input id="processedSellAmount" type="number" min="0.01" max="5000000" step="0.01" placeholder="Enter amount"><label for="processedSellStatus">Status</label><select id="processedSellStatus"><option value="successful">Successful</option><option value="pending">Pending</option></select><label for="processedSellUtr">UTR / Reference</label><input id="processedSellUtr" maxlength="80" autocomplete="off" placeholder="Enter verified UTR / reference"><label for="processedSellApp">App Name</label><select id="processedSellApp"><option>Paytm</option><option>PhonePe</option><option>Google Pay</option><option>MobiKwik</option><option>Navi</option><option>Other</option></select><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeAdminProcessedSellModal()">Cancel</button><button type="button" id="saveProcessedSellBtn" onclick="createAdminProcessedSellOrder()">Add to History</button></div></div></div>
 <button id="adminAddDemoOrderFloat" type="button" onclick="openDemoMarketOrderModal()" aria-label="Create demo order"><span>＋</span> Create Demo Order</button>
 <div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Create INR Buy Payment Order</h3><p>Admin-only payment instruction form. Enter beneficiary details supplied by your payment provider. Admin verification issues promotional credit only.</p><label for="demoOrderNumber">Order ID · Auto-generated</label><input id="demoOrderNumber" readonly><label for="demoPayType">Payment Method</label><select id="demoPayType"><option>Bank</option><option>UPI</option></select><label for="demoMarketOrderAmount">Order Amount (₹)</label><input id="demoMarketOrderAmount" type="number" min="300" max="50000" step="0.01" placeholder="Enter amount"><label for="demoPayerName">Payment Note (optional)</label><input id="demoPayerName" placeholder="Optional payment note"><label for="demoBankName">Bank Name</label><input id="demoBankName" placeholder="Enter bank name"><label for="demoBankAccount">Account Number</label><input id="demoBankAccount" placeholder="Enter beneficiary account number"><label for="demoIfsc">IFSC Code</label><input id="demoIfsc" maxlength="11" placeholder="e.g. ABCD0123456"><label for="demoAccountHolder">Account Holder Name</label><input id="demoAccountHolder" placeholder="Beneficiary name"><label for="demoBeneficiaryUpi">Beneficiary UPI ID (required for UPI method)</label><input id="demoBeneficiaryUpi" placeholder="name@bank"><label for="demoOrderRemark">Payment Remark · Auto-generated</label><input id="demoOrderRemark" readonly><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Publish Payment Order</button></div></div></div>
 <div id="demoOrderPreviewModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-label="Demo order details" onclick="if(event.target===this){this.classList.remove('open');this.style.display='none';}"><div class="payment-demo-dialog" id="demoOrderPreview"></div></div>
