@@ -2726,7 +2726,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 
    <section id="tab-usdt" style="display:none;padding:12px 10px 90px;max-width:620px;margin:0 auto;color:#f4f0e7">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div style="margin:8px 0 12px"><div style="font-size:11px;letter-spacing:1.2px;color:#b99b5b;font-weight:800;text-align:center;margin:4px 0 12px">UK PAYMENTS · CRYPTO TRC20 · PREVIEW</div><h2 style="margin:5px 0 3px;font-size:21px">USDT Recharge</h2><p style="margin:0;color:#999;font-size:13px">Choose your network and preview the estimated credit.</p></div>
+    <div style="margin:8px 0 12px"><div style="font-size:11px;letter-spacing:1.2px;color:#b99b5b;font-weight:800;text-align:center;margin:4px 0 12px">UK PAYMENTS · CRYPTO TRC20 · DEPOSIT</div><h2 style="margin:5px 0 3px;font-size:21px">USDT Recharge</h2><p style="margin:0;color:#999;font-size:13px">Choose TRON TRC20, enter your amount and submit payment proof for manual review.</p></div>
     <div id="usdtCalculatorView"><div style="background:#151515;border:1px solid #34302a;border-radius:14px;padding:12px;margin-bottom:13px">
      <div style="font-size:11px;letter-spacing:1.4px;color:#bda66f;font-weight:700;margin-bottom:12px">01 · SELECT NETWORK</div>
      <div style="display:grid;grid-template-columns:1fr;gap:8px">
@@ -2752,7 +2752,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
     <div id="usdtDemoDetails" style="display:none;background:#151515;border:1px solid #39342b;border-radius:18px;padding:13px;margin-top:10px">
       <button type="button" class="page-back-btn" onclick="document.getElementById('usdtDemoDetails').style.display='none';document.getElementById('usdtCalculatorView').style.display='block'">← Back to recharge</button>
-      <div style="text-align:center;margin:10px 0 14px"><div style="font-size:11px;letter-spacing:2px;color:#bda66f;font-weight:700">PAYMENT PREVIEW</div><h2 style="margin:7px 0 3px">Recharge Details</h2><div style="font-size:12px;color:#aaa">Preview only · No payment initiated</div></div>
+      <div style="text-align:center;margin:10px 0 14px"><div style="font-size:11px;letter-spacing:2px;color:#bda66f;font-weight:700">DEPOSIT DETAILS</div><h2 style="margin:7px 0 3px">Recharge Details</h2><div style="font-size:12px;color:#aaa">Submit payment proof for manual review</div></div>
       <div style="background:#211d14;border:1px solid #4a3d25;border-radius:13px;padding:11px;margin-bottom:10px">
        <div style="font-size:10px;letter-spacing:1.4px;color:#bda66f">SELECTED NETWORK</div><strong id="usdtDemoNetwork" style="display:block;margin-top:6px;font-size:17px;color:#f0d18a">TRON · TRC20</strong>
       </div>
@@ -2779,7 +2779,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <div style="margin-top:15px;background:#101010;border-radius:11px;padding:13px"><div style="font-size:10px;color:#aaa;letter-spacing:1px">PREVIEW REFERENCE · NOT A TRANSACTION ID</div><strong id="usdtDemoReference" style="display:block;font-size:19px;letter-spacing:1px;margin-top:6px;color:#e7d5a8;overflow-wrap:anywhere">0000000000000000</strong></div>
       <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Recharge amount</span><strong id="usdtDemoAmount">10 USDT</strong></div>
       <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span style="color:#aaa">Estimated credit · preview only</span><strong id="usdtDemoCredit" style="color:#e7c77c">₹1,110.00</strong></div>
-      <div style="margin-top:16px;padding:12px;border-radius:10px;background:#281d16;color:#e2bd9a;font-size:12px;line-height:1.55">Demo preview only. The QR and address are displayed for reference; this page does not verify blockchain transfers, submit a deposit, or credit any wallet balance. Send only USDT on TRON (TRC20).</div>
+      <div style="margin-top:16px;padding:12px;border-radius:10px;background:#281d16;color:#e2bd9a;font-size:12px;line-height:1.55">Submitting your TxID and screenshot sends a proof request to the private admin inbox for manual review. This does not automatically verify the blockchain transfer or credit wallet funds. Send only USDT on TRON (TRC20).</div>
      </div>
 </section>
 
@@ -6764,7 +6764,7 @@ async function loadOwnerUsdtProofs(){
    const img=document.createElement("img");img.className="usdt-proof-image";img.src=file.signedUrl;img.alt="USDT deposit payment screenshot";img.loading="lazy";card.appendChild(img);
    const actions=addTicketText(card,"div","usdt-proof-actions","");
    const open=document.createElement("button");open.type="button";open.textContent="OPEN SCREENSHOT";open.onclick=()=>window.open(file.signedUrl,"_blank","noopener");actions.appendChild(open);
-   const copy=document.createElement("button");copy.type="button";copy.textContent="COPY TXID";copy.onclick=()=>navigator.clipboard?.writeText(row.trx_hash).then(()=>message("TxID copied.","success")).catch(()=>message("Could not copy TxID.","error"));actions.appendChild(copy);
+   const copy=document.createElement("button");copy.type="button";copy.textContent="COPY TXID";copy.onclick=async()=>{try{await navigator.clipboard.writeText(row.trx_hash);message("TxID copied.","success");}catch(_){message("Could not copy TxID.","error");}};actions.appendChild(copy);
   }else addTicketText(card,"div","admin-ticket-meta","Screenshot unavailable: "+(fileError?.message||"Unknown error"));
  }
  host.replaceChildren(...wrap.childNodes);
