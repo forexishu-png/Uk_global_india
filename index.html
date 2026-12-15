@@ -4,14 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101010">
-<meta name="description" content="UK Payments Global account portal">
+<meta name="theme-color" content="#f5f7fb">
+<meta name="description" content="Paylex account portal">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/app-icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>UK Payments Global</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Paylex</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 <style>
@@ -1205,7 +1205,7 @@ body.page-scroll-lock{height:100dvh;overflow:hidden;overscroll-behavior:none}
 /* Keep the dashboard brand text clear of Wallet and Support page headings. */
 #dashboard.wallet-support-page .dash-brand>div{display:none!important}
 #dashboard.wallet-support-page .dash-brand{flex:0 0 auto;min-width:0}
-/* UK Payments Global — compact royal UPI card */
+/* Paylex — compact royal UPI card */
 .wallet-upi-card{
  position:relative;overflow:hidden;margin:12px auto 0;max-width:540px;padding:15px 16px 13px;
  border:1px solid #806536;border-radius:18px;
@@ -2643,7 +2643,7 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
   <p>Protect your account and personal information. Please remember:</p>
   <ul>
    <li>Never share your OTP, password, UPI PIN, ATM PIN or card CVV with anyone.</li>
-   <li>UK Payments Global support will never ask you to disclose these security codes by phone, message or chat.</li>
+   <li>Paylex support will never ask you to disclose these security codes by phone, message or chat.</li>
    <li>Do not open suspicious links or install apps at the request of unknown callers.</li>
    <li>Use only the official website and in-app support for assistance.</li>
   </ul>
@@ -2663,7 +2663,7 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
  </div>
 </div>
 
-<div class="auth-shell-splash" id="authSplash" aria-label="Loading UK Payments Global"><div class="auth-splash-inner"><div class="auth-splash-logo-wrap"><img class="auth-splash-logo" src="/uk-logo.svg" alt=""></div><div class="auth-splash-name">UK PAYMENTS GLOBAL</div><div class="auth-splash-caption">BUY · SELL · GROW</div></div></div>
+<div class="auth-shell-splash" id="authSplash" aria-label="Loading Paylex"><div class="auth-splash-inner"><div class="auth-splash-logo-wrap"><img class="auth-splash-logo" src="/uk-logo.svg" alt=""></div><div class="auth-splash-name">PAYLEX</div><div class="auth-splash-caption">BUY · SELL · GROW</div></div></div>
 <script>
 /* Independent splash failsafe: never let a startup-script error trap the page on the brand loader. */
 (function(){
@@ -2678,7 +2678,7 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 <div id="toast" class="info" role="status" aria-live="polite"><span id="toastIcon">ℹ️</span><span id="toastText"></span></div>
 
 <div class="card" id="auth">
-<div class="auth-brand"><img src="/uk-logo.svg" alt="UK logo"><h1>UK PAYMENTS GLOBAL</h1></div>
+<div class="auth-brand"><img src="/uk-logo.svg" alt="Paylex logo"><h1>PAYLEX</h1></div>
 <p class="auth-eyebrow">WELCOME BACK</p><p class="sub">Sign in to your account</p>
 
 <div id="registerFields" style="display:none">
@@ -2752,7 +2752,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 
 <div class="card" id="dashboard">
  <header class="dash-top">
-  <div class="dash-brand"><img src="/uk-logo.svg" alt="UK logo"><div><div class="brand-mini">UK PAYMENTS GLOBAL</div><p class="sub">Buy Sell Grow</p></div></div>
+  <div class="dash-brand"><img src="/uk-logo.svg" alt="Paylex logo"><div><div class="brand-mini">PAYLEX</div><p class="sub">Buy Sell Grow</p></div></div>
   <div class="account-menu-wrap">
    
    <button class="header-language-toggle" type="button" onclick="toggleLanguage()" aria-label="Change language">EN / हिं</button>
@@ -2772,14 +2772,14 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <div class="dash-layout">
   <main class="dash-main">
    <section id="tab-overview">
-    <div class="home-promo-carousel" id="homePromoCarousel" aria-label="UK Payments Global highlights">
+    <div class="home-promo-carousel" id="homePromoCarousel" aria-label="Paylex highlights">
      <div class="home-promo-track" id="homePromoTrack">
       <article class="home-promo-slide home-promo-bonus">
        <div class="home-promo-copy"><span class="home-promo-eyebrow">TASK CENTER · PROMOTIONAL OFFERS</span><h2>Complete UPI / Bank Bind</h2><strong class="home-promo-headline">Explore ₹525 Total Rewards</strong><p>View eligible account tasks and their offer conditions.</p><small>promotional credit buy ukpg officials</small></div>
        <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150" role="img"><defs><linearGradient id="promoGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7a0"/><stop offset="1" stop-color="#c28d36"/></linearGradient></defs><circle cx="82" cy="74" r="65" fill="#e9b84a" opacity=".10"/><path d="M35 56 80 30l45 26v8H35z" fill="url(#promoGold)"/><path d="M43 68h74v48H43z" fill="#1a241d" stroke="#e7bd64" stroke-width="3"/><path d="M55 72v35m18-35v35m18-35v35m18-35v35M37 119h88" stroke="#e7bd64" stroke-width="5" stroke-linecap="round"/><circle cx="113" cy="38" r="24" fill="#1e9b6e" stroke="#a7f0c9" stroke-width="3"/><path d="M113 24v28m8-21c-2-5-15-5-16 1-2 8 17 4 16 12-1 7-14 8-18 2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
       </article>
       <article class="home-promo-slide home-promo-usdt">
-       <div class="home-promo-copy"><span class="home-promo-eyebrow">USDT · DISPLAYED RATE</span><h2>USDT Rate</h2><strong class="home-promo-headline">1 USD = ₹111</strong><p>INR rate currently displayed by UK Payments Global.</p><small>Rates may change; confirm the applicable rate before any transaction.</small></div>
+       <div class="home-promo-copy"><span class="home-promo-eyebrow">USDT · DISPLAYED RATE</span><h2>USDT Rate</h2><strong class="home-promo-headline">1 USD = ₹111</strong><p>INR rate currently displayed by Paylex.</p><small>Rates may change; confirm the applicable rate before any transaction.</small></div>
        <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150"><circle cx="80" cy="75" r="58" fill="#15966d" stroke="#76e2b7" stroke-width="4"/><circle cx="80" cy="75" r="48" fill="none" stroke="#b7f5d9" stroke-width="2" opacity=".6"/><path d="M48 47h64M80 47v67M59 62h42M80 62c-20 0-28 5-28 13s8 12 28 12 28 4 28 12-8 13-28 13-28-5-28-13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
       </article>
       <article class="home-promo-slide home-promo-support">
@@ -2787,7 +2787,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150"><circle cx="80" cy="75" r="62" fill="#4b8fe6" opacity=".13"/><path d="M35 81v-8a45 45 0 0 1 90 0v8" fill="none" stroke="#91c5ff" stroke-width="9" stroke-linecap="round"/><rect x="28" y="73" width="25" height="42" rx="11" fill="#2f76c9" stroke="#a8d4ff" stroke-width="3"/><rect x="107" y="73" width="25" height="42" rx="11" fill="#2f76c9" stroke="#a8d4ff" stroke-width="3"/><path d="M120 112c-5 17-22 22-40 22" fill="none" stroke="#a8d4ff" stroke-width="5" stroke-linecap="round"/><circle cx="75" cy="134" r="7" fill="#a8d4ff"/></svg></div>
       </article>
       <article class="home-promo-slide home-promo-upi">
-       <div class="home-promo-copy"><span class="home-promo-eyebrow">UK PAYMENTS GLOBAL · NEW USER OFFER</span><h2>NEWBIE UPI BIND BONUS</h2><strong class="home-promo-headline">Bind UPI &amp; Get Started</strong><p>New users can explore the UPI binding promotional offer.</p><small>Promotional credit only · Eligibility and terms apply. Check Task Center for details.</small></div>
+       <div class="home-promo-copy"><span class="home-promo-eyebrow">PAYLEX · NEW USER OFFER</span><h2>NEWBIE UPI BIND BONUS</h2><strong class="home-promo-headline">Bind UPI &amp; Get Started</strong><p>New users can explore the UPI binding promotional offer.</p><small>Promotional credit only · Eligibility and terms apply. Check Task Center for details.</small></div>
        <div class="home-promo-art" aria-hidden="true"><svg viewBox="0 0 160 150"><defs><linearGradient id="upiGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9a6"/><stop offset="1" stop-color="#bf8b35"/></linearGradient></defs><circle cx="78" cy="75" r="63" fill="#d7ad4a" opacity=".12"/><rect x="27" y="34" width="106" height="78" rx="13" fill="#17150f" stroke="url(#upiGold)" stroke-width="3"/><path d="M27 55h106" stroke="#d9b45b" stroke-width="3"/><circle cx="48" cy="45" r="3" fill="#f6d98e"/><circle cx="59" cy="45" r="3" fill="#f6d98e"/><path d="m66 77 12-14 10 14-10 14z" fill="#f4d58b"/><path d="m91 77 12-14 10 14-10 14z" fill="#2aa77c" stroke="#a8f0ce" stroke-width="2"/><path d="M47 99h66" stroke="#8b713e" stroke-width="3" stroke-linecap="round"/><circle cx="118" cy="106" r="22" fill="#1c8c68" stroke="#b4f0d1" stroke-width="3"/><path d="m108 106 7 7 14-16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       </article>
      </div>
@@ -2800,7 +2800,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
     <div id="announcementBanner" class="announcement-stack home-announcement-rotator" aria-live="polite"></div>
     <div class="balance-card">
-     <img class="balance-watermark" src="/uk-logo.svg" alt="UK Payments Global logo">
+     <img class="balance-watermark" src="/uk-logo.svg" alt="Paylex logo">
      <div class="balance-label" id="balanceLabel" style="font-size:25px!important;font-weight:900!important;letter-spacing:.2px!important;text-transform:none!important;line-height:1.15">Available Balance</div>
      <div class="balance-amount" id="availableBalance">₹0.00</div>
      <div class="ukp-vip-mini" role="button" tabindex="0" aria-label="Open VIP membership details" onclick="openVipTaskCenter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openVipTaskCenter();}">
@@ -3096,7 +3096,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 </section>
 <section id="tab-profile" class="premium-profile-page" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div class="dash-heading"><div><span class="profile-kicker">UK PAYMENTS GLOBAL · MEMBER CENTRE</span><h2>My Name</h2><p class="welcome">Your identity, account details and shortcuts in one place.</p></div></div>
+    <div class="dash-heading"><div><span class="profile-kicker">PAYLEX · MEMBER CENTRE</span><h2>My Name</h2><p class="welcome">Your identity, account details and shortcuts in one place.</p></div></div>
 
     <div class="premium-member-card">
      <div class="premium-card-top"><span class="premium-brand-mark">UK <i>PG</i></span></div>
@@ -3229,7 +3229,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    <section id="tab-support" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('profile',null)">← Back</button>
     <div class="dash-heading"><div><h2>Customer Support</h2><p class="welcome">Choose a support channel. We're here to help.</p></div></div>
-    <div class="support-hero panel"><div class="support-hero-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Zm16 0h-2a2 2 0 0 0-2 2v3h2v-5Z"/><path d="M16 20c-1 .7-2.3 1-4 1"/></svg></div><div><strong>UK GLOBAL · CUSTOMER CARE</strong><p>Get assistance with your account, orders and technical issues.</p></div><span class="support-online-pill">● Support Desk</span></div>
+    <div class="support-hero panel"><div class="support-hero-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Zm16 0h-2a2 2 0 0 0-2 2v3h2v-5Z"/><path d="M16 20c-1 .7-2.3 1-4 1"/></svg></div><div><strong>PAYLEX · CUSTOMER CARE</strong><p>Get assistance with your account, orders and technical issues.</p></div><span class="support-online-pill">● Support Desk</span></div>
     <h3 class="support-section-title">Contact Customer Support</h3>
     <a class="support-channel-card" href="https://t.me/Uk_global_india" target="_blank" rel="noopener noreferrer"><span class="support-channel-icon telegram-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.5 3.5-3.2 16c-.2 1.1-.8 1.4-1.7.9l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.9 9-8.1c.4-.4-.1-.6-.6-.2L6.2 13.5l-4.7-1.5c-1-.3-1-1 .2-1.5L20 3.1c.9-.3 1.7.2 1.5.4Z"/></svg></span><span class="support-channel-copy"><strong>Customer Support 1</strong><small>Telegram assistance · Existing support contact</small></span><span class="support-channel-arrow">↗</span></a>
     <a class="support-channel-card" href="https://t.me/Ukpg_supportbot" target="_blank" rel="noopener noreferrer"><span class="support-channel-icon telegram-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.5 3.5-3.2 16c-.2 1.1-.8 1.4-1.7.9l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.9 9-8.1c.4-.4-.1-.6-.6-.2L6.2 13.5l-4.7-1.5c-1-.3-1-1 .2-1.5L20 3.1c.9-.3 1.7.2 1.5.4Z"/></svg></span><span class="support-channel-copy"><strong>Customer Support 2</strong><small>Telegram support bot</small></span><span class="support-channel-arrow">↗</span></a>
@@ -3249,16 +3249,16 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-support-chat" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('support',null)">← Back to Customer Support</button>
-    <div class="dash-heading"><div><h2>Live Customer Support</h2><p class="welcome">Your private conversation with the UK Global support team.</p></div></div>
-    <div class="support-chat-shell"><div class="support-chat-top"><span class="support-chat-avatar">✦</span><div><strong>UK Global Support Team</strong><small>Private support conversation</small></div></div><div id="customerSupportChatMessages" class="support-chat-messages" aria-live="polite">Loading conversation...</div><div class="support-chat-compose"><textarea id="customerSupportChatInput" maxlength="2000" rows="2" placeholder="Type your message..."></textarea><button type="button" onclick="sendCustomerSupportMessage()" aria-label="Send message">➤</button></div><p class="support-chat-safety">Do not share passwords, OTPs, UPI PINs or card security details in chat.</p></div>
+    <div class="dash-heading"><div><h2>Live Customer Support</h2><p class="welcome">Your private conversation with the Paylex support team.</p></div></div>
+    <div class="support-chat-shell"><div class="support-chat-top"><span class="support-chat-avatar">✦</span><div><strong>Paylex Support Team</strong><small>Private support conversation</small></div></div><div id="customerSupportChatMessages" class="support-chat-messages" aria-live="polite">Loading conversation...</div><div class="support-chat-compose"><textarea id="customerSupportChatInput" maxlength="2000" rows="2" placeholder="Type your message..."></textarea><button type="button" onclick="sendCustomerSupportMessage()" aria-label="Send message">➤</button></div><p class="support-chat-safety">Do not share passwords, OTPs, UPI PINs or card security details in chat.</p></div>
    </section>
    <section id="tab-faq" style="display:none">
     <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-    <div class="dash-heading"><div><h2>Privacy Policy</h2><p class="welcome">How UK Payments Global handles account and support information.</p></div></div>
+    <div class="dash-heading"><div><h2>Privacy Policy</h2><p class="welcome">How Paylex handles account and support information.</p></div></div>
     <div class="panel privacy-policy">
      <p class="privacy-effective">Effective date: 10 December 2026</p>
      <h3>1. About this policy</h3>
-     <p>This Privacy Policy explains how UK Payments Global ("we", "us" or "the portal") collects, uses, stores and shares information when you use this website, your account, notifications or customer-support features. By using the portal, you acknowledge that your information will be handled as described here.</p>
+     <p>This Privacy Policy explains how Paylex ("we", "us" or "the portal") collects, uses, stores and shares information when you use this website, your account, notifications or customer-support features. By using the portal, you acknowledge that your information will be handled as described here.</p>
      <h3>2. Information you provide</h3>
      <p>Depending on the features you use, we may collect account details such as your username, email address, name and optional profile information, including mobile number, Telegram ID and profile image. We also receive information you enter into support forms, messages, profile fields and other account features.</p>
      <h3>3. Login and device information</h3>
@@ -4395,7 +4395,7 @@ async function copyReferralLink(){
 async function shareReferralLink(){
  const link=getReferralLink();
  if(!link){message("Your referral link is still loading.","info");return;}
- if(navigator.share){try{await navigator.share({title:"Join me on UK Payments Global",text:"Use my invite link to create your account:",url:link});}catch(error){if(error.name!=="AbortError") message("Sharing is not available on this device.","info");}}
+ if(navigator.share){try{await navigator.share({title:"Join me on Paylex",text:"Use my invite link to create your account:",url:link});}catch(error){if(error.name!=="AbortError") message("Sharing is not available on this device.","info");}}
  else await copyReferralLink();
 }
 async function copyAccountUid(){
@@ -4428,7 +4428,7 @@ function buildVipTaskCenter(){
  overlay.innerHTML=`
   <section class="vip-center-dialog ukp-vip-page" role="dialog" aria-modal="true" aria-labelledby="ukpVipTitle">
    <div class="vip-center-head">
-    <div><span class="profile-kicker">UK PAYMENTS GLOBAL</span><h2 id="ukpVipTitle">VIP MEMBERSHIP</h2><p class="welcome">Membership benefits and reward milestones</p></div>
+    <div><span class="profile-kicker">PAYLEX</span><h2 id="ukpVipTitle">VIP MEMBERSHIP</h2><p class="welcome">Membership benefits and reward milestones</p></div>
     <button type="button" class="profile-modal-close" aria-label="Close VIP page" onclick="closeVipTaskCenter()">×</button>
    </div>
    <div class="ukp-vip-current"><div><small>CURRENT MEMBERSHIP</small><strong>VIP 1 · SHADOW</strong></div><span class="ukp-vip-current-tag">ACTIVE</span></div>
@@ -4449,7 +4449,7 @@ function buildVipTaskCenter(){
     <article class="ukp-vip-reward"><div><small>COMPLETION TARGET</small><strong>₹20,000</strong></div><div class="ukp-vip-reward-value">₹1,300 <small>REWARD</small></div><button type="button" disabled>CLAIM REWARD</button></article>
     <article class="ukp-vip-reward"><div><small>COMPLETION TARGET</small><strong>₹50,000</strong></div><div class="ukp-vip-reward-value">₹2,100 <small>REWARD</small></div><button type="button" disabled>CLAIM REWARD</button></article>
    </div>
-   <div class="ukp-vip-claim-note">Stay connected with UK Payments Global. For assistance or reward-related queries, please contact our Customer Support team.</div>
+   <div class="ukp-vip-claim-note">Stay connected with Paylex. For assistance or reward-related queries, please contact our Customer Support team.</div>
    <h3 class="ukp-vip-section-title">More VIP rewards</h3>
    <div class="ukp-vip-locked-rewards"><div class="ukp-vip-blur-content"><strong>VIP 2 · PHANTOM REWARDS</strong><p>Exclusive membership rewards and benefits</p><span>REWARD COLLECTION</span></div><div class="ukp-vip-lock-message">🔒 Reach VIP 2 to unlock</div></div>
    <p class="vip-center-footnote">Displayed benefits and milestones are informational. Completion measurement, eligibility, claim processing and reward terms must be confirmed in the official rules before rewards are activated.</p>
@@ -4467,7 +4467,7 @@ function updateProfilePresentation(){
  const heading=document.getElementById("profileDisplayHeading");
  const usernameDisplay=document.getElementById("profileUsernameDisplay");
  if(heading) heading.textContent=name || username || "Welcome";
- if(usernameDisplay) usernameDisplay.textContent=username && username!=="Not set" ? "@"+username.replace(/^@/,"") : "UK Payments Global member";
+ if(usernameDisplay) usernameDisplay.textContent=username && username!=="Not set" ? "@"+username.replace(/^@/,"") : "Paylex member";
  const fields=[
   !!(name),
   !!(document.getElementById("profilePhone")?.value || "").trim(),
@@ -7000,7 +7000,7 @@ function renderSupportMessages(host,rows,currentUserId){
  for(const row of rows){
   const own=row.sender_id===currentUserId;
   const bubble=addTicketText(host,"div","support-chat-bubble"+(own?" is-own":""));
-  addTicketText(bubble,"strong","",own?"You":(row.sender_role==="admin"?"UK Global Support":"Customer"));
+  addTicketText(bubble,"strong","",own?"You":(row.sender_role==="admin"?"Paylex Support":"Customer"));
   addTicketText(bubble,"p","",row.message);
   addTicketText(bubble,"time","",new Date(row.created_at).toLocaleString());
  }
@@ -7632,7 +7632,7 @@ function showDemoOrderDetails(d,amount){
  `;
  box.append(style);
  const top=document.createElement("div");top.className="ukpg-top";
- const brand=document.createElement("div");brand.className="ukpg-brand";brand.innerHTML="UK PAYMENTS GLOBAL<small>PAYMENTS EXPERIENCE · BUY ORDER</small>";
+ const brand=document.createElement("div");brand.className="ukpg-brand";brand.innerHTML="PAYLEX<small>PAYMENTS EXPERIENCE · BUY ORDER</small>";
  const cancelTop=document.createElement("button");cancelTop.type="button";cancelTop.className="ukpg-cancel-top";cancelTop.textContent="CANCEL ORDER";cancelTop.onclick=()=>cancelMyPromoMarketOrder(d.orderId,cancelTop);if(!(d.orderId&&d.status==="pending"&&Date.now()<expiresAt))cancelTop.style.display="none";
  const close=document.createElement("button");close.type="button";close.className="ukpg-close";close.textContent="×";close.setAttribute("aria-label","Close order flow");close.onclick=()=>{if(promoOrderCountdownInterval)clearInterval(promoOrderCountdownInterval);if(promoOrderStatusPollInterval)clearInterval(promoOrderStatusPollInterval);modal.classList.remove("open");modal.style.display="none";openTab("pending-orders",null);};top.append(brand,cancelTop,close);box.append(top);
  const body=document.createElement("div");body.className="ukpg-body";box.append(body);
@@ -7671,7 +7671,7 @@ function showDemoOrderDetails(d,amount){
    const back=document.createElement("button");back.type="button";back.className="ukpg-secondary";back.textContent="← BACK TO PAYMENT DETAILS";back.onclick=()=>{currentStep=1;render();};content.append(back);
    const next=document.createElement("button");next.type="button";next.className="ukpg-primary";next.textContent="SUBMIT RECEIPT";next.style.cssText="position:relative;z-index:3;pointer-events:auto;touch-action:manipulation";next.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();const utrValue=String(testUtrReference||"").trim();if(utrValue.length<4)return message("Enter a valid UTR / transaction ID.","error");if(!testReceiptFile)return message("Please upload your payment receipt screenshot.","error");if(!d.orderId||!activeUser?.id)return message("Order reference is missing. Please reopen the payment order.","error");next.disabled=true;next.textContent="UPLOADING RECEIPT...";try{const safeName=String(testReceiptFile.name||"receipt").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80);const path=activeUser.id+"/"+d.orderId+"/"+Date.now()+"_"+safeName;const {error:uploadError}=await client.storage.from("demo-order-receipts").upload(path,testReceiptFile,{contentType:testReceiptFile.type,upsert:false});if(uploadError)throw uploadError;const {data:submitResult,error:submitError}=await client.rpc("submit_promo_order_proof",{p_order_id:d.orderId,p_utr_reference:utrValue,p_receipt_path:path,p_payer_name:"Not provided"});if(submitError||!submitResult?.success)throw new Error(submitResult?.message||submitError?.message||"Receipt submission failed");testReceiptPath=path;d.status="pending";currentStep=3;if(promoOrderCountdownInterval){clearInterval(promoOrderCountdownInterval);promoOrderCountdownInterval=null;}if(promoOrderStatusPollInterval){clearInterval(promoOrderStatusPollInterval);promoOrderStatusPollInterval=null;}cancelTop.style.display="none";render();if(promoOrderReturnTimeout)clearTimeout(promoOrderReturnTimeout);promoOrderReturnTimeout=setTimeout(async()=>{modal.classList.remove("open");modal.style.display="none";await loadPendingOrders();openTab("pending-orders",null);},1800);}catch(err){next.disabled=false;next.textContent="SUBMIT RECEIPT";message(err?.message||"Could not submit receipt. Please try again.","error");}});content.append(next);
   }else{
-   const success=card("UK PAYMENTS GLOBAL","SUBMITTED SUCCESSFULLY");const center=document.createElement("div");center.className="ukpg-status";const logo=document.createElement("img");logo.src="/app-icon.svg";logo.alt="UK Payments Global";logo.style.cssText="width:82px;height:82px;object-fit:contain;margin:10px auto 16px;display:block;filter:drop-shadow(0 0 16px #d9b45b66)";const spinner=document.createElement("div");spinner.className="ukpg-spinner";spinner.style.cssText="width:34px;height:34px;margin:0 auto 17px;border-width:3px";const title=document.createElement("h3");title.textContent="Submitted successfully";const copy=document.createElement("p");copy.textContent="Your receipt and UTR have been submitted successfully. Your order is now pending admin review.";center.append(logo,spinner,title,copy);success.append(center);content.append(success);
+   const success=card("PAYLEX","SUBMITTED SUCCESSFULLY");const center=document.createElement("div");center.className="ukpg-status";const logo=document.createElement("img");logo.src="/app-icon.svg";logo.alt="Paylex";logo.style.cssText="width:82px;height:82px;object-fit:contain;margin:10px auto 16px;display:block;filter:drop-shadow(0 0 16px #d9b45b66)";const spinner=document.createElement("div");spinner.className="ukpg-spinner";spinner.style.cssText="width:34px;height:34px;margin:0 auto 17px;border-width:3px";const title=document.createElement("h3");title.textContent="Submitted successfully";const copy=document.createElement("p");copy.textContent="Your receipt and UTR have been submitted successfully. Your order is now pending admin review.";center.append(logo,spinner,title,copy);success.append(center);content.append(success);
   }
   if(d.orderId&&d.status==="pending"&&Date.now()<expiresAt&&currentStep!==3){const actions=document.createElement("div");actions.className="ukpg-actions";const support=document.createElement("button");support.type="button";support.className="ukpg-secondary ukpg-support";support.textContent="CUSTOMER SUPPORT";support.onclick=()=>openSupport();actions.append(support);content.append(actions);}
  };
@@ -7823,7 +7823,7 @@ function openWalletUpiFromPromo(){
 </div>
 <div id="promoChooseUpiModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="promoChooseUpiTitle" onclick="if(event.target===this)closePromoBuyModal('promoChooseUpiModal')">
  <div class="payment-demo-dialog promo-upi-dialog">
-  <div class="promo-upi-brand">UK PAYMENTS GLOBAL <span>• BUY ORDER</span></div>
+  <div class="promo-upi-brand">PAYLEX <span>• BUY ORDER</span></div>
   <h3 id="promoChooseUpiTitle">Choose your app</h3>
   <p>Select one of your linked UPI applications.</p>
   <div id="promoChooseUpiOptions" style="display:grid;gap:11px"></div>
@@ -7847,5 +7847,52 @@ function openWalletUpiFromPromo(){
 <button id="adminAddDemoOrderFloat" type="button" onclick="openDemoMarketOrderModal()" aria-label="Create demo order"><span>＋</span> Create Demo Order</button>
 <div id="demoMarketOrderModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoMarketOrderTitle" onclick="if(event.target===this)closeDemoMarketOrderModal()"><div class="payment-demo-dialog"><h3 id="demoMarketOrderTitle">Create INR Buy Payment Order</h3><p>Admin-only payment instruction form. Enter beneficiary details supplied by your payment provider. Admin verification issues promotional credit only.</p><label for="demoOrderNumber">Order ID · Auto-generated</label><input id="demoOrderNumber" readonly><label for="demoPayType">Payment Method</label><select id="demoPayType"><option>Bank</option><option>UPI</option></select><label for="demoMarketOrderAmount">Order Amount (₹)</label><input id="demoMarketOrderAmount" type="number" min="300" max="50000" step="0.01" placeholder="Enter amount"><label for="demoPayerName">Payment Note (optional)</label><input id="demoPayerName" placeholder="Optional payment note"><label for="demoBankName">Bank Name</label><input id="demoBankName" placeholder="Enter bank name"><label for="demoBankAccount">Account Number</label><input id="demoBankAccount" placeholder="Enter beneficiary account number"><label for="demoIfsc">IFSC Code</label><input id="demoIfsc" maxlength="11" placeholder="e.g. ABCD0123456"><label for="demoAccountHolder">Account Holder Name</label><input id="demoAccountHolder" placeholder="Beneficiary name"><label for="demoBeneficiaryUpi">Beneficiary UPI ID (required for UPI method)</label><input id="demoBeneficiaryUpi" placeholder="name@bank"><label for="demoOrderRemark">Payment Remark · Auto-generated</label><input id="demoOrderRemark" readonly><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeDemoMarketOrderModal()">Cancel</button><button type="button" id="saveDemoMarketOrderBtn" onclick="createDemoMarketOrder()">Publish Payment Order</button></div></div></div>
 <div id="demoOrderPreviewModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-label="Demo order details" onclick="if(event.target===this){this.classList.remove('open');this.style.display='none';}"><div class="payment-demo-dialog" id="demoOrderPreview"></div></div>
+
+<style id="paylex-light-brand-refresh">
+:root{color-scheme:light;--paylex-ink:#172033;--paylex-muted:#667085;--paylex-bg:#f4f7fb;--paylex-card:#ffffff;--paylex-gold:#d8ad4b;--paylex-border:#e6eaf0}
+html,body{background:var(--paylex-bg)!important;color:var(--paylex-ink)!important}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important}
+#auth,.card,.panel,.dash-panel,.settings-card,.profile-card,.support-chat-shell,.support-ticket-card,.modal-content,.dialog,.payment-demo-dialog,.promo-upi-dialog,.auth-card,.auth-shell,.account-card,.vip-card,.home-promo-slide,.wallet-upi-card,.order-card,.transaction-card,.balance-summary,.profile-editor,.support-channel-card{
+ background:#fff!important;color:var(--paylex-ink)!important;border:1px solid var(--paylex-border)!important;
+ box-shadow:0 10px 34px rgba(25,39,68,.07)!important
+}
+h1,h2,h3,h4,strong,.dash-heading,.panel-title,.auth-brand h1,.brand-mini{color:var(--paylex-ink)!important}
+p,.sub,.welcome,.muted,.help-text,.auth-eyebrow,.profile-kicker{color:var(--paylex-muted)!important}
+.dash-top,header.dash-top,.dash-sidebar,.sidebar,.bottom-nav,.mobile-nav,.account-menu,.account-menu-panel,.dropdown-menu{
+ background:rgba(255,255,255,.96)!important;color:var(--paylex-ink)!important;border-color:var(--paylex-border)!important;
+ box-shadow:0 5px 24px rgba(25,39,68,.05)!important
+}
+input,select,textarea,.form-control{
+ background:#fff!important;color:var(--paylex-ink)!important;border:1px solid #d8dee8!important
+}
+input::placeholder,textarea::placeholder{color:#98a2b3!important}
+button,.btn,.button{
+ border-radius:12px!important;transition:transform .16s ease,box-shadow .16s ease!important
+}
+button:not(.payment-demo-cancel):not(.secondary):not(.btn-secondary):not(.ghost):not(.icon-btn),
+.btn-primary,.primary-button,.auth-submit{
+ background:linear-gradient(135deg,#f5d98b,#d9ad4b)!important;color:#171c27!important;border:1px solid #d2a341!important;
+ box-shadow:0 5px 14px rgba(198,151,53,.18)!important
+}
+button.secondary,.secondary,.btn-secondary,.ghost,.payment-demo-cancel,.icon-btn{
+ background:#fff!important;color:#344054!important;border:1px solid #dfe4ec!important
+}
+a{color:#9a6b12}
+hr,.divider,.section-divider{border-color:#e9edf3!important}
+table{color:var(--paylex-ink)!important}
+th{background:#f7f8fb!important;color:#475467!important}
+td,th{border-color:#e9edf3!important}
+.balance-card,.premium-member-card,.vip-center-head{
+ background:linear-gradient(135deg,#fff8e7,#f4e4bd)!important;color:#252b36!important;border:1px solid #ead6a7!important;
+ box-shadow:0 12px 30px rgba(158,119,43,.12)!important
+}
+.balance-card *,.premium-member-card *,.vip-center-head *{color:#252b36!important}
+.auth-shell-splash{background:#f4f7fb!important}
+.auth-splash-name{color:#172033!important}
+.auth-splash-caption{color:#9a6b12!important}
+.toast,.toast-message{box-shadow:0 8px 28px rgba(25,39,68,.12)!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
 </body>
 </html>
