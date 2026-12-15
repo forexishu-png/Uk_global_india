@@ -5591,7 +5591,8 @@ async function switchPaymentHistoryTab(tab){
    card.style.cssText="width:100%;margin:12px 0;padding:15px;border:1px solid #66512f;border-radius:13px;background:linear-gradient(145deg,#211c12,#121111);text-align:left";
    const top=document.createElement("div");top.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap";
    const name=document.createElement("strong");name.textContent="USDT Purchase";name.style.cssText="color:#f2dfb4;font-size:14px";
-   const state=String(order.status||"submitted").toLowerCase();
+   const rawState=String(order.status||"submitted").toLowerCase();
+   const state=rawState==="verified"?"successful":rawState;
    const status=document.createElement("span");status.textContent=state==="submitted"?"PROCESSING":state.replace(/_/g," ").toUpperCase();
    status.style.cssText="padding:5px 9px;border-radius:20px;background:"+(state==="successful"?"#174b34":state==="rejected"?"#492126":"#3c321e")+";color:"+(state==="successful"?"#a8f0c7":state==="rejected"?"#ffb7bd":"#f0d58e")+";font-size:10px;font-weight:900;letter-spacing:.6px";
    top.append(name,status);
