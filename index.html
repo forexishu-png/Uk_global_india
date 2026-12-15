@@ -2759,7 +2759,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
 
     </div>
     <div class="transactions-preview">
-     <div class="transactions-heading"><h3>Transaction</h3><button type="button" class="see-all-link" onclick="openTab('activity',null)">See all</button></div>
+     <div class="transactions-heading"><h3>Transaction</h3><button type="button" class="see-all-link" onclick="openTab('history',null)">See all</button></div>
      <div id="homeTransactions" class="transactions-empty">Loading transactions...</div>
     </div>
    </section>
@@ -2963,17 +2963,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      </div>
     </div>
    </section>
-   <section id="tab-team" style="display:none">
-<button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-<div class="dash-heading"><div><div class="referral-heading-kicker">✦ INVITE • CONNECT • GROW</div><h2>Referral Program</h2><p class="welcome">Your personal invite code and referral overview.</p></div></div>
-<div class="referral-total-card"><div class="referral-total-kicker">UKPG · REFERRAL REWARDS</div><div class="referral-total-value" id="referralTotalEarnings">₹0.00</div><div class="referral-total-note">Approved demo rewards · Display-only and non-withdrawable. No real-money payout is made.</div></div>
-<div class="referral-hero"><div class="referral-hero-icon">🤝</div><div><strong>Invite. Track. Qualify.</strong><p>Share your personal link. A referral qualifies after their first completed order is confirmed.</p></div></div>
-<div class="referral-link-panel"><div class="referral-label-row"><div class="referral-label">YOUR PERSONAL REFERRAL CODE</div><button type="button" class="referral-copy-btn" onclick="copyReferralCode()">▣ Copy code</button></div><div class="referral-link-row"><span id="referralLinkText">Loading your referral code...</span></div><div class="referral-label-row" style="margin-top:12px"><div class="referral-label">PERSONAL INVITE LINK</div><button type="button" class="referral-copy-btn" onclick="shareReferralLink()">↗ Share</button></div><button type="button" class="referral-copy-btn" style="width:100%;margin-top:6px" onclick="copyReferralLink()">Copy referral link</button></div>
-<div class="referral-section-title"><h3>Referral overview</h3><span class="referral-status" id="referralTrackingStatus">LIVE TRACKING</span></div>
-<div class="referral-stats-grid"><div class="referral-stat"><span>👥</span><strong id="referralCountTotal">0</strong><small>Total invites</small></div><div class="referral-stat"><span>⌛</span><strong id="referralCountPending">0</strong><small>Pending first order</small></div><div class="referral-stat"><span>✓</span><strong id="referralCountQualified">0</strong><small>Qualified</small></div><div class="referral-stat"><span>🎁</span><strong id="referralCountRewarded">0</strong><small>Reward approved</small></div></div>
-<div class="panel referral-level-panel"><div class="referral-section-title"><h3>My referrals</h3><span class="referral-status">DIRECT INVITES</span></div><div id="referralMembersList"><p class="referral-disclaimer">Loading referral activity...</p></div></div>
-<div class="panel referral-info-panel"><div class="referral-section-title"><h3>📋 How it works</h3><span class="referral-status">3 STEPS</span></div><div class="referral-step"><span>1</span> Share your referral link with a new user.</div><div class="referral-step"><span>2</span> They register using your unique code.</div><div class="referral-step"><span>3</span> Their first order is manually confirmed as completed; the referral becomes qualified.</div><p class="referral-disclaimer">Demo programme only. Rewards require admin approval, are non-withdrawable display credits, and do not represent cash or a promise of payment.</p></div>
-</section>
+   
    
    <section id="tab-task" style="display:none">
      <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -3036,8 +3026,19 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     </div>
    </section>
    <section id="tab-activity" style="display:none">
+<button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
+<div class="dash-heading"><div><div class="referral-heading-kicker">✦ INVITE • CONNECT • GROW</div><h2>Referral Program</h2><p class="welcome">Your personal invite code and referral overview.</p></div></div>
+<div class="referral-total-card"><div class="referral-total-kicker">UKPG · REFERRAL REWARDS</div><div class="referral-total-value" id="referralTotalEarnings">₹0.00</div><div class="referral-total-note">Approved demo rewards · Display-only and non-withdrawable. No real-money payout is made.</div></div>
+<div class="referral-hero"><div class="referral-hero-icon">🤝</div><div><strong>Invite. Track. Qualify.</strong><p>Share your personal link. A referral qualifies after their first completed order is confirmed.</p></div></div>
+<div class="referral-link-panel"><div class="referral-label-row"><div class="referral-label">YOUR PERSONAL REFERRAL CODE</div><button type="button" class="referral-copy-btn" onclick="copyReferralCode()">▣ Copy code</button></div><div class="referral-link-row"><span id="referralLinkText">Loading your referral code...</span></div><div class="referral-label-row" style="margin-top:12px"><div class="referral-label">PERSONAL INVITE LINK</div><button type="button" class="referral-copy-btn" onclick="shareReferralLink()">↗ Share</button></div><button type="button" class="referral-copy-btn" style="width:100%;margin-top:6px" onclick="copyReferralLink()">Copy referral link</button></div>
+<div class="referral-section-title"><h3>Referral overview</h3><span class="referral-status" id="referralTrackingStatus">LIVE TRACKING</span></div>
+<div class="referral-stats-grid"><div class="referral-stat"><span>👥</span><strong id="referralCountTotal">0</strong><small>Total invites</small></div><div class="referral-stat"><span>⌛</span><strong id="referralCountPending">0</strong><small>Pending first order</small></div><div class="referral-stat"><span>✓</span><strong id="referralCountQualified">0</strong><small>Qualified</small></div><div class="referral-stat"><span>🎁</span><strong id="referralCountRewarded">0</strong><small>Reward approved</small></div></div>
+<div class="panel referral-level-panel"><div class="referral-section-title"><h3>My referrals</h3><span class="referral-status">DIRECT INVITES</span></div><div id="referralMembersList"><p class="referral-disclaimer">Loading referral activity...</p></div></div>
+<div class="panel referral-info-panel"><div class="referral-section-title"><h3>📋 How it works</h3><span class="referral-status">3 STEPS</span></div><div class="referral-step"><span>1</span> Share your referral link with a new user.</div><div class="referral-step"><span>2</span> They register using your unique code.</div><div class="referral-step"><span>3</span> Their first order is manually confirmed as completed; the referral becomes qualified.</div><p class="referral-disclaimer">Demo programme only. Rewards require admin approval, are non-withdrawable display credits, and do not represent cash or a promise of payment.</p></div>
+</section>
+<section id="tab-history" style="display:none">
  <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
- <div class="dash-heading"><div><span class="profile-kicker">ACCOUNT OVERVIEW</span><h2>Statistics &amp; Activity</h2><p class="welcome">Review recorded promotional credits, deductions and account activity.</p></div></div>
+ <div class="dash-heading"><div><span class="profile-kicker">ACCOUNT HISTORY</span><h2>Transaction History</h2><p class="welcome">Review recorded promotional credits, deductions and account activity.</p></div></div>
  <div class="panel"><div class="transactions-heading"><h3>All Transactions</h3></div><p class="welcome">Credits are shown in green (+) and deductions in red (−). Promotional entries are illustrative only and are not real payment records.</p><div id="activityRecords" class="balance-details-transactions transactions-empty">Loading transactions...</div></div>
 </section>
 <section id="tab-profile" class="premium-profile-page" style="display:none">
@@ -3121,7 +3122,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
      <div class="profile-app-grid">
       <button type="button" class="profile-app" onclick="openQuoteRecords('quote')"><span class="profile-app-icon">⌁</span><span>Quote History</span></button>
       <button type="button" class="profile-app" onclick="openPendingOrders()"><span class="profile-app-icon">◷</span><span>Pending Orders</span><small>INR &amp; USDT requests</small></button>
-      <button type="button" class="profile-app" onclick="openTab('activity',null)"><span class="profile-app-icon">▤</span><span>Payments History</span></button>
+      <button type="button" class="profile-app" onclick="openTab('history',null)"><span class="profile-app-icon">▤</span><span>Payments History</span></button>
       <button type="button" class="profile-app" onclick="openQuoteRecords('withdrawal')"><span class="profile-app-icon">↗</span><span>Quote Withdrawal History</span></button>
      </div>
     </div>
@@ -3299,7 +3300,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
   <button type="button" data-dock="overview" class="active" onclick="openTab('overview',null)" aria-label="Homepage"><span class="dock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Homepage</span></button>
   <button type="button" data-dock="payment" onclick="openTab('payment',null)" aria-label="Payment"><span class="dock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span>Payment</span></button>
   <button type="button" data-dock="wallet" onclick="openTab('wallet',null)" aria-label="Wallet"><span class="dock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 7h13a3 3 0 0 1 3 3v2h-6a2 2 0 0 0 0 4h6M14 14h.01"/></svg></span><span>Wallet</span></button>
-  <button type="button" data-dock="activity" onclick="openTab('activity',null)" aria-label="Statistics"><span class="dock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="13" y="8" width="3" height="9" rx=".5"/><rect x="19" y="4" width="2" height="13" rx=".5"/></svg></span><span>Statistics</span></button>
+  <button type="button" data-dock="activity" onclick="openTab('activity',null)" aria-label="Referral"><span class="dock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="13" y="8" width="3" height="9" rx=".5"/><rect x="19" y="4" width="2" height="13" rx=".5"/></svg></span><span>Referral</span></button>
   <button type="button" data-dock="profile" onclick="openTab('profile',null)" aria-label="My Name"><span class="dock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.4 3.1-5.5 7-5.5s6.4 2.1 7 5.5"/></svg></span><span>My Name</span></button>
  </nav>
 
@@ -4100,7 +4101,7 @@ function showDashboard(user){
  document.getElementById("menuUserEmail").textContent = user?.email || "—";
  closeAccountMenu();
  const savedTab=sessionStorage.getItem("ukpg_last_tab");
-  const restorableTabs=["overview","balance-details","task","activity","profile","login","security","payment","wallet","team","tutorial","support","pin","notifications","faq"];
+  const restorableTabs=["overview","balance-details","task","activity","history","profile","login","security","payment","wallet","team","tutorial","support","pin","notifications","faq"];
   const initialTab=restorableTabs.includes(savedTab)&&document.getElementById("tab-"+savedTab)?savedTab:"overview";
   openTab(initialTab,document.querySelector('[data-tab="'+initialTab+'"]'));
  if(user?.user_metadata?.demo_signup_bonus_pending && !localStorage.getItem("ukpg_demo_signup_bonus_claimed_"+user.id)){
@@ -5719,7 +5720,7 @@ function openTab(name,button){
  window.scrollTo(0,0);
  document.documentElement.scrollTop=0;
  if(name!=="admin"&&name!=="support-admin")sessionStorage.setItem("ukpg_last_tab",name);
- ["overview","balance-details","task","activity","profile","login","security","payment","payment-history","usdt","wallet","team","tutorial","support","support-admin","pin","quote-records","pending-orders","admin","notifications","faq"].forEach(tab=>{
+ ["overview","balance-details","task","activity","history","profile","login","security","payment","payment-history","usdt","wallet","team","tutorial","support","support-admin","pin","quote-records","pending-orders","admin","notifications","faq"].forEach(tab=>{
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
@@ -5733,7 +5734,8 @@ function openTab(name,button){
  if(name === "payment") { switchPaymentTopTab("active"); loadMarketOrders(); }
  if(name === "login") loadLoginHistory();
  if(name === "security") loadSecurityCenter();
- if(name === "activity"||name === "balance-details") loadPromotionalCredit();
+ if(name === "history"||name === "balance-details") loadPromotionalCredit();
+  if(name === "activity") { updateReferralLink(); loadReferralDashboard(); }
  if(name === "pin") loadAppPinStatus();
  if(name === "pending-orders") loadPendingOrders();
  if(name === "wallet") { loadWalletBankAccounts(); loadWalletUpiAccount(); }
@@ -6043,7 +6045,7 @@ async function checkAdminAccess(){
   if(reviewPanel)reviewPanel.querySelectorAll("[data-review-role]").forEach(button=>{const role=button.dataset.reviewRole;button.style.display=((role==="usdt"||role==="upi-support"||role==="upi-control")?isUpiSupportOwner:isSupportAdmin)?"flex":"none";});
   if(isUpiSupportOwner){loadOwnerUpiBindingRequests();loadOwnerUpiControlRequests();updateOwnerUpiUnreadCount();startOwnerUpiRealtime();}
   startReviewSubmissionAlerts();
-   if(document.getElementById("tab-team")?.style.display==="block")loadReferralDashboard();
+   if(document.getElementById("tab-activity")?.style.display==="block")loadReferralDashboard();
  }catch(error){ console.warn("Admin access check unavailable:",error.message); }
 }
 
