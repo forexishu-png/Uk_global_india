@@ -3950,7 +3950,7 @@ async function loadPromotionalCredit(){
  if(demoHistoryResult.error)console.error("UKPG demo transaction history failed:",demoHistoryResult.error);
  const adminEntries=(adjustmentResult.data||[]).map(row=>({
   amount:Number(row.amount_inr)||0,title:row.description||"Promotional balance adjustment",claimedAt:row.created_at,
-  refLabel:"TRX ID: "+String(row.transaction_id||"—"),
+  refLabel:row.reference_code?"TxID: "+String(row.reference_code):"TRX ID: "+String(row.transaction_id||"—"),
   type:Number(row.amount_inr)<0?"Promotional Debit":"Promotional Credit",recordType:Number(row.amount_inr)<0?"debit":"credit"
  }));
  const baseEntries=(baseCreditResult.data||[]).map(row=>({
@@ -3971,11 +3971,11 @@ async function loadPromotionalCredit(){
    usdtAmount:usdtMatch?Number(usdtMatch[1]):(isDepositRequest?Number(row.amount_inr)||0:null)
   };
  });
- const usdtProofEntries=(usdtProofResult.data||[]).map(row=>({
+ const usdtProofEntries=(usdtProofResult.data||[]).filter(row=>row.status!=="verified").map(row=>({
   amount:0,title:"USDT Purchase · Est. ₹"+Number(row.estimated_inr).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}),
   claimedAt:row.created_at,refLabel:"TxID: "+String(row.trx_hash||"—"),
-  type:"usdt_purchase",recordType:"usdt_purchase",status:row.status==="submitted"?"processing":row.status,
-  usdtAmount:Number(row.amount_usdt)||0,estimatedInr:Number(row.estimated_inr)||0
+  type:"usdt_purchase",recordType:"usdt_purchase",status:row.status==="submitted"?"processing":row.status==="verified"?"successful":row.status,
+  estimatedInr:Number(row.estimated_inr)||0
  }));
  const localUsdtRows=(()=>{try{return JSON.parse(localStorage.getItem("ukpg_usdt_preview_history_"+activeUser.id)||"[]");}catch(_){return [];}})();
  const localUsdtEntries=localUsdtRows.map(row=>({
