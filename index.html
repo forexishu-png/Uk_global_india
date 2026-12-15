@@ -3027,14 +3027,14 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
    </section>
    <section id="tab-activity" style="display:none">
 <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
-<div class="dash-heading"><div><div class="referral-heading-kicker">✦ INVITE • CONNECT • GROW</div><h2>Referral Program</h2><p class="welcome">Your personal invite code and referral overview.</p></div></div>
-<div class="referral-total-card"><div class="referral-total-kicker">UKPG · REFERRAL REWARDS</div><div class="referral-total-value" id="referralTotalEarnings">₹0.00</div><div class="referral-total-note">Approved demo rewards · Display-only and non-withdrawable. No real-money payout is made.</div></div>
-<div class="referral-hero"><div class="referral-hero-icon">🤝</div><div><strong>Invite. Track. Qualify.</strong><p>Share your personal link. A referral qualifies after their first completed order is confirmed.</p></div></div>
-<div class="referral-link-panel"><div class="referral-label-row"><div class="referral-label">YOUR PERSONAL REFERRAL CODE</div><button type="button" class="referral-copy-btn" onclick="copyReferralCode()">▣ Copy code</button></div><div class="referral-link-row"><span id="referralLinkText">Loading your referral code...</span></div><div class="referral-label-row" style="margin-top:12px"><div class="referral-label">PERSONAL INVITE LINK</div><button type="button" class="referral-copy-btn" onclick="shareReferralLink()">↗ Share</button></div><button type="button" class="referral-copy-btn" style="width:100%;margin-top:6px" onclick="copyReferralLink()">Copy referral link</button></div>
+<div class="dash-heading"><div><div class="referral-heading-kicker">✦ INVITE • CONNECT • GROW</div><h2>Referral Program</h2><p class="welcome">Share your invite link. Every new registration is tracked automatically.</p></div></div>
+<div class="referral-total-card"><div class="referral-total-kicker">UKPG · REFERRAL REWARDS</div><div class="referral-total-value" id="referralTotalEarnings">₹0.00</div><div class="referral-total-note">₹51 per registered referral · Added to your Available Balance as promotional credit.</div></div>
+<div class="referral-hero"><div class="referral-hero-icon">🤝</div><div><strong>Invite. Register. Earn ₹51.</strong><p>Your friend registers through your link, the referral is counted, and you can claim ₹51.</p></div></div>
+<div class="referral-link-panel"><div class="referral-label-row"><div class="referral-label">YOUR PERSONAL INVITE LINK</div><button type="button" class="referral-copy-btn" onclick="shareReferralLink()">↗ Share</button></div><div class="referral-link-row"><span id="referralLinkText">Preparing your invite link...</span></div><button type="button" class="referral-copy-btn" style="width:100%;margin-top:6px" onclick="copyReferralLink()">Copy invite link</button></div>
 <div class="referral-section-title"><h3>Referral overview</h3><span class="referral-status" id="referralTrackingStatus">LIVE TRACKING</span></div>
-<div class="referral-stats-grid"><div class="referral-stat"><span>👥</span><strong id="referralCountTotal">0</strong><small>Total invites</small></div><div class="referral-stat"><span>⌛</span><strong id="referralCountPending">0</strong><small>Pending first order</small></div><div class="referral-stat"><span>✓</span><strong id="referralCountQualified">0</strong><small>Qualified</small></div><div class="referral-stat"><span>🎁</span><strong id="referralCountRewarded">0</strong><small>Reward approved</small></div></div>
+<div class="referral-stats-grid"><div class="referral-stat"><span>👥</span><strong id="referralCountTotal">0</strong><small>Registered referrals</small></div><div class="referral-stat"><span>⌛</span><strong id="referralCountPending">0</strong><small>Awaiting first order</small></div><div class="referral-stat"><span>✓</span><strong id="referralCountQualified">0</strong><small>First order completed</small></div><div class="referral-stat"><span>🎁</span><strong id="referralCountRewarded">0</strong><small>₹51 claimed</small></div></div>
 <div class="panel referral-level-panel"><div class="referral-section-title"><h3>My referrals</h3><span class="referral-status">DIRECT INVITES</span></div><div id="referralMembersList"><p class="referral-disclaimer">Loading referral activity...</p></div></div>
-<div class="panel referral-info-panel"><div class="referral-section-title"><h3>📋 How it works</h3><span class="referral-status">3 STEPS</span></div><div class="referral-step"><span>1</span> Share your referral link with a new user.</div><div class="referral-step"><span>2</span> They register using your unique code.</div><div class="referral-step"><span>3</span> Their first order is manually confirmed as completed; the referral becomes qualified.</div><p class="referral-disclaimer">Demo programme only. Rewards require admin approval, are non-withdrawable display credits, and do not represent cash or a promise of payment.</p></div>
+<div class="panel referral-info-panel"><div class="referral-section-title"><h3>📋 How it works</h3><span class="referral-status">3 STEPS</span></div><div class="referral-step"><span>1</span> Share your referral link with a new user.</div><div class="referral-step"><span>2</span> They open your invite link and register. No code entry needed.</div><div class="referral-step"><span>3</span> Your referral is counted as soon as their account is registered. Claim ₹51 from that referral.</div><p class="referral-disclaimer">₹51 is added as promotional credit to Available Balance. It is not withdrawable cash. One reward per referred account; self-referrals and duplicate accounts are not eligible.</p></div>
 </section>
 <section id="tab-history" style="display:none">
  <button type="button" class="page-back-btn" onclick="openTab('overview',null)">← Back</button>
@@ -4259,7 +4259,7 @@ function getReferralLink(){
 }
 function updateReferralLink(){
  const el=document.getElementById("referralLinkText");
- if(el)el.textContent=currentAccountUid||"Your referral code is being prepared...";
+ if(el)el.textContent=getReferralLink()||"Your invite link is being prepared...";
 }
 async function loadReferralDashboard(){
  if(!activeUser?.id)return;
@@ -4269,13 +4269,31 @@ async function loadReferralDashboard(){
  const referrals=rows||[],ids=referrals.map(r=>r.referred_user_id);let profiles=[];
  if(ids.length){const p=await client.from("profiles").select("id,username,uid").in("id",ids);if(!p.error)profiles=p.data||[];}
  const byId=new Map(profiles.map(p=>[p.id,p])),count=x=>referrals.filter(r=>r.status===x).length;
- [["referralCountTotal",referrals.length],["referralCountPending",count("pending")],["referralCountQualified",count("qualified")],["referralCountRewarded",count("rewarded")]].forEach(([id,n])=>{const e=document.getElementById(id);if(e)e.textContent=String(n);});
+ [["referralCountTotal",referrals.length],["referralCountPending",count("pending")],["referralCountQualified",count("qualified")],["referralCountRewarded",referrals.filter(r=>r.reward_status==="approved").length]].forEach(([id,n])=>{const e=document.getElementById(id);if(e)e.textContent=String(n);});
  const earned=referrals.filter(r=>r.reward_status==="approved").reduce((n,r)=>n+Number(r.reward_amount_inr||0),0),total=document.getElementById("referralTotalEarnings");
  if(total)total.textContent="₹"+earned.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  if(!list)return;list.replaceChildren();if(!referrals.length){list.textContent="No referrals yet. Share your invite link to get started.";return;}
- referrals.forEach(r=>{const p=byId.get(r.referred_user_id)||{},row=document.createElement("div");row.className="activity-row";const left=document.createElement("span"),right=document.createElement("span");left.textContent=(p.username||"New member")+" · UID "+(p.uid||"pending");right.textContent=String(r.status||"pending").toUpperCase()+(r.reward_status==="approved"?" · REWARD APPROVED":"");row.append(left,right);list.appendChild(row);
- if(isSupportAdmin&&r.status==="qualified"&&r.reward_status!=="approved"){const b=document.createElement("button");b.type="button";b.textContent="Approve demo reward";b.style.maxWidth="210px";b.addEventListener("click",()=>approveReferralReward(r.id));list.appendChild(b);}
+ referrals.forEach(r=>{
+  const p=byId.get(r.referred_user_id)||{},row=document.createElement("div");row.className="activity-row";
+  const left=document.createElement("span"),right=document.createElement("span");
+  left.textContent=(p.username||"New member")+" · "+new Date(r.created_at).toLocaleDateString("en-IN");
+  right.textContent=r.reward_status==="approved"?"₹51 CLAIMED":(String(r.status||"pending").toUpperCase()+" · ₹51 AVAILABLE");
+  row.append(left,right);list.appendChild(row);
+  if(r.reward_status!=="approved"){
+   const b=document.createElement("button");b.type="button";b.textContent="Claim ₹51";b.style.maxWidth="210px";b.addEventListener("click",()=>claimReferralBonus(r.id,b));list.appendChild(b);
+  }
  });
+}
+async function claimReferralBonus(referralId,button){
+ if(!activeUser?.id||!referralId)return;
+ if(button){button.disabled=true;button.textContent="Claiming...";}
+ const {data,error}=await client.rpc("claim_ukpg_referral_bonus",{p_referral_id:referralId});
+ if(error||!data?.success){
+  if(button){button.disabled=false;button.textContent="Claim ₹51";}
+  return message(data?.message||"Referral bonus could not be claimed. Please try again.","error");
+ }
+ message("₹51 referral bonus added to your Available Balance.","success");
+ await Promise.all([loadReferralDashboard(),loadPromotionalCredit()]);
 }
 async function approveReferralReward(id){
  if(!isSupportAdmin)return message("Admin access required.","error");
@@ -4284,14 +4302,6 @@ async function approveReferralReward(id){
  const {error}=await client.from("ukpg_referrals").update({status:"rewarded",reward_status:"approved",reward_amount_inr:amount,rewarded_at:new Date().toISOString()}).eq("id",id).eq("status","qualified");
  if(error)return message("Could not approve referral reward.","error");
  message("Demo reward marked approved. No cash payout was made.","success");await loadReferralDashboard();
-}
-async function copyReferralCode(){
- const code=String(currentAccountUid || "");
- if(!/^\\d{6}$/.test(code)){message("Your referral code is still loading.","info");return;}
- try{await navigator.clipboard.writeText(code);message("Referral code copied.","success");}
- catch(error){
-  const temp=document.createElement("textarea");temp.value=code;temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();const copied=document.execCommand("copy");temp.remove();message(copied?"Referral code copied.":"Could not copy the referral code.","info");
- }
 }
 async function copyReferralLink(){
  const link=getReferralLink();
