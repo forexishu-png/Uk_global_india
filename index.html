@@ -251,6 +251,7 @@ body::after{
 .support-chat-compose button{width:43px;height:43px;flex:0 0 43px;border:1px solid #a58445;border-radius:13px;background:linear-gradient(145deg,#d8bd7c,#98702f);color:#17130c;font-size:20px;font-weight:900}
 .support-chat-safety{margin:0;padding:0 12px 11px;color:#a89b81;font-size:10px;text-align:center}
 .admin-chat-messages{min-height:180px}.admin-support-chat-panel{margin-top:18px}
+.admin-live-chat-guide{margin:14px 0;border-color:#477653;background:linear-gradient(120deg,#183124,#171b16)}.admin-live-chat-guide h3{color:#9ce5b6;margin:0 0 7px}.admin-live-chat-guide p{margin:0;line-height:1.55}.admin-support-chat-panel{border:1px solid #54865f;box-shadow:0 0 0 1px #3c7c4b33,0 12px 28px #0006}.admin-support-chat-panel .support-chat-compose button{min-width:43px}
 #adminSupportChatPanel[hidden]{display:none!important}
 @media(max-width:520px){#adminSupportFloat{right:13px;bottom:calc(164px + env(safe-area-inset-bottom,0px));width:56px;height:56px} .support-hero{align-items:flex-start}.support-online-pill{font-size:9px}}
 /* Referral earnings summary */
@@ -3307,8 +3308,9 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <button type="button" class="page-back-btn" onclick="openTab('admin',null)">← Back to Admin Dashboard</button>
     <div class="dash-heading"><div><h2>Support Inbox</h2><p class="welcome">All customer support tickets, screenshots and status updates.</p></div><button class="compact-details" type="button" onclick="loadAdminCases()">Refresh</button></div>
     <div class="stats-grid"><div class="stat-card"><div class="stat-label">All tickets</div><div class="stat-value" id="supportInboxTotal">—</div></div><div class="stat-card"><div class="stat-label">Open / review</div><div class="stat-value" id="supportInboxOpen">—</div></div><div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-value" id="supportInboxResolved">—</div></div></div>
+    <div class="panel admin-live-chat-guide"><h3>💬 Live Customer Chats</h3><p class="welcome">Select a customer ticket below and tap <strong>Reply in Live Chat</strong>. The conversation will open here, and you can send a reply using the message box.</p></div>
+    <div id="adminSupportChatPanel" class="panel admin-support-chat-panel" hidden><div class="dash-heading"><div><h3 id="adminSupportChatTitle">Customer conversation</h3><p class="welcome" id="adminSupportChatMeta">Reply to the customer's issue below.</p></div><div class="admin-ticket-actions"><button class="compact-details" type="button" onclick="loadAdminSupportChat(activeSupportCaseId)">Refresh chat</button><button class="compact-details" type="button" onclick="closeAdminSupportChat()">Close</button></div></div><div id="adminSupportChatMessages" class="support-chat-messages admin-chat-messages" aria-live="polite">Select a ticket to open its conversation.</div><div class="support-chat-compose"><textarea id="adminSupportChatInput" maxlength="2000" rows="2" placeholder="Type your reply to the customer..."></textarea><button type="button" onclick="sendAdminSupportMessage()" aria-label="Send reply">➤</button></div><p class="support-chat-safety">Your reply will appear in the customer's Live Customer Support chat.</p></div>
     <div id="adminCases" class="admin-list panel">Loading support inbox...</div>
-    <div id="adminSupportChatPanel" class="panel admin-support-chat-panel" hidden><div class="dash-heading"><div><h3 id="adminSupportChatTitle">Customer conversation</h3><p class="welcome" id="adminSupportChatMeta">Reply to the customer's issue below.</p></div><button class="compact-details" type="button" onclick="closeAdminSupportChat()">Close</button></div><div id="adminSupportChatMessages" class="support-chat-messages admin-chat-messages" aria-live="polite">Select a ticket to open its conversation.</div><div class="support-chat-compose"><textarea id="adminSupportChatInput" maxlength="2000" rows="2" placeholder="Reply to customer..."></textarea><button type="button" onclick="sendAdminSupportMessage()" aria-label="Send reply">➤</button></div></div>
 
    </section>
    <section id="tab-security" style="display:none">
@@ -6917,7 +6919,7 @@ async function loadAdminCases(){
   if(t.image_path) await addSupportImage(card,t.image_path);
   if(t.admin_note) addTicketText(card,"div","admin-ticket-meta","Previous note: "+t.admin_note);
   const actions=addTicketText(card,"div","admin-ticket-actions","");
-  const chatButton=addTicketText(actions,"button","","Open customer chat");chatButton.type="button";chatButton.addEventListener("click",()=>openAdminSupportChat(t.id,t.user_id));
+  const chatButton=addTicketText(actions,"button","primary","Reply in Live Chat");chatButton.type="button";chatButton.addEventListener("click",()=>openAdminSupportChat(t.id,t.user_id));
   [["in_review","Mark in review"],["resolved","Resolve"],["closed","Close"]].forEach(([status,label])=>{
    const b=addTicketText(actions,"button","secondary",label); b.type="button"; b.addEventListener("click",()=>updateSupportCase(t.id,status));
   });
