@@ -5746,6 +5746,32 @@ async function loadPendingOrders(){
  pendingOrderRows.USDT.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  renderPendingOrders();
 }
+async function openMasterOwnerTestSellOrders(){
+ if(!activeUser?.id||!isMasterOwner)return message("Master Owner access required.","error");
+ const modal=document.getElementById("masterOwnerTestSellModal"),host=document.getElementById("masterOwnerTestSellRows"),summary=document.getElementById("masterOwnerTestSellSummary");
+ if(!modal||!host||!summary)return;
+ modal.classList.add("open");host.replaceChildren();
+ const loading=document.createElement("p");loading.textContent="Loading test orders...";loading.style.cssText="color:#cbb889;text-align:center";host.append(loading);
+ const {data:rows,error}=await client.from("admin_test_sell_orders").select("id,status,amount_inr,utr,app_name,created_at,is_test").eq("is_test",true).order("created_at",{ascending:false}).limit(200);
+ host.replaceChildren();
+ if(error){const note=document.createElement("p");note.textContent="Test orders could not be loaded. Please refresh.";note.style.color="#ff9b9b";host.append(note);return message("Could not load test orders: "+String(error.message||error).slice(0,150),"error");}
+ const all=rows||[],successful=all.filter(r=>r.status==="successful").length,failed=all.filter(r=>r.status==="failed").length;
+ summary.textContent=successful+" Successful  ·  "+failed+" Failed  ·  "+all.length+" Total";
+ if(!all.length){const empty=document.createElement("p");empty.textContent="No test orders found.";empty.style.cssText="color:#aaa;text-align:center;padding:24px";host.append(empty);return;}
+ const logos={"Paytm":"paytm","PhonePe":"phonepe","Google Pay":"googlepay","MobiKwik":"mobikwik","Navi":"navi"};
+ all.forEach(order=>{
+  const card=document.createElement("article");card.style.cssText="margin:10px 0;padding:14px;border:1px solid #59472a;border-radius:13px;background:linear-gradient(145deg,#211c13,#12110d)";
+  const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px";
+  const app=document.createElement("strong");app.textContent=order.app_name||"Payment App";app.style.cssText="color:#f3dfac;font-size:14px";
+  const status=document.createElement("span");status.textContent=String(order.status||"").toUpperCase();status.style.cssText="font-size:10px;font-weight:900;letter-spacing:.6px;color:"+(order.status==="successful"?"#8de5a5":"#ff9d9d");
+  top.append(app,status);
+  const amount=document.createElement("div");amount.textContent="₹"+Number(order.amount_inr||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});amount.style.cssText="margin-top:12px;color:#fff;font-size:21px;font-weight:900";
+  const ref=document.createElement("p");ref.textContent="TEST REFERENCE: "+String(order.utr||"");ref.style.cssText="margin:8px 0 0;color:#cbb889;font-size:11px;overflow-wrap:anywhere";
+  const flag=document.createElement("div");flag.textContent="TEST DATA · NOT A VERIFIED PAYMENT";flag.style.cssText="margin-top:10px;color:#e8c46e;font-size:9px;font-weight:900;letter-spacing:.8px";
+  card.append(top,amount,ref,flag);host.append(card);
+ });
+}
+function closeMasterOwnerTestSellOrders(){document.getElementById("masterOwnerTestSellModal")?.classList.remove("open");}
 function openAdminProcessedSellModal(){if(!isSupportAdmin)return message("Admin access required.","error");const modal=document.getElementById("adminProcessedSellModal");if(modal){modal.classList.add("open");document.getElementById("processedSellUserUid")?.focus();}}
 function closeAdminProcessedSellModal(){document.getElementById("adminProcessedSellModal")?.classList.remove("open");}
 async function createAdminProcessedSellOrder(){
@@ -5878,7 +5904,7 @@ function openTab(name,button){
   const section=document.getElementById("tab-"+tab);
   if(section) section.style.display = tab === name ? "block" : "none";
  });
- const processedSellFloat=document.getElementById("adminAddProcessedSellFloat");if(processedSellFloat)processedSellFloat.style.display=isSupportAdmin?"flex":"none";
+ const processedSellFloat=document.getElementById("adminAddProcessedSellFloat");if(processedSellFloat)processedSellFloat.style.display=isSupportAdmin?"flex":"none";const masterTestFloat=document.getElementById("masterOwnerTestSellFloat");if(masterTestFloat)masterTestFloat.style.display=isMasterOwner?"flex":"none";
  const adminOrderFloat=document.getElementById("adminAddDemoOrderFloat");
  if(adminOrderFloat)adminOrderFloat.style.display=isSupportAdmin&&(name==="overview"||name==="admin")?"grid":"none";
  const dock=document.getElementById("bottomDock");
@@ -7807,6 +7833,15 @@ function openWalletUpiFromPromo(){
  </div>
 </div>
 
+<button id="masterOwnerTestSellFloat" type="button" onclick="openMasterOwnerTestSellOrders()" style="display:none;position:fixed;right:16px;bottom:92px;z-index:9990;width:auto;padding:12px 16px;border:1px solid #d9b45b;border-radius:12px;background:linear-gradient(145deg,#2b2416,#17130c);color:#f5d98e;font-size:12px;font-weight:900;box-shadow:0 8px 24px #0009">MASTER OWNER TEST ORDERS</button>
+<div id="masterOwnerTestSellModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="masterOwnerTestSellTitle" onclick="if(event.target===this)closeMasterOwnerTestSellOrders()">
+ <div class="payment-demo-dialog" style="max-width:620px;max-height:85vh;overflow:auto">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3 id="masterOwnerTestSellTitle" style="margin:0">Master Owner Test Orders</h3><button type="button" onclick="closeMasterOwnerTestSellOrders()" style="width:auto;margin:0;padding:8px 12px">Close</button></div>
+  <div style="margin:14px 0;padding:11px;border:1px solid #a17d38;border-radius:10px;background:#211a0e;color:#f1d58e;font-size:11px;font-weight:900;letter-spacing:.7px">TEST DATA · NOT REAL PAYMENT CONFIRMATIONS</div>
+  <p id="masterOwnerTestSellSummary" style="color:#cbb889;font-size:12px">Loading summary...</p>
+  <div id="masterOwnerTestSellRows"></div>
+ </div>
+</div>
 <button id="adminAddProcessedSellFloat" type="button" onclick="openAdminProcessedSellModal()" aria-label="Add sell order"><span>＋</span> ADD SELL ORDER</button>
 <div id="adminProcessedSellModal" class="payment-demo-modal" role="dialog" aria-modal="true" aria-labelledby="adminProcessedSellTitle" onclick="if(event.target===this)closeAdminProcessedSellModal()"><div class="payment-demo-dialog"><h3 id="adminProcessedSellTitle">Add Sell Order</h3><p>Add an authentic sell-order history record. Pending and Failed appear in Processing; Successful appears in Processed. This record does not transfer or credit funds.</p><label for="processedSellUserUid">Customer UID</label><input id="processedSellUserUid" inputmode="numeric" autocomplete="off" placeholder="Enter user's UID"><label for="processedSellAmount">Amount (₹)</label><input id="processedSellAmount" type="number" min="0.01" max="5000000" step="0.01" placeholder="Enter amount"><label for="processedSellStatus">Status</label><select id="processedSellStatus"><option value="pending">Pending</option><option value="failed">Failed</option><option value="successful">Successful</option></select><label for="processedSellUtr">UTR / Reference</label><input id="processedSellUtr" maxlength="80" autocomplete="off" placeholder="Enter verified UTR / reference"><label for="processedSellApp">App Name</label><select id="processedSellApp"><option>Paytm</option><option>PhonePe</option><option>Google Pay</option><option>MobiKwik</option><option>Navi</option><option>Other</option></select><div class="payment-demo-actions"><button type="button" class="payment-demo-cancel" onclick="closeAdminProcessedSellModal()">Cancel</button><button type="button" id="saveProcessedSellBtn" onclick="createAdminProcessedSellOrder()">Add to History</button></div></div></div>
 <button id="adminAddDemoOrderFloat" type="button" onclick="openDemoMarketOrderModal()" aria-label="Create demo order"><span>＋</span> Create Demo Order</button>
