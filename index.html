@@ -2719,7 +2719,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
     <div style="background:#151515;border:1px solid #34302a;border-radius:18px;padding:16px;margin-bottom:13px">
      <div style="font-size:11px;letter-spacing:1.4px;color:#bda66f;font-weight:700;margin-bottom:12px">02 · RECHARGE AMOUNT</div>
      <label for="usdtRechargeAmount" style="display:block;color:#aaa;font-size:12px;margin-bottom:7px">Amount in USDT</label>
-     <div style="display:flex;align-items:center;gap:9px;border:1px solid #494238;border-radius:11px;padding:12px;background:#101010"><input id="usdtRechargeAmount" type="number" min="10" step="0.01" placeholder="Enter amount (min. 10)" oninput="updateUsdtEstimate()" style="width:100%;background:transparent;border:0;outline:0;color:#f5e6c4;font-size:18px;font-weight:700"><strong style="color:#c8ad72">USDT</strong></div>
+     <div style="display:flex;align-items:center;gap:9px;border:1px solid #494238;border-radius:11px;padding:12px;background:#101010"><input id="usdtRechargeAmount" type="number" min="10" step="0.01" placeholder="Enter amount (min. 10)" oninput="updateUsdtEstimate()" onchange="updateUsdtEstimate()" onkeyup="updateUsdtEstimate()" style="width:100%;background:transparent;border:0;outline:0;color:#f5e6c4;font-size:18px;font-weight:700"><strong style="color:#c8ad72">USDT</strong></div>
      <div style="font-size:11px;color:#999;margin-top:7px">Minimum recharge: 10 USDT</div>
     </div>
     <div style="background:#151515;border:1px solid #34302a;border-radius:18px;padding:16px">
@@ -6666,13 +6666,36 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 const selectedUsdtNetwork="TRC20";
 function selectUsdtNetwork(){ /* TRC20 is the only supported network in this preview. */ }
 function updateUsdtEstimate(){
- const input=document.getElementById("usdtRechargeAmount");if(!input)return;
- const amount=Number(input.value);
- const output=document.getElementById("usdtEstimatedCredit"),calc=document.getElementById("usdtCalculation");
- if(!Number.isFinite(amount)||amount<=0){output.textContent="₹0.00";calc.textContent="Enter an amount to calculate";return;}
- output.textContent="₹"+(amount*111).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
- calc.textContent=amount.toLocaleString("en-IN")+" USDT × ₹111 · "+selectedUsdtNetwork;
+ const input=document.getElementById("usdtRechargeAmount");
+ const output=document.getElementById("usdtEstimatedCredit");
+ const calc=document.getElementById("usdtCalculation");
+ if(!input||!output||!calc)return;
+ const raw=String(input.value||"").trim();
+ const amount=raw===""?0:Number(raw);
+ output.style.display="block";
+ output.style.visibility="visible";
+ output.style.opacity="1";
+ if(!Number.isFinite(amount)||amount<=0){
+  output.textContent="₹0.00";
+  calc.textContent="Enter an amount to calculate";
+  return;
+ }
+ const estimated=amount*111;
+ output.textContent="₹"+estimated.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ calc.textContent=amount.toLocaleString("en-IN",{maximumFractionDigits:2})+" USDT × ₹111 · TRON TRC20";
 }
+function initUsdtEstimate(){
+ const input=document.getElementById("usdtRechargeAmount");
+ if(!input)return;
+ if(!input.dataset.estimateBound){
+  input.addEventListener("input",updateUsdtEstimate);
+  input.addEventListener("change",updateUsdtEstimate);
+  input.dataset.estimateBound="1";
+ }
+ updateUsdtEstimate();
+}
+
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initUsdtEstimate,{once:true});else initUsdtEstimate();
 function previewUsdtProofScreenshot(input){
  const file=input?.files?.[0],label=document.getElementById("usdtProofFileName"),preview=document.getElementById("usdtProofImagePreview");
  if(!file){if(label)label.textContent="PNG, JPG or WEBP · Max 5 MB";if(preview){preview.removeAttribute("src");preview.style.display="none";}return;}
