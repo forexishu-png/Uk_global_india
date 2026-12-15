@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Paylex",
+    "slug": "paylex",
+    "scheme": "paylex",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.paylex.app"
+    },
+    "android": {
+      "package": "com.paylex.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F7F7F4"
+      }
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}
