@@ -4030,7 +4030,13 @@ async function loadPromotionalCredit(){
   type:"demo_preview",recordType:"demo_preview",status:"pending",demoOnly:true
  }));
  const claimEntries=claims.map(row=>({...row,refLabel:row.demoRef?"TRX ID: "+row.demoRef:"PROMOTIONAL CLAIM · DISPLAY ONLY",demoOnly:true}));
- const allEntries=[...claimEntries,...baseEntries,...adminEntries,...demoEntries,...usdtProofEntries,...localUsdtEntries].sort((a,b)=>(Date.parse(b.claimedAt||b.created_at)||0)-(Date.parse(a.claimedAt||a.created_at)||0));
+ // A single USDT transaction can exist in legacy demo history and in the authoritative receipt/proof table.
+ // Keep the authoritative row and suppress matching demo/preview copies only.
+ const normalizeTransactionRef=value=>String(value||"").replace(new RegExp("^(?:TxID|TRX ID|DEMO RECORD ID):\\s*","i"),"").trim().toUpperCase();
+ const authoritativeRefs=new Set([...baseEntries,...adminEntries,...usdtProofEntries].map(row=>normalizeTransactionRef(row.refLabel)).filter(Boolean));
+ const uniqueDemoEntries=demoEntries.filter(row=>!authoritativeRefs.has(normalizeTransactionRef(row.refLabel)));
+ const uniqueLocalUsdtEntries=localUsdtEntries.filter(row=>!authoritativeRefs.has(normalizeTransactionRef(row.refLabel)));
+ const allEntries=[...claimEntries,...baseEntries,...adminEntries,...uniqueDemoEntries,...usdtProofEntries,...uniqueLocalUsdtEntries].sort((a,b)=>(Date.parse(b.claimedAt||b.created_at)||0)-(Date.parse(a.claimedAt||a.created_at)||0));
  const points=claims.reduce((sum,row)=>sum+(Number(row.amount)||0),0)+adminEntries.reduce((sum,row)=>sum+row.amount,0)+baseEntries.reduce((sum,row)=>sum+row.amount,0);
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
