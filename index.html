@@ -2529,6 +2529,35 @@ body.light-mode #ownerUpiBindingConversation .upi-chat-composer{background:#f5ed
 #adminReviewHubPanel .review-hub-title button{width:32px;height:32px;margin:0;padding:0;border:1px solid #65502e;border-radius:8px;background:#292115;color:#f4d58b;box-shadow:none}
 #adminReviewHubPanel .review-hub-action{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;margin:8px 0 0;padding:10px 12px;border:1px solid #594729;border-radius:10px;background:#17140f;color:#f1dfb6;box-shadow:none;text-align:left;font-size:12px}
 #adminReviewHubPanel .review-hub-action small{color:#bca77b;font-size:10px}
+/* Unified smooth right-to-left entrance for every review inbox panel. */
+#adminInrReviewPanel,
+#ownerUsdtProofPanel,
+#ownerUpiBindingPanel,
+#ownerUpiControlPanel{
+ display:block!important;
+ visibility:hidden;
+ opacity:0;
+ transform:translate3d(108%,0,0);
+ transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .34s ease,visibility .48s;
+ will-change:transform,opacity;
+ pointer-events:none;
+}
+#adminInrReviewPanel.is-open,
+#ownerUsdtProofPanel.is-open,
+#ownerUpiBindingPanel.is-open,
+#ownerUpiControlPanel.is-open{
+ visibility:visible;
+ opacity:1;
+ transform:translate3d(0,0,0)!important;
+ pointer-events:auto;
+}
+#adminInrReviewPanel{transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .34s ease,visibility .48s!important}
+#adminReviewHubPanel .review-hub-action{transition:transform .22s ease,background .22s ease,border-color .22s ease}
+#adminReviewHubPanel .review-hub-action:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){
+ #adminInrReviewPanel,#ownerUsdtProofPanel,#ownerUpiBindingPanel,#ownerUpiControlPanel,
+ #adminReviewHubPanel .review-hub-action{transition:none!important}
+}
 @media(max-width:520px){#adminReviewHubFloat{right:12px;bottom:calc(104px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 14px}#adminReviewHubPanel{right:10px;bottom:calc(164px + env(safe-area-inset-bottom,0px));}}
 </style>
 </head>
