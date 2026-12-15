@@ -121,6 +121,19 @@ export default function App() {
               <Text style={styles.primaryText}>{mode === "login" ? "Login" : "Create account"}</Text>
               <Text style={styles.arrow}>→</Text>
             </TouchableOpacity>
+            <View style={styles.googleDivider}>
+              <View style={styles.googleLine} />
+              <Text style={styles.googleOr}>OR</Text>
+              <View style={styles.googleLine} />
+            </View>
+            <TouchableOpacity
+              style={styles.googleButton}
+              onPress={() => Alert.alert("Google sign-in preview", "Google authentication is not connected in this preview build.")}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.googleG}>G</Text>
+              <Text style={styles.googleText}>Continue with Google</Text>
+            </TouchableOpacity>
             <View style={styles.previewNotice}>
               <Text style={styles.noticeTitle}>Preview mode</Text>
               <Text style={styles.noticeCopy}>This screen does not create accounts or connect to live financial services.</Text>
@@ -164,6 +177,12 @@ const styles = StyleSheet.create({
   primaryButton: { backgroundColor: INK, borderRadius: 13, paddingVertical: 15, paddingHorizontal: 17, marginTop: 23, flexDirection: "row", justifyContent: "center", alignItems: "center" },
   primaryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
   arrow: { color: GOLD, fontSize: 18, fontWeight: "800", position: "absolute", right: 17 },
+  googleDivider: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 19, marginBottom: 14 },
+  googleLine: { flex: 1, height: 1, backgroundColor: "#E8E6DE" },
+  googleOr: { color: "#A6A298", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
+  googleButton: { borderWidth: 1, borderColor: "#E2E0D9", backgroundColor: "#FFFFFF", borderRadius: 13, paddingVertical: 13, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  googleG: { color: "#4285F4", fontSize: 17, fontWeight: "900", position: "absolute", left: 17 },
+  googleText: { color: INK, fontSize: 12, fontWeight: "800" },
   previewNotice: { backgroundColor: "#F5F0E4", borderRadius: 12, padding: 12, marginTop: 16 },
   noticeTitle: { color: "#755A27", fontSize: 10, fontWeight: "900", marginBottom: 4 },
   noticeCopy: { color: "#746D5D", fontSize: 10, lineHeight: 15 },
