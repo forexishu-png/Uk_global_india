@@ -3939,10 +3939,11 @@ async function claimDemoPromotionalBonus(key,amount,title){
 async function loadPromotionalCredit(){
  if(!activeUser)return;
  const claims=getDemoPromotionalClaims();
- const [adjustmentResult,baseCreditResult,demoHistoryResult]=await Promise.all([
+ const [adjustmentResult,baseCreditResult,demoHistoryResult,usdtProofResult]=await Promise.all([
   client.from("promotional_credit_adjustments").select("amount_inr,transaction_id,description,created_at,reference_code,status").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(200),
   client.from("promotional_credits").select("amount_inr,transaction_id,description,status,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(50),
-  client.from("transaction_history_demo").select("id,record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",activeUser.id).eq("demo_only",true).order("created_at",{ascending:false}).limit(100)
+  client.from("transaction_history_demo").select("id,record_type,description,amount_inr,status,created_at,demo_only").eq("user_id",activeUser.id).eq("demo_only",true).order("created_at",{ascending:false}).limit(100),
+  client.from("usdt_deposit_proofs").select("id,amount_usdt,estimated_inr,status,trx_hash,created_at").eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(100)
  ]);
  if(adjustmentResult.error)console.error("UKPG promotional adjustment history failed:",adjustmentResult.error);
  if(baseCreditResult.error)console.error("UKPG promotional credit history failed:",baseCreditResult.error);
@@ -3970,6 +3971,12 @@ async function loadPromotionalCredit(){
    usdtAmount:usdtMatch?Number(usdtMatch[1]):(isDepositRequest?Number(row.amount_inr)||0:null)
   };
  });
+ const usdtProofEntries=(usdtProofResult.data||[]).map(row=>({
+  amount:0,title:"USDT Purchase · Est. ₹"+Number(row.estimated_inr).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}),
+  claimedAt:row.created_at,refLabel:"TxID: "+String(row.trx_hash||"—"),
+  type:"usdt_purchase",recordType:"usdt_purchase",status:row.status==="submitted"?"processing":row.status,
+  usdtAmount:Number(row.amount_usdt)||0,estimatedInr:Number(row.estimated_inr)||0
+ }));
  const localUsdtRows=(()=>{try{return JSON.parse(localStorage.getItem("ukpg_usdt_preview_history_"+activeUser.id)||"[]");}catch(_){return [];}})();
  const localUsdtEntries=localUsdtRows.map(row=>({
   amount:0,usdtAmount:Number(row.amount)||0,title:"USDT Recharge Preview",
@@ -3977,7 +3984,7 @@ async function loadPromotionalCredit(){
   type:"demo_preview",recordType:"demo_preview",status:"pending",demoOnly:true
  }));
  const claimEntries=claims.map(row=>({...row,refLabel:row.demoRef?"TRX ID: "+row.demoRef:"PROMOTIONAL CLAIM · DISPLAY ONLY",demoOnly:true}));
- const allEntries=[...claimEntries,...baseEntries,...adminEntries,...demoEntries,...localUsdtEntries].sort((a,b)=>(Date.parse(b.claimedAt||b.created_at)||0)-(Date.parse(a.claimedAt||a.created_at)||0));
+ const allEntries=[...claimEntries,...baseEntries,...adminEntries,...demoEntries,...usdtProofEntries,...localUsdtEntries].sort((a,b)=>(Date.parse(b.claimedAt||b.created_at)||0)-(Date.parse(a.claimedAt||a.created_at)||0));
  const points=claims.reduce((sum,row)=>sum+(Number(row.amount)||0),0)+adminEntries.reduce((sum,row)=>sum+row.amount,0)+baseEntries.reduce((sum,row)=>sum+row.amount,0);
  const overviewAmount=document.getElementById("availableBalance");
  const detailsAmount=document.getElementById("balanceDetailsAmount");
@@ -6739,6 +6746,21 @@ function toggleOwnerUsdtProofPanel(force){
  panel.classList.toggle("is-open",open);panel.setAttribute("aria-hidden",String(!open));
  if(open)loadOwnerUsdtProofs();
 }
+async function reviewUsdtDeposit(proofId,decision,button){
+ if(!isUpiSupportOwner)return message("Admin access required.","error");
+ const label=decision==="successful"?"CONFIRM & CREDIT":"REJECT ORDER";
+ if(button){button.disabled=true;button.textContent="PROCESSING...";}
+ try{
+  const {data,error}=await client.rpc("review_usdt_deposit",{p_proof_id:proofId,p_decision:decision});
+  if(error)throw error;
+  message(decision==="successful"?"Deposit approved. Estimated INR amount credited to user balance.":"Deposit rejected. No balance credited.","success",4500);
+  await loadOwnerUsdtProofs();
+ }catch(error){
+  console.error("USDT deposit review failed:",error);
+  message("Could not review order: "+(error?.message||"Please try again."),"error",6000);
+  if(button){button.disabled=false;button.textContent=label;}
+ }
+}
 async function loadOwnerUsdtProofs(){
  if(!isUpiSupportOwner)return;
  const host=document.getElementById("ownerUsdtProofList");if(!host)return;
@@ -6747,15 +6769,15 @@ async function loadOwnerUsdtProofs(){
  if(error){host.textContent="Could not load submissions: "+error.message;return;}
  if(!data?.length){host.textContent="No USDT deposit proofs submitted yet.";return;}
  const ids=[...new Set(data.map(row=>row.user_id))];
- const {data:profiles,error:profileError}=await client.from("profiles").select("id,uid,username").in("id",ids);
+ const {data:profiles}=await client.from("profiles").select("id,uid,username").in("id",ids);
  const profileMap=new Map((profiles||[]).map(row=>[row.id,row]));
  const wrap=document.createElement("div");
  for(const row of data){
   const profile=profileMap.get(row.user_id)||{};
   const card=addTicketText(wrap,"article","admin-ticket","");
   const head=addTicketText(card,"div","admin-ticket-head","");
-  addTicketText(head,"strong","","USDT deposit · "+Number(row.amount_usdt).toLocaleString("en-IN")+" USDT");
-  addTicketText(head,"span","admin-status status-"+row.status,row.status.replace(/_/g," "));
+  addTicketText(head,"strong","","USDT Purchase · "+Number(row.amount_usdt).toLocaleString("en-IN",{maximumFractionDigits:6})+" USDT");
+  addTicketText(head,"span","admin-status status-"+row.status,row.status==="submitted"?"processing":row.status.replace(/_/g," "));
   const meta=addTicketText(card,"div","admin-ticket-meta","");
   meta.textContent="UID: "+(profile.uid||"—")+" · "+(profile.username||"Member")+" · "+new Date(row.created_at).toLocaleString()+" · "+row.network+" · Est. ₹"+Number(row.estimated_inr).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   addTicketText(card,"div","usdt-proof-hash","TxID: "+row.trx_hash);
@@ -6766,6 +6788,11 @@ async function loadOwnerUsdtProofs(){
    const open=document.createElement("button");open.type="button";open.textContent="OPEN SCREENSHOT";open.onclick=()=>window.open(file.signedUrl,"_blank","noopener");actions.appendChild(open);
    const copy=document.createElement("button");copy.type="button";copy.textContent="COPY TXID";copy.onclick=async()=>{try{await navigator.clipboard.writeText(row.trx_hash);message("TxID copied.","success");}catch(_){message("Could not copy TxID.","error");}};actions.appendChild(copy);
   }else addTicketText(card,"div","admin-ticket-meta","Screenshot unavailable: "+(fileError?.message||"Unknown error"));
+  if(row.status==="submitted"){
+   const actions=addTicketText(card,"div","usdt-proof-actions","");
+   const approve=document.createElement("button");approve.type="button";approve.textContent="CONFIRM & CREDIT";approve.className="upi-control-confirm";approve.onclick=()=>reviewUsdtDeposit(row.id,"successful",approve);actions.appendChild(approve);
+   const reject=document.createElement("button");reject.type="button";reject.textContent="REJECT";reject.className="upi-control-reject";reject.onclick=()=>reviewUsdtDeposit(row.id,"rejected",reject);actions.appendChild(reject);
+  }
  }
  host.replaceChildren(...wrap.childNodes);
 }
@@ -6796,11 +6823,12 @@ async function submitUsdtDepositProof(){
    amount_usdt:amount,estimated_inr:Number((amount*111).toFixed(2)),network:"TRON TRC20",status:"submitted"
   });
   if(insertError){await client.storage.from("usdt-deposit-proofs").remove([path]);throw insertError;}
-  if(status)status.textContent="Submitted successfully. Your TxID and screenshot are now in the private admin review inbox. Wallet credit is not automatic.";
+  if(status)status.textContent="Submitted successfully. Your order is now Processing in Transaction History. Admin will verify and confirm or reject it.";
   if(hashInput)hashInput.disabled=true;
   if(fileInput)fileInput.disabled=true;
   if(button){button.textContent="PROOF SUBMITTED";button.disabled=true;}
-  message("Deposit proof submitted for admin review.","success");
+  message("USDT Purchase order submitted. Check Transaction History for Processing status.","success");
+  try{await loadPromotionalCredit();}catch(historyError){console.warn("Could not refresh USDT purchase history:",historyError);}
  }catch(error){
   console.error("USDT proof submission failed:",error);
   if(status)status.textContent="Submission failed. Please check your connection and try again.";
