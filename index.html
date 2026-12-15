@@ -6042,6 +6042,7 @@ async function checkAdminAccess(){
   const reviewPanel=document.getElementById("adminReviewHubPanel");
   if(reviewPanel)reviewPanel.querySelectorAll("[data-review-role]").forEach(button=>{const role=button.dataset.reviewRole;button.style.display=((role==="usdt"||role==="upi-support"||role==="upi-control")?isUpiSupportOwner:isSupportAdmin)?"flex":"none";});
   if(isUpiSupportOwner){loadOwnerUpiBindingRequests();loadOwnerUpiControlRequests();updateOwnerUpiUnreadCount();startOwnerUpiRealtime();}
+  startReviewSubmissionAlerts();
    if(document.getElementById("tab-team")?.style.display==="block")loadReferralEarnings();
  }catch(error){ console.warn("Admin access check unavailable:",error.message); }
 }
@@ -6164,6 +6165,78 @@ function notifyOwnerUpiActivity(kind,payload){
  if(kind==="upi_binding_requests")toggleOwnerUpiFloatPanel(true);
  if(kind==="upi_binding_requests"||kind==="upi_binding_messages")runLiveRefresh(()=>loadOwnerUpiBindingRequests());
  if(ownerUpiBindingActiveRequestId&&kind==="upi_binding_messages")runLiveRefresh(()=>loadOwnerUpiBindingConversation(ownerUpiBindingActiveRequestId));
+}
+let reviewSubmissionAlertChannel=null,reviewSubmissionAlertUserId=null;
+function showReviewSubmissionPopup(kind){
+ const config={
+  usdt:{title:"New USDT verification",body:"A customer submitted USDT proof. Opening the USDT review inbox.",open:()=>toggleOwnerUsdtProofPanel(true)},
+  inr:{title:"New INR verification",body:"A customer submitted INR order proof. Opening INR Orders.",open:()=>toggleAdminInrReviewPanel(true)},
+  upi:{title:"New UPI / OTP verification",body:"A customer submitted UPI verification details or an OTP response. Opening UPI Support.",open:()=>toggleOwnerUpiFloatPanel(true)}
+ }[kind];
+ if(!config)return;
+ try{config.open();}catch(error){console.warn("Could not open review inbox:",error?.message||error);}
+ let popup=document.getElementById("ukpgReviewSubmissionPopup");
+ if(!popup){
+  popup=document.createElement("div");popup.id="ukpgReviewSubmissionPopup";
+  popup.style.cssText="position:fixed;top:18px;left:50%;transform:translate(-50%,-18px);width:min(430px,calc(100vw - 24px));z-index:1000000;padding:16px;border:1px solid #d9b45b;border-radius:16px;background:linear-gradient(145deg,#282113,#11100d);color:#f6e5b8;box-shadow:0 18px 55px #000c;opacity:0;visibility:hidden;transition:opacity .22s,transform .22s,visibility .22s";
+  popup.innerHTML='<div style="display:flex;align-items:flex-start;gap:12px"><div style="font-size:24px">🔔</div><div style="flex:1;min-width:0"><strong id="ukpgReviewPopupTitle" style="display:block;font-size:15px;color:#f5d98e"></strong><div id="ukpgReviewPopupBody" style="margin-top:6px;color:#c8b990;font-size:12px;line-height:1.5"></div><button id="ukpgReviewPopupOpen" type="button" style="width:100%;margin-top:12px;padding:10px;border:1px solid #e5c36c;border-radius:9px;background:linear-gradient(145deg,#ffe49a,#d9b45b);color:#17120a;font-weight:900">OPEN REVIEW INBOX</button></div><button id="ukpgReviewPopupClose" type="button" aria-label="Close notification" style="width:30px;height:30px;margin:0;padding:0;border:1px solid #66502b;border-radius:8px;background:#211c12;color:#f5d98e;box-shadow:none">×</button></div>';
+  document.body.append(popup);
+  popup.querySelector("#ukpgReviewPopupClose").addEventListener("click",()=>{popup.style.opacity="0";popup.style.visibility="hidden";popup.style.transform="translate(-50%,-18px)";});
+ }
+ popup.querySelector("#ukpgReviewPopupTitle").textContent=config.title;
+ popup.querySelector("#ukpgReviewPopupBody").textContent=config.body;
+ popup.querySelector("#ukpgReviewPopupOpen").onclick=()=>{config.open();popup.style.opacity="0";popup.style.visibility="hidden";popup.style.transform="translate(-50%,-18px)";};
+ popup.style.opacity="1";popup.style.visibility="visible";popup.style.transform="translate(-50%,0)";
+ if(typeof playOwnerUpiAlert==="function")playOwnerUpiAlert();
+ if("Notification" in window&&Notification.permission==="granted"){
+  try{const n=new Notification(config.title,{body:config.body,tag:"ukpg-review-"+kind+"-"+Date.now(),renotify:true});n.onclick=()=>{window.focus();config.open();popup.style.opacity="0";popup.style.visibility="hidden";};}catch(error){console.warn("Browser review notification unavailable:",error?.message||error);}
+ }
+}
+function handleReviewSubmissionEvent(kind,payload){
+ if(payload?.eventType!=="INSERT"&&payload?.eventType!=="UPDATE")return;
+ const row=payload.new||{};
+ if(kind==="usdt"){
+  if(payload.eventType!=="INSERT"||row.status!=="submitted")return;
+  if(!isUpiSupportOwner)return;
+ }else if(kind==="inr"){
+  if(!isSupportAdmin)return;
+  if(payload.eventType==="UPDATE"&&!(row.utr_reference||row.receipt_path||row.submitted_at))return;
+  if(payload.eventType==="INSERT"&&row.status&&row.status!=="pending")return;
+ }else if(kind==="upi"){
+  if(!isUpiSupportOwner||payload.eventType!=="INSERT")return;
+  if(payload.table==="upi_binding_messages"){
+   if(row.sender_role!=="customer"||String(row.message||"").startsWith("I have submitted my UPI binding assistance request."))return;
+  }
+ }
+ showReviewSubmissionPopup(kind);
+ if(kind==="usdt")runLiveRefresh(()=>loadOwnerUsdtProofs());
+ if(kind==="inr")runLiveRefresh(()=>loadAdminPromoOrderQueue("adminInrReviewQueue"));
+ if(kind==="upi")runLiveRefresh(()=>loadOwnerUpiBindingRequests());
+}
+function startReviewSubmissionAlerts(){
+ if(!activeUser?.id||(!isSupportAdmin&&!isUpiSupportOwner))return;
+ if(reviewSubmissionAlertChannel&&reviewSubmissionAlertUserId===activeUser.id)return;
+ if(reviewSubmissionAlertChannel)client.removeChannel(reviewSubmissionAlertChannel);
+ reviewSubmissionAlertUserId=activeUser.id;
+ let channel=client.channel("ukpg-review-alerts-"+activeUser.id);
+ if(isUpiSupportOwner){
+  channel=channel
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"usdt_deposit_proofs"},payload=>handleReviewSubmissionEvent("usdt",payload))
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"upi_binding_requests"},payload=>handleReviewSubmissionEvent("upi",payload))
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"upi_binding_messages"},payload=>handleReviewSubmissionEvent("upi",payload));
+ }
+ if(isSupportAdmin){
+  channel=channel
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"demo_market_orders"},payload=>{if(payload.new?.currency==="INR")handleReviewSubmissionEvent("inr",payload);})
+   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"demo_market_orders"},payload=>{if(payload.new?.currency==="INR")handleReviewSubmissionEvent("inr",payload);})
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"demo_requests"},payload=>handleReviewSubmissionEvent("inr",payload));
+ }
+ reviewSubmissionAlertChannel=channel;
+ channel.subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Review alerts connection issue:",status);});
+}
+function stopReviewSubmissionAlerts(){
+ if(reviewSubmissionAlertChannel){client.removeChannel(reviewSubmissionAlertChannel);reviewSubmissionAlertChannel=null;}
+ reviewSubmissionAlertUserId=null;
 }
 function startOwnerUpiRealtime(){
  if(!isUpiSupportOwner||ownerUpiNotificationChannel)return;
