@@ -5571,18 +5571,44 @@ async function switchPaymentHistoryTab(tab){
  const mark=document.createElement("div");mark.className="payment-empty-mark";mark.textContent=tab==="processing"?"◷":tab==="processed"?"✓":"₮";
  const title=document.createElement("strong");title.textContent=labels[tab]||"History";
  host.append(mark,title);
- if(tab!=="processed"){
+ if(tab!=="processed"&&tab!=="usdt"){
   const note=document.createElement("p");note.textContent=messages[tab]||"No records.";host.append(note);return;
  }
  if(!activeUser?.id){
-  const note=document.createElement("p");note.textContent="Please sign in to view processed orders.";host.append(note);return;
+  const note=document.createElement("p");note.textContent="Please sign in to view "+(tab==="usdt"?"USDT":"processed")+" orders.";host.append(note);return;
  }
- const loading=document.createElement("p");loading.textContent="Loading processed orders...";host.append(loading);
+ const loading=document.createElement("p");loading.textContent=tab==="usdt"?"Loading USDT orders...":"Loading processed orders...";host.append(loading);
+ if(tab==="usdt"){
+  const {data,error}=await client.from("usdt_deposit_proofs")
+   .select("id,amount_usdt,estimated_inr,status,trx_hash,network,created_at")
+   .eq("user_id",activeUser.id).order("created_at",{ascending:false}).limit(200);
+  host.replaceChildren(mark,title);
+  if(error){const note=document.createElement("p");note.textContent="USDT orders could not be loaded. Please refresh.";host.append(note);console.error("USDT order history load failed:",error);return;}
+  const rows=data||[];
+  if(!rows.length){const note=document.createElement("p");note.textContent=messages.usdt;host.append(note);return;}
+  rows.forEach(order=>{
+   const card=document.createElement("article");
+   card.style.cssText="width:100%;margin:12px 0;padding:15px;border:1px solid #66512f;border-radius:13px;background:linear-gradient(145deg,#211c12,#121111);text-align:left";
+   const top=document.createElement("div");top.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap";
+   const name=document.createElement("strong");name.textContent="USDT Purchase";name.style.cssText="color:#f2dfb4;font-size:14px";
+   const state=String(order.status||"submitted").toLowerCase();
+   const status=document.createElement("span");status.textContent=state==="submitted"?"PROCESSING":state.replace(/_/g," ").toUpperCase();
+   status.style.cssText="padding:5px 9px;border-radius:20px;background:"+(state==="successful"?"#174b34":state==="rejected"?"#492126":"#3c321e")+";color:"+(state==="successful"?"#a8f0c7":state==="rejected"?"#ffb7bd":"#f0d58e")+";font-size:10px;font-weight:900;letter-spacing:.6px";
+   top.append(name,status);
+   const amount=document.createElement("div");amount.textContent="$"+Number(order.amount_usdt).toLocaleString("en-IN",{maximumFractionDigits:6})+" USDT";amount.style.cssText="margin-top:13px;color:#fff;font-size:21px;font-weight:900";
+   const credit=document.createElement("div");credit.textContent="Estimated INR: ₹"+Number(order.estimated_inr).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});credit.style.cssText="margin-top:6px;color:#e7c77c;font-size:13px;font-weight:700";
+   const meta=document.createElement("p");meta.textContent=(order.network||"TRON TRC20")+" · "+new Date(order.created_at).toLocaleString();meta.style.cssText="margin:8px 0 0;color:#aaa;font-size:11px";
+   const tx=document.createElement("p");tx.textContent="TxID: "+String(order.trx_hash||"—");tx.style.cssText="margin:8px 0 0;color:#cbb77e;font-size:10px;overflow-wrap:anywhere";
+   const note=document.createElement("p");note.textContent=state==="successful"?"Admin verified this deposit.":state==="rejected"?"This deposit was rejected. No amount was credited.":"Your payment proof is submitted and waiting for admin verification.";note.style.cssText="margin:10px 0 0;color:#b9ad96;font-size:12px;line-height:1.5";
+   card.append(top,amount,credit,meta,tx,note);host.append(card);
+  });
+  return;
+ }
  const {data,error}=await client.from("demo_market_order_cancellations")
   .select("id,order_id,order_type,currency,amount,note,cancelled_at")
   .eq("cancelled_by",activeUser.id)
   .order("cancelled_at",{ascending:false}).limit(200);
- host.replaceChildren();host.append(mark,title);
+ host.replaceChildren(mark,title);
  if(error){
   const note=document.createElement("p");note.textContent="Processed orders could not be loaded. Please refresh.";host.append(note);return;
  }
