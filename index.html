@@ -254,6 +254,9 @@ body::after{
 .admin-live-chat-guide{margin:14px 0;border-color:#477653;background:linear-gradient(120deg,#183124,#171b16)}.admin-live-chat-guide h3{color:#9ce5b6;margin:0 0 7px}.admin-live-chat-guide p{margin:0;line-height:1.55}.admin-support-chat-panel{border:1px solid #54865f;box-shadow:0 0 0 1px #3c7c4b33,0 12px 28px #0006}.admin-support-chat-panel .support-chat-compose button{min-width:43px}
 #adminSupportChatPanel[hidden]{display:none!important}
 @media(max-width:520px){#adminSupportFloat{right:13px;bottom:calc(164px + env(safe-area-inset-bottom,0px));width:56px;height:56px} .support-hero{align-items:flex-start}.support-online-pill{font-size:9px}}
+#adminSupportFloatPanel{display:none;position:fixed;z-index:999990;right:18px;bottom:90px;width:min(430px,calc(100vw - 24px));max-height:min(76vh,720px);overflow:auto;padding:14px;border:1px solid #477653;border-radius:18px;background:#111713;color:#f4f4ee;box-shadow:0 18px 55px #000b}
+#adminSupportFloatPanel.is-open{display:block}.admin-float-tabs{display:flex;gap:8px;margin:12px 0}.admin-float-tabs button{flex:1;padding:11px;border:1px solid #536354;border-radius:10px;background:#202820;color:#d9e4d8;font-weight:800}.admin-float-tabs button.is-active{background:#285d39;border-color:#72b47f;color:#fff}#adminFloatChatMount .admin-support-chat-panel{display:block!important;margin-top:12px}#adminFloatChatMount .admin-support-chat-panel[hidden]{display:none!important}
+@media(max-width:520px){#adminSupportFloatPanel{right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);max-height:75vh}}
 /* Referral earnings summary */
 .referral-total-card{position:relative;overflow:hidden;margin:12px 0 16px;padding:20px;border:1px solid #b18a42;border-radius:18px;background:radial-gradient(circle at 92% 8%,#6a512c66,transparent 42%),linear-gradient(120deg,#302719,#171512 72%);box-shadow:0 12px 28px #0005}
 .referral-total-card:after{content:"₹";position:absolute;right:18px;top:8px;font-size:76px;font-weight:900;color:#f5d98e;opacity:.07;pointer-events:none}
@@ -3350,7 +3353,14 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Z"/><path d="M20 12h-2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v-7Z"/><path d="M16 20c-1 .7-2.3 1-4 1"/></svg>
  <span class="support-bubble-dot" aria-hidden="true"></span>
 </button>
-<button id="adminSupportFloat" type="button" aria-label="Open admin support inbox" title="Admin Customer Support" onclick="openAdminSupportInbox()" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Zm16 0h-2a2 2 0 0 0-2 2v3h2v-5Z"/><path d="M12 20h4"/></svg><span>SUPPORT</span></button>
+<button id="adminSupportFloat" type="button" aria-label="Open admin support inbox" title="Admin Customer Support" onclick="openAdminSupportFloatPanel()" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Zm16 0h-2a2 2 0 0 0-2 2v3h2v-5Z"/><path d="M12 20h4"/></svg><span>SUPPORT</span></button>
+<div id="adminSupportFloatPanel" aria-label="Admin customer support" aria-hidden="true">
+ <div class="owner-upi-panel-head"><div><strong>Customer Support</strong><small>Admin reply centre</small></div><div class="owner-upi-panel-actions"><button type="button" onclick="loadAdminFloatSupport()" title="Refresh">↻</button><button type="button" onclick="closeAdminSupportFloatPanel()" title="Close">×</button></div></div>
+ <div class="admin-float-tabs"><button type="button" id="adminFloatNormalTab" class="is-active" onclick="switchAdminFloatSupport('normal')">Normal</button><button type="button" id="adminFloatLiveTab" onclick="switchAdminFloatSupport('live')">Live</button></div>
+ <div id="adminFloatNormalList" class="admin-list">Loading normal support requests…</div>
+ <div id="adminFloatLiveList" class="admin-list" hidden>Loading live chats…</div>
+ <div id="adminFloatChatMount"></div>
+</div>
 <button id="ownerUsdtProofFloat" type="button" aria-label="Open USDT deposit proofs" title="USDT Deposit Proofs" onclick="toggleOwnerUsdtProofPanel()"><span aria-hidden="true">₮</span></button>
 <div id="ownerUsdtProofPanel" aria-label="Private USDT deposit proof inbox" aria-hidden="true">
  <div class="owner-upi-panel-head">
@@ -6821,6 +6831,58 @@ async function removeAdminSuspension(){
 }
 
 let activeSupportCaseId=null;
+let adminFloatSupportMode="normal";
+function openAdminSupportFloatPanel(){
+ if(!isSupportAdmin)return message("Admin access required.","error");
+ const panel=document.getElementById("adminSupportFloatPanel");if(!panel)return;
+ panel.classList.add("is-open");panel.setAttribute("aria-hidden","false");
+ const chat=document.getElementById("adminSupportChatPanel"),mount=document.getElementById("adminFloatChatMount");
+ if(chat&&mount&&chat.parentElement!==mount)mount.appendChild(chat);
+ switchAdminFloatSupport("normal");loadAdminFloatSupport();
+}
+function closeAdminSupportFloatPanel(){
+ const panel=document.getElementById("adminSupportFloatPanel");if(panel){panel.classList.remove("is-open");panel.setAttribute("aria-hidden","true");}
+}
+function switchAdminFloatSupport(mode){
+ if(!isSupportAdmin)return;
+ adminFloatSupportMode=mode==="live"?"live":"normal";
+ const normal=document.getElementById("adminFloatNormalTab"),live=document.getElementById("adminFloatLiveTab");
+ const normalList=document.getElementById("adminFloatNormalList"),liveList=document.getElementById("adminFloatLiveList");
+ if(normal)normal.classList.toggle("is-active",adminFloatSupportMode==="normal");
+ if(live)live.classList.toggle("is-active",adminFloatSupportMode==="live");
+ if(normalList)normalList.hidden=adminFloatSupportMode!=="normal";
+ if(liveList)liveList.hidden=adminFloatSupportMode!=="live";
+ const chat=document.getElementById("adminSupportChatPanel");
+ if(chat)chat.hidden=true;
+ loadAdminFloatSupport();
+}
+async function loadAdminFloatSupport(){
+ if(!isSupportAdmin)return;
+ const host=document.getElementById(adminFloatSupportMode==="live"?"adminFloatLiveList":"adminFloatNormalList");if(!host)return;
+ host.textContent="Loading…";
+ const {data,error}=await client.from("support_cases").select("id,user_id,subject,category,details,status,priority,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){host.textContent="Support requests could not be loaded: "+error.message;return;}
+ const rows=(data||[]).filter(t=>adminFloatSupportMode==="live"?String(t.subject||"").toLowerCase().includes("live customer support"):!String(t.subject||"").toLowerCase().includes("live customer support"));
+ host.replaceChildren();
+ if(!rows.length){addTicketText(host,"p","status-note",adminFloatSupportMode==="live"?"No live chats yet.":"No normal support tickets.");return;}
+ rows.forEach(t=>{
+  const card=addTicketText(host,"article","admin-ticket","");
+  const head=addTicketText(card,"div","admin-ticket-head","");
+  addTicketText(head,"strong","admin-ticket-title",t.subject||"Customer support");
+  addTicketText(head,"span","admin-status",String(t.status||"open").replace("_"," "));
+  addTicketText(card,"div","admin-ticket-meta",(t.category||"General")+" · "+new Date(t.created_at).toLocaleString());
+  addTicketText(card,"div","admin-ticket-meta","Customer ID: "+t.user_id);
+  if(adminFloatSupportMode==="normal")addTicketText(card,"div","admin-ticket-body",t.details||"");
+  const b=addTicketText(card,"button","primary",adminFloatSupportMode==="live"?"Open Live Chat":"Reply to Customer");b.type="button";
+  b.addEventListener("click",async()=>{
+   const chat=document.getElementById("adminSupportChatPanel"),mount=document.getElementById("adminFloatChatMount");
+   if(chat&&mount&&chat.parentElement!==mount)mount.appendChild(chat);
+   if(chat)chat.hidden=false;
+   await openAdminSupportChat(t.id,t.user_id);
+   if(chat)chat.hidden=false;
+  });
+ });
+}
 function openAdminSupportInbox(){
  if(!isSupportAdmin)return message("Admin access required.","error");
  openTab("support-admin",null);
