@@ -1577,6 +1577,24 @@ input,select,textarea{min-width:0}
 @media(max-width:420px){.account-menu-wrap{gap:6px}.account-identity{min-width:0;padding:6px}.account-username,.account-uid{font-size:9px}.header-language-toggle{min-width:48px;padding:8px 5px;font-size:10px}}
 .promo-upi-dialog{padding:23px 20px 18px;border-color:#806b42;border-radius:22px;background:radial-gradient(ellipse at 85% 0%,#292316 0%,transparent 42%),linear-gradient(155deg,#151519,#101014 72%);box-shadow:0 28px 90px #000c}.promo-upi-brand{margin-bottom:17px;color:#d9b66d;font-size:10px;font-weight:900;letter-spacing:1.45px}.promo-upi-brand span{color:#8f8779;font-weight:700;letter-spacing:.6px}.promo-upi-dialog h3{margin-bottom:5px;color:#fff;font-size:25px;letter-spacing:-.5px}.promo-upi-dialog>p{margin:7px 0 17px;color:#aaa4ad;font-size:12px}.promo-upi-footnote{margin:14px 0 10px;color:#9b927f;font-size:10px;text-align:center;letter-spacing:.15px}.promo-upi-dialog .payment-demo-cancel{width:100%;min-height:43px;border-radius:11px}</style>
 
+<style id="ownerUsdtProofInboxStyles">
+#ownerUsdtProofFloat{display:none;position:fixed;right:164px;bottom:112px;z-index:10003;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #e0bd70;border-radius:50%;background:radial-gradient(circle at 30% 25%,#806331,#3b2b13 72%);color:#fff0c5;font-size:23px;box-shadow:0 7px 22px #000a,0 0 18px #d9b45b55;place-items:center}
+#ownerUsdtProofPanel{display:none;position:fixed;right:18px;bottom:184px;z-index:10004;width:min(450px,calc(100vw - 28px));max-height:min(68vh,650px);overflow:auto;padding:15px;border:1px solid #806638;border-radius:18px;background:linear-gradient(155deg,#211b11,#0d0c0a 72%);color:#f4ead2;box-shadow:0 18px 55px #000c}
+#ownerUsdtProofPanel.is-open{display:block}
+#ownerUsdtProofPanel .owner-upi-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #594729;border-radius:12px;background:#17130d}
+#ownerUsdtProofPanel .owner-upi-panel-head strong{display:block;color:#f3d58e;font-size:14px}
+#ownerUsdtProofPanel .owner-upi-panel-head small{display:block;margin-top:4px;color:#b7a783;font-size:10px}
+#ownerUsdtProofPanel .owner-upi-panel-actions{display:flex;gap:6px}
+#ownerUsdtProofPanel .owner-upi-panel-actions button{width:32px;height:32px;margin:0;padding:0;border:1px solid #65502e;border-radius:8px;background:#292115;color:#f4d58b;box-shadow:none}
+#ownerUsdtProofPanel .admin-ticket{padding:12px;margin:10px 0;border-color:#66512f;background:#14120e}
+#ownerUsdtProofPanel .admin-ticket-meta{overflow-wrap:anywhere}
+#ownerUsdtProofPanel .usdt-proof-hash{display:block;margin-top:8px;padding:10px;border:1px solid #4d4029;border-radius:9px;background:#0a0a09;color:#f0d58d;font-size:11px;overflow-wrap:anywhere;user-select:text}
+#ownerUsdtProofPanel .usdt-proof-image{display:block;width:100%;max-height:300px;object-fit:contain;margin-top:10px;border-radius:9px;background:#080808}
+#ownerUsdtProofPanel .usdt-proof-actions{display:flex;gap:8px;margin-top:9px}
+#ownerUsdtProofPanel .usdt-proof-actions button{flex:1;margin:0;padding:9px;border:1px solid #806638;border-radius:8px;background:#2a2114;color:#f3d58e;box-shadow:none;font-size:11px}
+@media(max-width:720px){#ownerUsdtProofFloat{right:164px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:52px;height:52px;min-width:52px}#ownerUsdtProofPanel{right:8px;bottom:calc(158px + env(safe-area-inset-bottom,0px));max-height:65vh}}
+@media(max-width:420px){#ownerUsdtProofFloat{right:150px}}
+</style>
 <style id="ownerUpiAdminControlStyles">
 #ownerUpiControlFloat{display:none;position:fixed;right:92px;bottom:112px;z-index:10002;width:60px;height:60px;min-width:60px;margin:0;padding:0;border:2px solid #8ed4a7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#286b4a,#103522 72%);color:#e5ffed;font-size:25px;font-weight:900;box-shadow:0 7px 22px #000a,0 0 18px #4bd18b55;place-items:center}
 #ownerUpiControlPanel{display:none;position:fixed;right:18px;bottom:184px;z-index:10001;width:min(430px,calc(100vw - 28px));max-height:min(68vh,650px);overflow:auto;padding:15px;border:1px solid #438c61;border-radius:18px;background:linear-gradient(155deg,#14271d,#0d100e 72%);color:#e8f8ec;box-shadow:0 18px 55px #000c}
@@ -2753,6 +2771,8 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
        <input id="usdtProofScreenshot" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewUsdtProofScreenshot(this)" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px dashed #8d713b;border-radius:9px;background:#17140e;color:#e8d8b5;font-size:12px">
        <div id="usdtProofFileName" style="margin-top:8px;color:#bda66f;font-size:11px">PNG, JPG or WEBP · Max 5 MB</div>
        <img id="usdtProofImagePreview" alt="Selected payment screenshot preview" style="display:none;width:100%;max-height:260px;object-fit:contain;margin-top:10px;border-radius:9px;background:#080808">
+       <button id="confirmUsdtDepositProofBtn" type="button" onclick="submitUsdtDepositProof()" style="width:100%;margin-top:14px;padding:13px;border:1px solid #b18a42;border-radius:10px;background:linear-gradient(135deg,#f0d58e,#b78b3c);color:#17130c;font-weight:900;letter-spacing:.5px">CONFIRM DEPOSIT &amp; SUBMIT PROOF</button>
+       <div id="usdtProofSubmitStatus" role="status" style="margin-top:9px;color:#bda66f;font-size:11px;line-height:1.5">After confirmation, your TxID and screenshot will be sent to the private review inbox for UID 215905.</div>
       </div>
       <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:13px"><span style="color:#aaa">Type</span><strong id="usdtDemoNetworkType">Network selected above</strong></div>
       <div style="display:flex;justify-content:space-between;margin-top:13px;font-size:13px"><span style="color:#aaa">Status</span><strong style="color:#e2bd6c">NOT SUBMITTED</strong></div>
@@ -3271,6 +3291,18 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Z"/><path d="M20 12h-2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v-7Z"/><path d="M16 20c-1 .7-2.3 1-4 1"/></svg>
  <span class="support-bubble-dot" aria-hidden="true"></span>
 </button>
+<button id="ownerUsdtProofFloat" type="button" aria-label="Open USDT deposit proofs" title="USDT Deposit Proofs" onclick="toggleOwnerUsdtProofPanel()"><span aria-hidden="true">₮</span></button>
+<div id="ownerUsdtProofPanel" aria-label="Private USDT deposit proof inbox" aria-hidden="true">
+ <div class="owner-upi-panel-head">
+  <div><strong>USDT Deposit Proofs</strong><small>Private review inbox · UID 215905 only</small></div>
+  <div class="owner-upi-panel-actions">
+   <button type="button" onclick="loadOwnerUsdtProofs()" title="Refresh" aria-label="Refresh">↻</button>
+   <button type="button" onclick="toggleOwnerUsdtProofPanel(false)" title="Close" aria-label="Close">×</button>
+  </div>
+ </div>
+ <div class="owner-upi-notice" style="margin-top:10px">Submitted TRON TxIDs and private screenshots. Review the proof before making any manual decision; no automatic wallet credit is performed.</div>
+ <div id="ownerUsdtProofList" class="admin-list">Open the inbox to load submissions.</div>
+</div>
 <button id="ownerUpiFloatButton" type="button" aria-label="Open UPI support inbox" title="UPI Support Inbox" onclick="toggleOwnerUpiFloatPanel()">
  <span aria-hidden="true">💬</span><span id="ownerUpiUnreadBadge" hidden>0</span>
 </button>
@@ -5887,8 +5919,12 @@ async function checkAdminAccess(){
   if(marketFloat)marketFloat.style.display=isSupportAdmin&&(document.getElementById("tab-overview")?.style.display!=="none"||document.getElementById("tab-admin")?.style.display==="block")?"grid":"none";
   const ownerPanel=document.getElementById("ownerUpiBindingPanel");
   const ownerFloat=document.getElementById("ownerUpiFloatButton");
+  const usdtProofFloat=document.getElementById("ownerUsdtProofFloat");
+  const usdtProofPanel=document.getElementById("ownerUsdtProofPanel");
   if(ownerPanel){ownerPanel.classList.remove("is-open");ownerPanel.style.removeProperty("display");ownerPanel.setAttribute("aria-hidden","true");}
+  if(usdtProofPanel){usdtProofPanel.classList.remove("is-open");usdtProofPanel.setAttribute("aria-hidden","true");}
   if(ownerFloat)ownerFloat.style.display=isUpiSupportOwner?"grid":"none";
+  if(usdtProofFloat)usdtProofFloat.style.display=isUpiSupportOwner?"grid":"none";
   const controlFloat=document.getElementById("ownerUpiControlFloat");if(controlFloat)controlFloat.style.display=isUpiSupportOwner?"grid":"none";
   if(isUpiSupportOwner){loadOwnerUpiBindingRequests();loadOwnerUpiControlRequests();updateOwnerUpiUnreadCount();startOwnerUpiRealtime();}
    if(document.getElementById("tab-team")?.style.display==="block")loadReferralEarnings();
@@ -6696,6 +6732,82 @@ function initUsdtEstimate(){
 }
 
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initUsdtEstimate,{once:true});else initUsdtEstimate();
+function toggleOwnerUsdtProofPanel(force){
+ if(!isUpiSupportOwner)return;
+ const panel=document.getElementById("ownerUsdtProofPanel");if(!panel)return;
+ const open=typeof force==="boolean"?force:!panel.classList.contains("is-open");
+ panel.classList.toggle("is-open",open);panel.setAttribute("aria-hidden",String(!open));
+ if(open)loadOwnerUsdtProofs();
+}
+async function loadOwnerUsdtProofs(){
+ if(!isUpiSupportOwner)return;
+ const host=document.getElementById("ownerUsdtProofList");if(!host)return;
+ host.textContent="Loading USDT deposit proofs...";
+ const {data,error}=await client.from("usdt_deposit_proofs").select("id,user_id,trx_hash,screenshot_path,amount_usdt,estimated_inr,network,status,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){host.textContent="Could not load submissions: "+error.message;return;}
+ if(!data?.length){host.textContent="No USDT deposit proofs submitted yet.";return;}
+ const ids=[...new Set(data.map(row=>row.user_id))];
+ const {data:profiles,error:profileError}=await client.from("profiles").select("id,uid,username").in("id",ids);
+ const profileMap=new Map((profiles||[]).map(row=>[row.id,row]));
+ const wrap=document.createElement("div");
+ for(const row of data){
+  const profile=profileMap.get(row.user_id)||{};
+  const card=addTicketText(wrap,"article","admin-ticket","");
+  const head=addTicketText(card,"div","admin-ticket-head","");
+  addTicketText(head,"strong","","USDT deposit · "+Number(row.amount_usdt).toLocaleString("en-IN")+" USDT");
+  addTicketText(head,"span","admin-status status-"+row.status,row.status.replace(/_/g," "));
+  const meta=addTicketText(card,"div","admin-ticket-meta","");
+  meta.textContent="UID: "+(profile.uid||"—")+" · "+(profile.username||"Member")+" · "+new Date(row.created_at).toLocaleString()+" · "+row.network+" · Est. ₹"+Number(row.estimated_inr).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  addTicketText(card,"div","usdt-proof-hash","TxID: "+row.trx_hash);
+  const {data:file,error:fileError}=await client.storage.from("usdt-deposit-proofs").createSignedUrl(row.screenshot_path,3600);
+  if(!fileError&&file?.signedUrl){
+   const img=document.createElement("img");img.className="usdt-proof-image";img.src=file.signedUrl;img.alt="USDT deposit payment screenshot";img.loading="lazy";card.appendChild(img);
+   const actions=addTicketText(card,"div","usdt-proof-actions","");
+   const open=document.createElement("button");open.type="button";open.textContent="OPEN SCREENSHOT";open.onclick=()=>window.open(file.signedUrl,"_blank","noopener");actions.appendChild(open);
+   const copy=document.createElement("button");copy.type="button";copy.textContent="COPY TXID";copy.onclick=()=>navigator.clipboard?.writeText(row.trx_hash).then(()=>message("TxID copied.","success")).catch(()=>message("Could not copy TxID.","error"));actions.appendChild(copy);
+  }else addTicketText(card,"div","admin-ticket-meta","Screenshot unavailable: "+(fileError?.message||"Unknown error"));
+ }
+ host.replaceChildren(...wrap.childNodes);
+}
+async function submitUsdtDepositProof(){
+ if(!activeUser?.id)return message("Please sign in again before submitting proof.","error");
+ const hashInput=document.getElementById("usdtTrxHash");
+ const fileInput=document.getElementById("usdtProofScreenshot");
+ const button=document.getElementById("confirmUsdtDepositProofBtn");
+ const status=document.getElementById("usdtProofSubmitStatus");
+ const trxHash=String(hashInput?.value||"").trim().toLowerCase();
+ const file=fileInput?.files?.[0];
+ const amountText=document.getElementById("usdtDemoAmount")?.textContent||"";
+ const amount=Number(amountText.replace(/,/g,"").replace(/usdt/i,"").trim());
+ if(!/^[a-f0-9]{64}$/.test(trxHash)){hashInput?.focus();return message("Enter a valid 64-character TRON transaction hash (TxID).","error");}
+ if(!file)return message("Upload your payment screenshot before confirming.","error");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)return message("Choose a JPG, PNG or WEBP screenshot up to 5 MB.","error");
+ if(!Number.isFinite(amount)||amount<10)return message("Recharge amount is invalid. Please go back and enter the amount again.","error");
+ if(button){button.disabled=true;button.textContent="SUBMITTING PROOF...";}
+ if(status)status.textContent="Uploading screenshot securely and sending proof for review...";
+ const proofId=crypto.randomUUID();
+ const safeName=(file.name||"screenshot").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80)||"screenshot";
+ const path=activeUser.id+"/"+proofId+"/"+Date.now()+"_"+safeName;
+ try{
+  const {error:uploadError}=await client.storage.from("usdt-deposit-proofs").upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:insertError}=await client.from("usdt_deposit_proofs").insert({
+   id:proofId,user_id:activeUser.id,trx_hash:trxHash,screenshot_path:path,
+   amount_usdt:amount,estimated_inr:Number((amount*111).toFixed(2)),network:"TRON TRC20",status:"submitted"
+  });
+  if(insertError){await client.storage.from("usdt-deposit-proofs").remove([path]);throw insertError;}
+  if(status)status.textContent="Submitted successfully. Your TxID and screenshot are now in the private admin review inbox. Wallet credit is not automatic.";
+  if(hashInput)hashInput.disabled=true;
+  if(fileInput)fileInput.disabled=true;
+  if(button){button.textContent="PROOF SUBMITTED";button.disabled=true;}
+  message("Deposit proof submitted for admin review.","success");
+ }catch(error){
+  console.error("USDT proof submission failed:",error);
+  if(status)status.textContent="Submission failed. Please check your connection and try again.";
+  if(button){button.disabled=false;button.textContent="CONFIRM DEPOSIT & SUBMIT PROOF";}
+  message("Could not submit proof: "+(error?.message||"Please try again."),"error",6000);
+ }
+}
 function previewUsdtProofScreenshot(input){
  const file=input?.files?.[0],label=document.getElementById("usdtProofFileName"),preview=document.getElementById("usdtProofImagePreview");
  if(!file){if(label)label.textContent="PNG, JPG or WEBP · Max 5 MB";if(preview){preview.removeAttribute("src");preview.style.display="none";}return;}
