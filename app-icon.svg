@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#101010"/>
-<rect x="18" y="18" width="476" height="476" rx="100" fill="none" stroke="#b18a42" stroke-width="10"/>
-<text x="256" y="310" text-anchor="middle" font-family="Georgia,serif" font-size="205" font-weight="bold" fill="#f3d98e">UK</text>
-<path d="M88 378 Q255 330 420 140" fill="none" stroke="#c89b45" stroke-width="18" stroke-linecap="round"/>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#e8bf62"/><stop offset="1" stop-color="#b98225"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="#111827"/>
+<rect x="18" y="18" width="476" height="476" rx="100" fill="none" stroke="url(#g)" stroke-width="10"/>
+<path d="M130 386V126h146c86 0 135 45 135 119s-49 119-135 119h-63v22h-83Zm83-96h60c34 0 54-16 54-45s-20-45-54-45h-60v90Z" fill="url(#g)"/>
+<path d="M82 414 420 92" stroke="#f7dfa0" stroke-width="15" stroke-linecap="round"/>
 </svg>
