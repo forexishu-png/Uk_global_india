@@ -2751,16 +2751,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
       <div style="margin-top:16px;padding:12px;border-radius:10px;background:#281d16;color:#e2bd9a;font-size:12px;line-height:1.55">Preview only. No payment has been initiated; no deposit is verified and no wallet credit is issued.</div>
      </div>
 
-    <div class="panel" id="demoUsdtSellPanel" style="margin:0 0 18px;border-color:#5a4a2a">
-     <h3>USDT Sell Request <span style="font-size:10px;color:#d9b45b">DEMO</span></h3>
-     <p class="welcome">Submit a demo request for review. This does not transfer USDT, initiate an INR payout, or change your wallet balance.</p>
-     <label class="admin-label" for="demoSellUsdtAmount">USDT amount</label>
-     <input id="demoSellUsdtAmount" type="number" min="0.000001" max="1000000" step="0.000001" inputmode="decimal" placeholder="Enter USDT amount">
-     <label class="admin-label" for="demoSellReference">Reference (optional)</label>
-     <input id="demoSellReference" type="text" maxlength="80" placeholder="Demo reference only">
-     <button type="button" id="submitDemoSellRequestBtn" onclick="submitDemoUsdtSellRequest()">SUBMIT DEMO SELL REQUEST</button>
-     <p class="status-note" id="demoSellRequestStatus" role="status" aria-live="polite">Demo-only workflow · No real settlement or payout.</p>
-    </div>
+    
    </section>
 
    <section id="tab-payment" style="display:none;padding:16px 12px 90px;max-width:760px;margin:0 auto">
