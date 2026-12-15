@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "UK Payments Global",
-  "short_name": "UK Payments",
-  "description": "UK Payments Global account portal",
+  "name": "Paylex",
+  "short_name": "Paylex",
+  "description": "Paylex account portal",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#101010",
-  "theme_color": "#101010",
+  "background_color": "#f4f7fb",
+  "theme_color": "#f4f7fb",
   "icons": [
     {
       "src": "/app-icon.svg",
