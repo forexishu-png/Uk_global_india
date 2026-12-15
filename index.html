@@ -7160,19 +7160,32 @@ async function createDemoMarketOrder(){
  if(payType==="UPI"&&(!/^[A-Za-z0-9._-]{2,50}@[A-Za-z0-9.-]{2,30}$/.test(beneficiaryUpi)||isPlaceholder(beneficiaryUpi)))return message("Enter a valid beneficiary UPI ID.","error");
  const ifsc=ifscRaw.toUpperCase();
  const meta={o:orderNo,t:payType,p:paymentNote,b:bank,a:account,i:ifsc,r:remark,h:accountHolder,u:beneficiaryUpi,d:0};
- const btn=document.getElementById("saveDemoMarketOrderBtn");if(btn){btn.disabled=true;btn.textContent="Publishing...";}
- const {error}=await client.from("demo_market_orders").insert({order_type:"buy",currency:"INR",amount,note:JSON.stringify(meta),created_by:activeUser.id});
- if(btn){btn.disabled=false;btn.textContent="Publish Payment Order";}
- if(error)return message("Order could not be published: "+error.message,"error");
- document.getElementById("demoMarketOrderAmount").value="";
- document.getElementById("demoPayerName").value="";
- document.getElementById("demoBankName").value="";
- document.getElementById("demoBankAccount").value="";
- document.getElementById("demoIfsc").value="";
- document.getElementById("demoAccountHolder").value="";
- document.getElementById("demoBeneficiaryUpi").value="";
- refreshDemoOrderMeta();closeDemoMarketOrderModal();
- message("INR payment order published. Admin approval issues promotional credit only.","success");await loadMarketOrders();
+ const btn=document.getElementById("saveDemoMarketOrderBtn");
+ if(btn){btn.disabled=true;btn.textContent="Publishing...";}
+ try{
+  // Set every policy-relevant field explicitly and verify that Postgres returned the new row.
+  const {data:savedOrder,error}=await client.from("demo_market_orders")
+   .insert({order_type:"buy",currency:"INR",amount,note:JSON.stringify(meta),created_by:activeUser.id,status:"active"})
+   .select("id").single();
+  if(error)throw error;
+  if(!savedOrder?.id)throw new Error("The database did not confirm that the order was saved. Please refresh the order list before trying again.");
+  document.getElementById("demoMarketOrderAmount").value="";
+  document.getElementById("demoPayerName").value="";
+  document.getElementById("demoBankName").value="";
+  document.getElementById("demoBankAccount").value="";
+  document.getElementById("demoIfsc").value="";
+  document.getElementById("demoAccountHolder").value="";
+  document.getElementById("demoBeneficiaryUpi").value="";
+  refreshDemoOrderMeta();closeDemoMarketOrderModal();
+  message("INR payment order published successfully. Admin approval issues promotional credit only.","success");
+  await loadMarketOrders();
+ }catch(error){
+  console.error("UKPG admin payment order publish failed:",error);
+  const detail=String(error?.message||error||"Network or database error").slice(0,220);
+  message("Order publish failed: "+detail,"error",7000);
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent="Publish Payment Order";}
+ }
 }
 async function removeDemoMarketOrder(orderId,button){
  if(!activeUser?.id||!isSupportAdmin||!orderId)return message("Admin access required.","error");
