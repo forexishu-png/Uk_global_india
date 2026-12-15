@@ -3352,16 +3352,30 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <button class="review-hub-action" type="button" data-review-role="upi-control" onclick="openAdminReviewSection('upi-control')"><span>UPI Wallet Verification</span><small>Approve / Reject linked UPI</small></button>
  <button class="review-hub-action" type="button" data-review-role="create-inr" onclick="openAdminReviewSection('create-inr')"><span>Upload INR Order</span><small>Create a test order listing</small></button>
 </div>
+<div id="adminInrReviewPanel" role="dialog" aria-label="INR order review inbox" aria-hidden="true" style="position:fixed;inset:0 0 0 auto;width:min(520px,100vw);height:100dvh;z-index:10040;background:#0e0d0a;border-left:1px solid #705b32;box-shadow:-18px 0 55px #000b;transform:translateX(105%);transition:transform .24s ease;display:flex;flex-direction:column;padding:16px;overflow:hidden">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:13px;border-bottom:1px solid #514329">
+  <div><strong style="color:#f3d993;font-size:17px">INR ORDER REVIEW</strong><div style="color:#b9aa88;font-size:11px;margin-top:4px">Pending order proofs · Confirm / Reject</div></div>
+  <div style="display:flex;gap:8px"><button type="button" onclick="loadAdminPromoOrderQueue('adminInrReviewQueue')" aria-label="Refresh INR orders">↻</button><button type="button" onclick="toggleAdminInrReviewPanel(false)" aria-label="Close INR review">×</button></div>
+ </div>
+ <div id="adminInrReviewQueue" class="admin-list" style="overflow:auto;flex:1;padding-top:12px">Open the inbox to load pending orders.</div>
+</div>
+<style>#adminInrReviewPanel.is-open{transform:translateX(0)!important}</style>
 <script>
 function toggleAdminReviewHub(force){
  const panel=document.getElementById("adminReviewHubPanel");if(!panel)return;
  const open=typeof force==="boolean"?force:!panel.classList.contains("is-open");
  panel.classList.toggle("is-open",open);panel.setAttribute("aria-hidden",String(!open));
 }
+function toggleAdminInrReviewPanel(force){
+ const panel=document.getElementById("adminInrReviewPanel");if(!panel)return;
+ const open=typeof force==="boolean"?force:!panel.classList.contains("is-open");
+ panel.classList.toggle("is-open",open);panel.setAttribute("aria-hidden",String(!open));
+ if(open)loadAdminPromoOrderQueue("adminInrReviewQueue");
+}
 function openAdminReviewSection(section){
  toggleAdminReviewHub(false);
  if(section==="usdt"){if(!isUpiSupportOwner)return message("USDT review access required.","error");toggleOwnerUsdtProofPanel(true);return;}
- if(section==="inr"){if(!isSupportAdmin)return message("Admin access required.","error");openTab("admin",null);setTimeout(()=>{const host=document.getElementById("adminPromoOrderQueue");if(host){host.scrollIntoView({behavior:"smooth",block:"start"});loadAdminPromoOrderQueue();}},160);return;}
+ if(section==="inr"){if(!isSupportAdmin)return message("Admin access required.","error");toggleAdminInrReviewPanel(true);return;}
  if(section==="upi-support"){if(!isUpiSupportOwner)return message("UPI support access required.","error");toggleOwnerUpiFloatPanel(true);return;}
  if(section==="upi-control"){if(!isUpiSupportOwner)return message("UPI verification access required.","error");toggleOwnerUpiControlPanel(true);return;}
  if(section==="create-inr"){if(!isSupportAdmin)return message("Admin access required.","error");openDemoMarketOrderModal();return;}
@@ -7211,8 +7225,8 @@ function showDemoOrderDetails(d,amount){
  const update=()=>{const left=Math.max(0,expiresAt-Date.now()),mins=Math.floor(left/60000),secs=Math.floor((left%60000)/1000);timer.textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");if(left<=0){timerTitle.textContent="ORDER WINDOW EXPIRED";timer.style.color="#ff8b8b";if(promoOrderCountdownInterval)clearInterval(promoOrderCountdownInterval);}};
  render();update();promoOrderCountdownInterval=setInterval(update,1000);modal.classList.add("open");
 }
-async function loadAdminPromoOrderQueue(){
- const host=document.getElementById("adminPromoOrderQueue");if(!host||!isSupportAdmin)return;let floatReview=document.getElementById("adminPromoFloatingReview");if(!floatReview){floatReview=document.createElement("button");floatReview.id="adminPromoFloatingReview";floatReview.type="button";floatReview.textContent="BUY ORDER PROOFS";floatReview.setAttribute("aria-label","Open buy order proof review inbox");floatReview.style.cssText="position:fixed;right:16px;bottom:88px;z-index:9999;width:auto;padding:13px 17px;border:1px solid #d7b66b;border-radius:28px;background:linear-gradient(135deg,#f1d795,#bd9143);color:#17120a;font-weight:900;box-shadow:0 8px 28px #0009";floatReview.onclick=()=>{const adminTab=document.getElementById("tab-admin");if(adminTab&&adminTab.style.display==="none")openTab("admin",null);setTimeout(()=>{host.scrollIntoView({behavior:"smooth",block:"start"});loadAdminPromoOrderQueue();},120);};document.body.append(floatReview);}
+async function loadAdminPromoOrderQueue(targetHostId="adminPromoOrderQueue"){
+ const host=document.getElementById(targetHostId);if(!host||!isSupportAdmin)return;let floatReview=document.getElementById("adminPromoFloatingReview");if(!floatReview){floatReview=document.createElement("button");floatReview.id="adminPromoFloatingReview";floatReview.type="button";floatReview.textContent="BUY ORDER PROOFS";floatReview.setAttribute("aria-label","Open buy order proof review inbox");floatReview.style.cssText="position:fixed;right:16px;bottom:88px;z-index:9999;width:auto;padding:13px 17px;border:1px solid #d7b66b;border-radius:28px;background:linear-gradient(135deg,#f1d795,#bd9143);color:#17120a;font-weight:900;box-shadow:0 8px 28px #0009";floatReview.onclick=()=>{const adminTab=document.getElementById("tab-admin");if(adminTab&&adminTab.style.display==="none")openTab("admin",null);setTimeout(()=>{host.scrollIntoView({behavior:"smooth",block:"start"});loadAdminPromoOrderQueue();},120);};document.body.append(floatReview);}
  host.replaceChildren();const loading=document.createElement("p");loading.className="status-note";loading.textContent="Loading pending promotional orders...";host.append(loading);
  const {data,error}=await client.from("demo_market_orders").select("id,amount,note,status,purchased_by,purchased_at,utr_reference,receipt_path,submitted_at,order_type,currency").eq("status","pending").order("purchased_at",{ascending:true}).limit(200);
  if(error){host.textContent="Could not load order queue. "+error.message;return;}
@@ -7247,9 +7261,9 @@ async function loadAdminPromoOrderQueue(){
   card.append(proofInfo);
   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
   const confirm=document.createElement("button");confirm.type="button";confirm.textContent="CONFIRM & CREDIT PROMO";confirm.disabled=remaining<=0||!order.receipt_path||!order.utr_reference;confirm.textContent=(!order.receipt_path||!order.utr_reference)?"WAITING FOR TEST PROOF":"CONFIRM & CREDIT PROMO";confirm.style.cssText="flex:1;min-height:42px;background:#1d6b3b;color:#fff;border:0;border-radius:9px;font-weight:800";
-  confirm.onclick=async()=>{if(!await siteConfirm("Confirm you have manually verified this order. This issues ₹"+Number(order.amount).toFixed(2)+" non-withdrawable promotional credit only.","Confirm promotional credit","Confirm"))return;confirm.disabled=true;const {data:result,error:rpcError}=await client.rpc("admin_confirm_demo_market_order",{p_order_id:order.id});if(rpcError||!result?.success){message(result?.message||rpcError?.message||"Could not confirm order.","error");await loadAdminPromoOrderQueue();return;}message("Promotional credit issued · "+result.transaction_id,"success");await loadAdminPromoOrderQueue();};
+  confirm.onclick=async()=>{if(!await siteConfirm("Confirm you have manually verified this order. This issues ₹"+Number(order.amount).toFixed(2)+" non-withdrawable promotional credit only.","Confirm promotional credit","Confirm"))return;confirm.disabled=true;const {data:result,error:rpcError}=await client.rpc("admin_confirm_demo_market_order",{p_order_id:order.id});if(rpcError||!result?.success){message(result?.message||rpcError?.message||"Could not confirm order.","error");await loadAdminPromoOrderQueue(host.id);return;}message("Promotional credit issued · "+result.transaction_id,"success");await loadAdminPromoOrderQueue(host.id);};
   const reject=document.createElement("button");reject.type="button";reject.textContent="REJECT ORDER";reject.style.cssText="min-height:42px;padding:0 14px;background:#33201d;color:#ffb1a8;border:1px solid #784039;border-radius:9px;font-weight:800";
-  reject.onclick=async()=>{if(!await siteConfirm("Reject this test order? No promotional credit will be issued.","Reject order","Reject"))return;reject.disabled=true;const {data:result,error:rpcError}=await client.rpc("admin_reject_demo_market_order",{p_order_id:order.id});if(rpcError||!result?.success){message(result?.message||rpcError?.message||"Could not reject order.","error");await loadAdminPromoOrderQueue();return;}message("Test order rejected. No promotional credit issued.","success");await loadAdminPromoOrderQueue();};
+  reject.onclick=async()=>{if(!await siteConfirm("Reject this test order? No promotional credit will be issued.","Reject order","Reject"))return;reject.disabled=true;const {data:result,error:rpcError}=await client.rpc("admin_reject_demo_market_order",{p_order_id:order.id});if(rpcError||!result?.success){message(result?.message||rpcError?.message||"Could not reject order.","error");await loadAdminPromoOrderQueue(host.id);return;}message("Test order rejected. No promotional credit issued.","success");await loadAdminPromoOrderQueue(host.id);};
   actions.append(confirm,reject);card.append(actions);host.append(card);
  }
 }
@@ -7268,7 +7282,7 @@ async function submitDemoUsdtSellRequest(){
  if(error){if(status)status.textContent="Could not submit demo request. Please retry.";return message("Demo request failed: "+error.message,"error");}
  document.getElementById("demoSellUsdtAmount").value="";document.getElementById("demoSellReference").value="";
  if(status)status.textContent="Demo sell request submitted and added to Pending.";
- message("Demo sell request submitted for admin review.","success");await loadMarketOrders();await loadAdminPromoOrderQueue();
+ message("Demo sell request submitted for admin review.","success");await loadMarketOrders();await loadAdminPromoOrderQueue(host.id);
 }
 async function setDemoSellRequestStatus(orderId,nextStatus,button){
  if(!activeUser?.id||!isSupportAdmin)return message("Admin access required.","error");
@@ -7279,7 +7293,7 @@ async function setDemoSellRequestStatus(orderId,nextStatus,button){
  const {data,error}=await client.from("demo_market_orders").update({status:nextStatus}).eq("id",orderId).eq("order_type","sell").eq("currency","USDT").eq("status","pending").select("id").maybeSingle();
  if(error||!data){if(button){button.disabled=false;button.textContent=nextStatus==="completed"?"MARK SUCCESS (DEMO)":"REJECT";}message(error?.message||"Request was already updated or is unavailable.","error");return;}
  message(nextStatus==="completed"?"Demo request marked successful. No payout was made.":"Demo request rejected.","success");
- await loadAdminPromoOrderQueue();await loadMarketOrders();
+ await loadAdminPromoOrderQueue(host.id);await loadMarketOrders();
 }
 
 async function startPromoOrderBuy(details,amount,orderId){
