@@ -6200,8 +6200,8 @@ function handleReviewSubmissionEvent(kind,payload){
   if(!isUpiSupportOwner)return;
  }else if(kind==="inr"){
   if(!isSupportAdmin)return;
-  if(payload.eventType==="UPDATE"&&!(row.utr_reference||row.receipt_path||row.submitted_at))return;
-  if(payload.eventType==="INSERT"&&row.status&&row.status!=="pending")return;
+  if(row.status&&row.status!=="pending")return;
+  if(!(row.utr_reference||row.receipt_path||row.submitted_at))return;
  }else if(kind==="upi"){
   if(!isUpiSupportOwner||payload.eventType!=="INSERT")return;
   if(payload.table==="upi_binding_messages"){
