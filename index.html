@@ -300,6 +300,7 @@ body::after{
 .pin-save{max-width:300px;margin:0 auto}
 .pin-warning{margin-top:16px;color:#b9ad91;font-size:11px;line-height:1.6;text-align:center}
 @media(min-width:600px){.profile-app-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+body:has(#dashboard.payment-page-active){padding-bottom:0!important}
 /* Floating iPhone-inspired dashboard navigation dock */
 body:has(#dashboard[style*="block"]){padding-bottom:112px}
 .bottom-dock{position:fixed;z-index:9000;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min( min(94vw,560px), calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px;border:1px solid #6d572f;border-radius:24px;background:rgba(20,19,17,.94);box-shadow:0 12px 36px #000b,0 0 22px #d9b45b20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -5723,6 +5724,7 @@ function openTab(name,button){
  // switching pages so Wallet / Transaction History never opens below its content.
  document.getElementById("dashboard").classList.toggle("home-identity-visible",name==="overview");
  document.getElementById("dashboard").classList.toggle("wallet-support-page",name==="wallet"||name==="support");
+ document.getElementById("dashboard").classList.toggle("payment-page-active",name==="payment");
  document.getElementById("dashboard").classList.remove("page-scroll-active");
  document.body.classList.remove("page-scroll-lock");
  const dashMain=document.querySelector("#dashboard .dash-main");
@@ -5738,7 +5740,8 @@ function openTab(name,button){
  if(adminOrderFloat)adminOrderFloat.style.display=isSupportAdmin&&(name==="overview"||name==="admin")?"grid":"none";
  const dock=document.getElementById("bottomDock");
  if(dock){
-  dock.style.display="grid";
+  // Hide the main navigation only while the user is on the Payment marketplace.
+  dock.style.display=name==="payment"?"none":"grid";
   dock.querySelectorAll("[data-dock]").forEach(item=>item.classList.toggle("active",item.dataset.dock===name));
  }
  if(name === "payment") { switchPaymentTopTab("active"); loadMarketOrders(); }
