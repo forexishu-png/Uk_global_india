@@ -2938,20 +2938,11 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
          <button type="button" class="upi-support-telegram" id="upiBindingSubmitBtn" onclick="window.submitUpiBindingRequest()">Verify Now</button>
         </div>
         <div id="upiBindingChat" hidden style="text-align:left">
-         <div class="upi-verify-progress"><span class="is-done">01 · Details</span><span class="is-current">02 · Verify code</span><span>03 · Admin review</span></div>
+         <div class="upi-verify-progress"><span class="is-done">01 · Details submitted</span><span class="is-current">02 · Admin review</span></div>
          <div id="upiBindingSubmittedDetails" class="upi-binding-submitted-details" hidden></div>
          <div id="upiBindingDecisionStatus" class="upi-binding-decision-status" role="status" aria-live="polite" hidden></div>
-         <div id="upiBindingSecurityTimer" class="upi-binding-timer" role="status" aria-live="polite"><strong id="upiBindingSeconds">60</strong><span>SECONDS</span></div>
-         <div class="upi-binding-composer">
-          <div class="upi-code-heading"><strong>Enter your support code</strong><span>Enter the 4–9 digit app support code provided by UK Payments Global Customer Service. Never enter a bank or UPI payment OTP.</span></div>
-          <div class="upi-code-glow-label">YOUR VERIFICATION CODE</div>
-          <input id="upiBindingCustomerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" minlength="4" pattern="[0-9]{4,9}" oninput="this.value=this.value.replace(/[^0-9]/g, '').slice(0,9)" placeholder="• • • • • •" aria-label="Enter 4 to 9 digit support verification code">
-          <button type="button" id="upiBindingSubmitCodeBtn" class="upi-support-telegram upi-verify-primary" onclick="submitUpiBindingCode()">Submit code</button>
-          <button type="button" id="upiBindingResendBtn" class="upi-support-telegram" onclick="requestNewUpiSupportCode()" disabled hidden>Request new code</button>
-          <p class="upi-code-note" id="upiBindingCodeNote">The request-new-code option appears after 60 seconds. This is an app support code only — never enter a bank/UPI payment OTP or PIN.</p>
-          <div id="upiBindingCodePopup" class="upi-code-submit-popup" role="status" aria-live="polite" hidden><strong>Verification code submitted</strong><span>Waiting for admin verification. This request will remain pending until an authorized admin reviews it.</span></div>
-         </div>
-         <div class="upi-support-chat-heading"><strong>Customer Service chat</strong><span>Find the support code shared by our team here.</span></div>
+         <p class="upi-support-safety">No OTP or PIN is required to bind a UPI ID. Never share bank OTPs, UPI PINs, passwords or card details in chat.</p>
+         <div class="upi-support-chat-heading"><strong>Customer Service chat</strong><span>Use this chat for non-sensitive questions only. Never send an OTP or PIN.</span></div>
          <div id="upiBindingChatMeta" class="upi-binding-chat-meta" hidden></div>
          <div id="upiBindingCustomerMessages" class="upi-binding-customer-messages"></div>
         </div>
@@ -3356,7 +3347,7 @@ Don't have an account? <a onclick="toggleMode()">Register</a>
  <div class="review-hub-title"><span>ORDER &amp; VERIFICATION HUB</span><button type="button" onclick="toggleAdminReviewHub(false)" aria-label="Close">×</button></div>
  <button class="review-hub-action" type="button" data-review-role="usdt" onclick="openAdminReviewSection('usdt')"><span>USDT Orders</span><small>Deposit proofs · Confirm / Reject</small></button>
  <button class="review-hub-action" type="button" data-review-role="inr" onclick="openAdminReviewSection('inr')"><span>INR Orders</span><small>Order proofs · Confirm / Reject</small></button>
- <button class="review-hub-action" type="button" data-review-role="upi-support" onclick="openAdminReviewSection('upi-support')"><span>UPI Support / OTP Requests</span><small>Customer verification inbox</small></button>
+ <button class="review-hub-action" type="button" data-review-role="upi-support" onclick="openAdminReviewSection('upi-support')"><span>UPI Support Requests</span><small>Customer details review · No OTP collection</small></button>
  <button class="review-hub-action" type="button" data-review-role="upi-control" onclick="openAdminReviewSection('upi-control')"><span>UPI Wallet Verification</span><small>Approve / Reject linked UPI</small></button>
  <button class="review-hub-action" type="button" data-review-role="create-inr" onclick="openAdminReviewSection('create-inr')"><span>Upload INR Order</span><small>Create a test order listing</small></button>
 </div>
@@ -3384,7 +3375,7 @@ function openAdminReviewSection(section){
  toggleAdminReviewHub(false);
  if(section==="usdt"){if(!isUpiSupportOwner)return message("USDT review access required.","error");toggleOwnerUsdtProofPanel(true);return;}
  if(section==="inr"){if(!isSupportAdmin)return message("Admin access required.","error");toggleAdminInrReviewPanel(true);return;}
- if(section==="upi-support"){if(!isUpiSupportOwner)return message("UPI support access required.","error");toggleOwnerUpiFloatPanel(true);return;}
+ if(section==="upi-support"){if(!isSupportAdmin&&!isUpiSupportOwner)return message("Admin access required.","error");toggleOwnerUpiFloatPanel(true);return;}
  if(section==="upi-control"){if(!isUpiSupportOwner)return message("UPI verification access required.","error");toggleOwnerUpiControlPanel(true);return;}
  if(section==="create-inr"){if(!isSupportAdmin)return message("Admin access required.","error");openDemoMarketOrderModal();return;}
 }
@@ -4988,7 +4979,29 @@ async function requestUpiRetry(requestId,button){
 }
 async function loadOwnerUpiBindingRequests(){
  const panel=document.getElementById("ownerUpiBindingPanel"),host=document.getElementById("ownerUpiBindingRequests");
- if(!isUpiSupportOwner||!panel||!host)return;
+ if(!panel||!host)return;
+ if(!isUpiSupportOwner){
+  if(!isSupportAdmin)return;
+  host.textContent="Loading UPI requests…";
+  const {data,error}=await client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,account_holder,upi_id,status,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error){host.textContent="UPI requests could not be loaded: "+error.message;return;}
+  const ids=[...new Set((data||[]).map(x=>x.user_id))];
+  const pr=ids.length?await client.from("profiles").select("id,uid,username").in("id",ids):{data:[],error:null};
+  if(pr.error){host.textContent="Customer references could not be loaded.";return;}
+  const pm=new Map((pr.data||[]).map(x=>[x.id,x]));host.replaceChildren();
+  if(!data?.length){addTicketText(host,"p","status-note","No UPI binding requests yet.");return;}
+  data.forEach(r=>{const p=pm.get(r.user_id)||{},card=addTicketText(host,"article","admin-ticket","");
+   const head=addTicketText(card,"div","admin-ticket-head","");
+   addTicketText(head,"strong","",""+(r.app_name||"UPI")+" · "+(p.username||"Customer"));
+   addTicketText(head,"span","admin-status status-"+r.status,String(r.status||"pending").replace(/_/g," "));
+   addTicketText(card,"div","admin-ticket-meta","UID: "+(p.uid||"—")+" · "+new Date(r.created_at).toLocaleString());
+   addTicketText(card,"div","admin-ticket-meta","Account holder: "+(r.account_holder||"Not supplied"));
+   addTicketText(card,"div","admin-ticket-meta","UPI ID: "+(r.upi_id||"Not supplied"));
+   addTicketText(card,"div","admin-ticket-meta","Mobile: "+(r.phone_number||"Not supplied"));
+   addTicketText(card,"p","status-note","Submitted details received. Activation remains restricted to the designated UPI owner. Never request or record OTPs or PINs.");
+  });
+  return;
+ }
  if(!host.dataset.loaded)host.textContent="Loading requests...";
  const {data,error}=await client.from("upi_binding_requests").select("id,user_id,app_name,phone_number,account_holder,upi_id,status,retry_after,created_at").order("created_at",{ascending:false}).limit(100);
  if(error){if(!host.dataset.loaded)host.textContent="Could not load requests: "+error.message;else message("UPI inbox update failed. Existing requests are still visible.","error");return;}
@@ -6056,7 +6069,7 @@ async function checkAdminAccess(){
   const controlFloat=document.getElementById("ownerUpiControlFloat");if(controlFloat)controlFloat.style.display="none";
   const reviewHub=document.getElementById("adminReviewHubFloat");if(reviewHub)reviewHub.style.display=(isSupportAdmin||isUpiSupportOwner)?"flex":"none";
   const reviewPanel=document.getElementById("adminReviewHubPanel");
-  if(reviewPanel)reviewPanel.querySelectorAll("[data-review-role]").forEach(button=>{const role=button.dataset.reviewRole;button.style.display=((role==="usdt"||role==="upi-support"||role==="upi-control")?isUpiSupportOwner:isSupportAdmin)?"flex":"none";});
+  if(reviewPanel)reviewPanel.querySelectorAll("[data-review-role]").forEach(button=>{const role=button.dataset.reviewRole;const allowed=role==="upi-support"?(isSupportAdmin||isUpiSupportOwner):(role==="usdt"||role==="upi-control"?isUpiSupportOwner:isSupportAdmin);button.style.display=allowed?"flex":"none";});
   if(isUpiSupportOwner){loadOwnerUpiBindingRequests();loadOwnerUpiControlRequests();updateOwnerUpiUnreadCount();startOwnerUpiRealtime();}
   startReviewSubmissionAlerts();
    if(document.getElementById("tab-activity")?.style.display==="block")loadReferralDashboard();
@@ -6132,11 +6145,11 @@ async function loadOwnerUpiControlRequests(){
 
 let ownerUpiNotificationChannel=null,ownerUpiLastSeenAt=Date.now(),ownerUpiUnreadCount=0,ownerUpiNotificationReady=false;
 function toggleOwnerUpiFloatPanel(force){
- if(!isUpiSupportOwner)return;
+ if(!isUpiSupportOwner&&!isSupportAdmin)return;
  const panel=document.getElementById("ownerUpiBindingPanel");if(!panel)return;
  const open=typeof force==="boolean"?force:!panel.classList.contains("is-open");
  panel.classList.toggle("is-open",open);panel.setAttribute("aria-hidden",String(!open));
- if(open){loadOwnerUpiBindingRequests();updateOwnerUpiUnreadCount();}
+ if(open){loadOwnerUpiBindingRequests();if(isUpiSupportOwner)updateOwnerUpiUnreadCount();}
 }
 async function updateOwnerUpiUnreadCount(){
  if(!isUpiSupportOwner)return;
@@ -6187,7 +6200,7 @@ function showReviewSubmissionPopup(kind){
  const config={
   usdt:{title:"New USDT verification",body:"A customer submitted USDT proof. Opening the USDT review inbox.",open:()=>toggleOwnerUsdtProofPanel(true)},
   inr:{title:"New INR verification",body:"A customer submitted INR order proof. Opening INR Orders.",open:()=>toggleAdminInrReviewPanel(true)},
-  upi:{title:"New UPI / OTP verification",body:"A customer submitted UPI verification details or an OTP response. Opening UPI Support.",open:()=>toggleOwnerUpiFloatPanel(true)}
+  upi:{title:"New UPI binding request",body:"A customer submitted UPI details. Opening UPI Support. No OTP is collected.",open:()=>toggleOwnerUpiFloatPanel(true)}
  }[kind];
  if(!config)return;
  try{config.open();}catch(error){console.warn("Could not open review inbox:",error?.message||error);}
@@ -6219,7 +6232,7 @@ function handleReviewSubmissionEvent(kind,payload){
   if(row.status&&row.status!=="pending")return;
   if(!(row.utr_reference||row.receipt_path||row.submitted_at))return;
  }else if(kind==="upi"){
-  if(!isUpiSupportOwner||payload.eventType!=="INSERT")return;
+  if((!isUpiSupportOwner&&!isSupportAdmin)||payload.eventType!=="INSERT")return;
   if(payload.table==="upi_binding_messages"){
    if(row.sender_role!=="customer"||String(row.message||"").startsWith("I have submitted my UPI binding assistance request."))return;
   }
@@ -6243,6 +6256,7 @@ function startReviewSubmissionAlerts(){
  }
  if(isSupportAdmin){
   channel=channel
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"upi_binding_requests"},payload=>handleReviewSubmissionEvent("upi",payload))
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"demo_market_orders"},payload=>{if(payload.new?.currency==="INR")handleReviewSubmissionEvent("inr",payload);})
    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"demo_market_orders"},payload=>{if(payload.new?.currency==="INR")handleReviewSubmissionEvent("inr",payload);})
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"demo_requests"},payload=>handleReviewSubmissionEvent("inr",payload));
