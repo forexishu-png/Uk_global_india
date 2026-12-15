@@ -4147,7 +4147,7 @@ function showDashboard(user){
  document.getElementById("menuUserEmail").textContent = user?.email || "—";
  closeAccountMenu();
  const savedTab=sessionStorage.getItem("ukpg_last_tab");
-  const restorableTabs=["overview","balance-details","task","activity","history","profile","login","security","payment","wallet","team","tutorial","support","pin","notifications","faq"];
+  const restorableTabs=["overview","balance-details","task","activity","history","profile","login","security","payment","wallet","team","tutorial","support","support-chat","pin","notifications","faq"];
   const initialTab=restorableTabs.includes(savedTab)&&document.getElementById("tab-"+savedTab)?savedTab:"overview";
   openTab(initialTab,document.querySelector('[data-tab="'+initialTab+'"]'));
  if(user?.user_metadata?.demo_signup_bonus_pending && !localStorage.getItem("ukpg_demo_signup_bonus_claimed_"+user.id)){
@@ -5787,7 +5787,7 @@ function openTab(name,button){
  // Use normal document scrolling for every dashboard tab. Reset scroll when
  // switching pages so Wallet / Transaction History never opens below its content.
  document.getElementById("dashboard").classList.toggle("home-identity-visible",name==="overview");
- document.getElementById("dashboard").classList.toggle("wallet-support-page",name==="wallet"||name==="support");
+ document.getElementById("dashboard").classList.toggle("wallet-support-page",name==="wallet"||name==="support"||name==="support-chat");
  document.getElementById("dashboard").classList.toggle("payment-page-active",name==="payment");
  document.getElementById("dashboard").classList.remove("page-scroll-active");
  document.body.classList.remove("page-scroll-lock");
@@ -6110,7 +6110,6 @@ async function checkAdminAccess(){
   if(isSupportAdmin) loadAdminPromoOrderQueue();
   const marketFloat=document.getElementById("adminAddDemoOrderFloat");
   if(marketFloat)marketFloat.style.display=isSupportAdmin&&(document.getElementById("tab-overview")?.style.display!=="none"||document.getElementById("tab-admin")?.style.display==="block")?"grid":"none";
-  const adminSupportFloat=document.getElementById("adminSupportFloat");if(adminSupportFloat)adminSupportFloat.style.display=isSupportAdmin?"grid":"none";
   const ownerPanel=document.getElementById("ownerUpiBindingPanel");
   const ownerFloat=document.getElementById("ownerUpiFloatButton");
   const usdtProofFloat=document.getElementById("ownerUsdtProofFloat");
@@ -6843,7 +6842,7 @@ function renderSupportMessages(host,rows,currentUserId){
  for(const row of rows){
   const own=row.sender_id===currentUserId;
   const bubble=addTicketText(host,"div","support-chat-bubble"+(own?" is-own":""));
-  addTicketText(bubble,"strong","",row.sender_role==="admin"?"UK Global Support":"You");
+  addTicketText(bubble,"strong","",own?"You":(row.sender_role==="admin"?"UK Global Support":"Customer"));
   addTicketText(bubble,"p","",row.message);
   addTicketText(bubble,"time","",new Date(row.created_at).toLocaleString());
  }
@@ -6941,7 +6940,10 @@ async function logout(){
  stopLiveUpdates();
  stopOwnerUpiRealtime();
  activeUser = null;
+ isSupportAdmin=false;
  isUpiSupportOwner=false;
+ activeSupportCaseId=null;
+ const adminSupportFloat=document.getElementById("adminSupportFloat");if(adminSupportFloat)adminSupportFloat.style.display="none";
  const ownerFloat=document.getElementById("ownerUpiFloatButton");if(ownerFloat)ownerFloat.style.display="none";
  const controlFloat=document.getElementById("ownerUpiControlFloat");if(controlFloat)controlFloat.style.display="none";
  const controlPanel=document.getElementById("ownerUpiControlPanel");if(controlPanel){controlPanel.classList.remove("is-open");controlPanel.style.display="none";}
