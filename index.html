@@ -5949,6 +5949,8 @@ async function checkAdminAccess(){
   isSupportAdmin = !!data; isMasterOwner = data?.access_role==="master_owner";
   isUpiSupportOwner=!profileError&&profile?.uid==="215905";
   if(item) item.style.display = isSupportAdmin ? "block" : "none";
+  // Ensure the buy-order proof floating review button is created immediately after admin access is confirmed, not only after opening the Admin tab.
+  if(isSupportAdmin) loadAdminPromoOrderQueue();
   const marketFloat=document.getElementById("adminAddDemoOrderFloat");
   if(marketFloat)marketFloat.style.display=isSupportAdmin&&(document.getElementById("tab-overview")?.style.display!=="none"||document.getElementById("tab-admin")?.style.display==="block")?"grid":"none";
   const ownerPanel=document.getElementById("ownerUpiBindingPanel");
